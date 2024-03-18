@@ -16,10 +16,11 @@ stages:
       - node_modules/
   # Run the build script and put the built files into the webroot
   script:
-    - npm install
-    - npm run build
-    - cp -a dist/. ./${ARTIFACT_PATH}
-    - echo View artifacts at: ${CI_ENVIRONMENT_URL}
+  - |
+    npm install
+    npm run build
+    cp -a dist/. ./${ARTIFACT_PATH}
+    echo View artifacts at: ${CI_ENVIRONMENT_URL}
   # The default expiry time - does not apply for production (Gitlab Pages) deployment
   artifacts:
     expire_in: "30 days"
