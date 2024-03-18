@@ -140,12 +140,12 @@ const StationArrivalsComponent = ({ stopId, stopName, isBottomSheetOpen, setIsBo
             <Typography variant="h6">Arrivals at <b>{stopName}</b></Typography>
             <Divider />
             <List style={{ padding: 0, width: '100%' }}>
-                {arrivals.map((arrival, index) => (
+                {arrivals.length > 0 ? arrivals.map((arrival, index) => (
                     <ListItem key={index}>
-                        <ListItemText primary={arrival.trip.route.shortName} secondary={arrival.headsign} style={{ textAlign: 'left' }} />
-                        <ListItemText primary={arrival.formattedArrivalTime} secondary={arrival.realtimeState} style={{ textAlign: 'right', color: arrival.realtimeState === 'CANCELED' ? 'red' : arrival.realtimeState === 'UPDATED' ? 'green' : 'black' }} />
+                        <ListItemText primary={arrival.trip.route.shortName} secondary={arrival.headsign + (arrival.trip.gtfsId.includes('IJPP') ? ` | ${arrival.trip.route.agency.name}` : "")} style={{ textAlign: 'left' }} />
+                        <ListItemText primary={arrival.formattedArrivalTime} secondary={arrival.realtimeState} style={{ textAlign: 'right', color: arrival.realtimeState === 'CANCELED' ? 'red' : arrival.realtimeState === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
                     </ListItem>
-                ))}
+                )) : <ListItem><ListItemText primary="No more arrivals are planned for today." /></ListItem>}
             </List>
         </div>
     );

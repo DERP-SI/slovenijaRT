@@ -15,6 +15,7 @@ function AppWrapper() {
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(true);
 
   const toggleBottomSheet = () => {
+    // set the bottom sheet to be navigation type
     setIsBottomSheetOpen(!isBottomSheetOpen);
   };
 
@@ -31,7 +32,6 @@ function AppWrapper() {
         </Suspense>
       </div>
       <Navbar onRoutesClick={toggleBottomSheet} />
-
       {/* Bottom Sheet */}
       <SwipeableDrawer
         anchor="bottom"
