@@ -89,6 +89,12 @@ export default function StopLayer({ map }) {
                         "icon-halo-width": 3,
                     }
                 });
+                map.current.on('mouseenter', 'stops', function () {
+                    map.current.getCanvas().style.cursor = 'pointer';
+                });
+                map.current.on('click', 'stops', function (e) {
+                    const id = e.features[0].properties.id;
+                });
             })
             // store the data in local storage
             localStorage.setItem('stops', JSON.stringify(data));

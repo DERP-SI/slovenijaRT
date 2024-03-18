@@ -5,7 +5,7 @@ import './map.css';
 import { MapContext } from './mapContext';
 import StopLayer from './StopLayer';
 
-export default function Map() {
+export default function Map({onLocationSelect}) {
   const { mapState, setMapState } = useContext(MapContext);
   const mapContainer = useRef(null);
   const map = useRef(null);
@@ -13,6 +13,7 @@ export default function Map() {
   const [lat] = useState(46.056946);
   const [zoom] = useState(11);
   const [API_KEY] = useState('YOUR_MAPTILER_API_KEY_HERE');
+  const marker = useRef(null);
 
   useEffect(() => {
     if (map.current) {
@@ -27,7 +28,9 @@ export default function Map() {
       minZoom: 9,
       renderWorldCopies: false,
       hash: true,
-      attributionControl: false
+      attributionControl: false,
+      dragRotate: false,
+      touchZoomRotate: true,
     });
 
     map.current.addControl(new maplibregl.AttributionControl(), 'top-left');
@@ -56,6 +59,27 @@ export default function Map() {
 
 
   }, [API_KEY, lng, lat, zoom]);
+
+
+  const toggleLocationPicker = (showPicker) => {
+    if (showPicker) {
+      if (!marker.current) {
+        marker.current = new maplibregl.Marker({ draggable: true })
+          .setLngLat(map.current.getCenter())
+          .addTo(map.current);
+
+        marker.current.on('dragend', () => {
+          const lngLat = marker.current.getLngLat();
+          onLocationSelect(`${lngLat.lat}, ${lngLat.lng}`);
+        });
+      }
+    } else {
+      if (marker.current) {
+        marker.current.remove();
+        marker.current = null;
+      }
+    }
+  };
 
   return (
     <div className="map-wrap">
