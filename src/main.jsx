@@ -1,10 +1,19 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
+import { ApolloClient, InMemoryCache, ApolloProvider, gql } from '@apollo/client';
+
 import './index.css'
+
+const client = new ApolloClient({
+  uri: 'http://otp.mirinda.ts.pirnet.si/otp/routers/default/index/graphql',
+  cache: new InMemoryCache(),
+});
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <ApolloProvider client={client}>
+      <App />
+    </ApolloProvider>
   </React.StrictMode>,
 )

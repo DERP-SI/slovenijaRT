@@ -1,6 +1,7 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useContext } from 'react';
 import maplibregl from 'maplibre-gl';
 import useSWR from 'swr'
+import { MapContext } from './mapContext';
 
 const fetcher = url => fetch(url).then(r => r.json());
 
@@ -21,6 +22,7 @@ const colors = [
 
 export default function StopLayer({ map }) {
     const { data, error, isLoading } = useSWR('http://otp.mirinda.ts.pirnet.si/otp/routers/default/index/stops/', fetcher);
+    const { displayStationArrivals } = useContext(MapContext);
     useEffect(() => {
         if (!map.current) return;
         if (!data || error) return;
@@ -94,6 +96,8 @@ export default function StopLayer({ map }) {
                 });
                 map.current.on('click', 'stops', function (e) {
                     const id = e.features[0].properties.id;
+                    const name = e.features[0].properties.name;
+                    displayStationArrivals(id, name);
                 });
             })
             // store the data in local storage

@@ -61,26 +61,6 @@ export default function Map({onLocationSelect}) {
   }, [API_KEY, lng, lat, zoom]);
 
 
-  const toggleLocationPicker = (showPicker) => {
-    if (showPicker) {
-      if (!marker.current) {
-        marker.current = new maplibregl.Marker({ draggable: true })
-          .setLngLat(map.current.getCenter())
-          .addTo(map.current);
-
-        marker.current.on('dragend', () => {
-          const lngLat = marker.current.getLngLat();
-          onLocationSelect(`${lngLat.lat}, ${lngLat.lng}`);
-        });
-      }
-    } else {
-      if (marker.current) {
-        marker.current.remove();
-        marker.current = null;
-      }
-    }
-  };
-
   return (
     <div className="map-wrap">
       <div ref={mapContainer} className="map" />

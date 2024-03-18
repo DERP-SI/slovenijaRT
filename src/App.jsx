@@ -39,7 +39,10 @@ function AppWrapper() {
         onOpen={() => setIsBottomSheetOpen(true)}
         onClose={() => setIsBottomSheetOpen(false)}
       >
-        <BottomSheet />
+        <BottomSheet 
+          isBottomSheetOpen={isBottomSheetOpen} 
+          setIsBottomSheetOpen={setIsBottomSheetOpen} 
+        />
       </SwipeableDrawer>
     </div>
   );
