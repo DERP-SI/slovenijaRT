@@ -6,7 +6,7 @@ import { ApolloClient, InMemoryCache, ApolloProvider, gql } from '@apollo/client
 import './index.css'
 
 const client = new ApolloClient({
-  uri: 'http://otp.mirinda.ts.pirnet.si/otp/routers/default/index/graphql',
+  uri: 'https://otp-ijpp.tracking.party/otp/routers/default/index/graphql',
   cache: new InMemoryCache(),
 });
 

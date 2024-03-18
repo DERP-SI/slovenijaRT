@@ -5,6 +5,9 @@ import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import Divider from '@mui/material/Divider';
+import SensorsIcon from '@mui/icons-material/Sensors';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
 import useSWR from 'swr'
 import { useQuery, gql } from '@apollo/client';
 import { DateTime } from "luxon";
@@ -18,6 +21,18 @@ const query = gql`
         gtfsId
         name
         code
+        alerts {
+            id
+            alertHeaderTextTranslations {
+              text
+              language
+            }
+            alertDescriptionTextTranslations {
+                text
+                language
+            }
+            alertUrl
+        }
         stoptimesForServiceDate(date: $date) {
             stoptimes {
             stopPosition
@@ -67,10 +82,10 @@ const query = gql`
 
 const formatTime = (seconds, format) => {
     if (format === 'relative') {
-        let now = DateTime.now({zone: 'Europe/Ljubljana'});
+        let now = DateTime.now({ zone: 'Europe/Ljubljana' });
         now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
         let time = seconds - now;
-        
+
         if (time < 0) {
             return 'Departed';
         }
@@ -107,7 +122,7 @@ const StationArrivalsComponent = ({ stopId, stopName, isBottomSheetOpen, setIsBo
         if (!data || error) return;
 
         let newArrivals = []; // Local variable to process data
-        let timeFromMidnight = parseInt(DateTime.now({zone: 'Europe/Ljubljana'}).toFormat('HH')) * 60 * 60 + parseInt(DateTime.now({zone: 'Europe/Ljubljana'}).toFormat('mm')) * 60 + parseInt(DateTime.now({zone: 'Europe/Ljubljana'}).toFormat('ss'));
+        let timeFromMidnight = parseInt(DateTime.now({ zone: 'Europe/Ljubljana' }).toFormat('HH')) * 60 * 60 + parseInt(DateTime.now({ zone: 'Europe/Ljubljana' }).toFormat('mm')) * 60 + parseInt(DateTime.now({ zone: 'Europe/Ljubljana' }).toFormat('ss'));
 
         for (let pattern of data.stop.stoptimesForServiceDate) {
             for (let time of pattern.stoptimes) {
@@ -142,8 +157,14 @@ const StationArrivalsComponent = ({ stopId, stopName, isBottomSheetOpen, setIsBo
             <List style={{ padding: 0, width: '100%' }}>
                 {arrivals.length > 0 ? arrivals.map((arrival, index) => (
                     <ListItem key={index}>
-                        <ListItemText primary={arrival.trip.route.shortName} secondary={arrival.headsign + (arrival.trip.gtfsId.includes('IJPP') ? ` | ${arrival.trip.route.agency.name}` : "")} style={{ textAlign: 'left' }} />
-                        <ListItemText primary={arrival.formattedArrivalTime} secondary={arrival.realtimeState} style={{ textAlign: 'right', color: arrival.realtimeState === 'CANCELED' ? 'red' : arrival.realtimeState === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
+                        <ListItemText primary={arrival.trip.route.shortName} secondary={(arrival.trip.gtfsId.includes('IJPP') ? 'to ' : "") + arrival.headsign + (arrival.trip.gtfsId.includes('IJPP') ? ` | ${arrival.trip.route.agency.name}` : "")} style={{ textAlign: 'left' }} />
+                        <ListItemText primary={
+                            <div>
+                                {arrival.realtimeState === 'CANCELED' && <ErrorOutlineIcon style={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />}
+                                {arrival.realtimeState === 'UPDATED' && <SensorsIcon style={{ marginRight: '5px', fontSize: '1rem' }} />}
+                                {arrival.realtimeState !== 'CANCELED' && arrival.realtimeState !== 'UPDATED' && <DepartureBoardIcon style={{ marginRight: '5px', fontSize: '1rem' }} />}
+                                {arrival.formattedArrivalTime}
+                            </div>} secondary={arrival.realtimeState} style={{ textAlign: 'right', color: arrival.realtimeState === 'CANCELED' ? 'red' : arrival.realtimeState === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
                     </ListItem>
                 )) : <ListItem><ListItemText primary="No more arrivals are planned for today." /></ListItem>}
             </List>
