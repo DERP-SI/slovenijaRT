@@ -1,0 +1,57 @@
+stages:
+  - deploy
+
+# Base deployment task - each deployment will override this
+.pages:
+  needs: []
+  image: node:21
+  stage: deploy
+  # Cache node_modules so we don't have to reinstall everything from scratch
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - node_modules/
+  # Run the build script and put the built files into the webroot
+  script:
+    - npm install
+    - npm run build
+    - cp -a dist/. ./${ARTIFACT_PATH}
+    - echo View artifacts at: ${CI_ENVIRONMENT_URL}
+  # The default expiry time - does not apply for production (Gitlab Pages) deployment
+  artifacts:
+    expire_in: "30 days"
+    paths:
+    - $ARTIFACT_PATH
+
+# Preview deployment - build the app and put the files as artifacts into a folder
+preview:
+  extends: .pages
+  variables:
+    ARTIFACT_PATH: preview
+  # This makes sure it shows up as a link on merge requests
+  environment:
+    action: start
+    deployment_tier: development
+    name: development/${CI_COMMIT_REF_SLUG}
+    url: https://$CI_PROJECT_NAMESPACE.gitlab.io/-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/${ARTIFACT_PATH}/index.html
+  # Run the preview deployment only on non-default branches
+  rules:
+  - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+
+# Production deployment - build the app and publish it to Gitlab Pages
+pages:
+  extends: .pages
+  variables:
+    ARTIFACT_PATH: public
+  # This makes sure it shows up as a link on merge requests
+  environment:
+    action: start
+    deployment_tier: production
+    name: production
+    url: https://$CI_PROJECT_NAMESPACE.gitlab.io/$CI_PROJECT_NAME/
+  # Run the production deployment only on the default branch
+  rules:
+  - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
