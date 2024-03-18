@@ -133,6 +133,8 @@ const StationArrivalsComponent = ({ stopId, stopName, isBottomSheetOpen, setIsBo
 
     console.log(arrivals);
 
+    //
+
     return (
         <div style={{ padding: '10px' }}>
             <Typography variant="h6">Arrivals at <b>{stopName}</b></Typography>
