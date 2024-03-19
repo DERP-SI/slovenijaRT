@@ -21,7 +21,7 @@ const colors = [
 ]
 
 export default function StopLayer({ map }) {
-    const { data, error, isLoading } = useSWR('http://otp.mirinda.ts.pirnet.si/otp/routers/default/index/stops/', fetcher);
+    const { data, error, isLoading } = useSWR('http://otp-ijpp.tracking.party/otp/routers/default/index/stops/', fetcher);
     const { displayStationArrivals } = useContext(MapContext);
     useEffect(() => {
         if (!map.current) return;
