@@ -1,12 +1,12 @@
-import React, { Suspense, useState } from 'react';
-import { BrowserRouter as Router, useLocation } from 'react-router-dom';
-import Navbar from './components/navbar';
-import BottomSheet from './components/bottomSheet'; // Import your bottom sheet component
-import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import { MapProvider } from './components/mapContext';
-import './App.css';
+import React, { Suspense, useState } from "react";
+import { BrowserRouter as Router, useLocation } from "react-router-dom";
+import Navbar from "./components/navbar";
+import BottomSheet from "./components/bottomSheet"; // Import your bottom sheet component
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
+import { MapProvider } from "./components/mapContext";
+import "./App.css";
 
-const Map = React.lazy(() => import('./components/map'));
+const Map = React.lazy(() => import("./components/map"));
 
 function AppWrapper() {
   const location = useLocation();
@@ -23,10 +23,16 @@ function AppWrapper() {
     <div className="App">
       <div className="main-content">
         <Suspense fallback={<div>Loading...</div>}>
-          <div style={{ display: location.pathname === '/' ? 'block' : 'none' }}>
+          <div
+            style={{ display: location.pathname === "/" ? "block" : "none" }}
+          >
             <Map />
           </div>
-          <div style={{ display: location.pathname === '/info' ? 'block' : 'none' }}>
+          <div
+            style={{
+              display: location.pathname === "/info" ? "block" : "none",
+            }}
+          >
             <div>Info</div>
           </div>
         </Suspense>
@@ -39,9 +45,9 @@ function AppWrapper() {
         onOpen={() => setIsBottomSheetOpen(true)}
         onClose={() => setIsBottomSheetOpen(false)}
       >
-        <BottomSheet 
-          isBottomSheetOpen={isBottomSheetOpen} 
-          setIsBottomSheetOpen={setIsBottomSheetOpen} 
+        <BottomSheet
+          isBottomSheetOpen={isBottomSheetOpen}
+          setIsBottomSheetOpen={setIsBottomSheetOpen}
         />
       </SwipeableDrawer>
     </div>

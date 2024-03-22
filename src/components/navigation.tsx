@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import LocationSelectionComponent from './locationSelectionComponent';
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
+import LocationSelectionComponent from "./locationSelectionComponent";
 
 const NavigationComponent = () => {
-  const [source, setSource] = useState('');
-  const [destination, setDestination] = useState('');
+  const [source, setSource] = useState("");
+  const [destination, setDestination] = useState("");
   const [isLocationSelectorOpen, setIsLocationSelectorOpen] = useState(false);
-  const [locationType, setLocationType] = useState('');
+  const [locationType, setLocationType] = useState("");
 
-  const openLocationSelector = (type) => {
+  const openLocationSelector = (type: string) => {
     setLocationType(type);
     setIsLocationSelectorOpen(true);
   };
@@ -18,9 +18,10 @@ const NavigationComponent = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
-          const location = `Lat: ${position.coords.latitude}, Long: ${position.coords.longitude}`;
           // geocode
-          const response = await fetch(`http://pelias.mirinda.ts.pirnet.si/v1/reverse?point.lat=${position.coords.latitude}&point.lon=${position.coords.longitude}`);
+          const response = await fetch(
+            `http://pelias.mirinda.ts.pirnet.si/v1/reverse?point.lat=${position.coords.latitude}&point.lon=${position.coords.longitude}`
+          );
           const data = await response.json();
           const address = data.features[0].properties.label;
           handleLocationSelect(address);
@@ -34,10 +35,10 @@ const NavigationComponent = () => {
     }
   };
 
-  const handleLocationSelect = (location) => {
-    if (locationType === 'source') {
+  const handleLocationSelect = (location: string) => {
+    if (locationType === "source") {
       setSource(location);
-    } else if (locationType === 'destination') {
+    } else if (locationType === "destination") {
       setDestination(location);
     }
     setIsLocationSelectorOpen(false);
@@ -48,7 +49,7 @@ const NavigationComponent = () => {
   };
 
   return (
-    <div style={{ padding: '10px' }}>
+    <div style={{ padding: "10px" }}>
       <Typography variant="h6">Where to today?</Typography>
       <TextField
         label="Source"
@@ -56,7 +57,7 @@ const NavigationComponent = () => {
         fullWidth
         margin="normal"
         value={source}
-        onFocus={() => openLocationSelector('source')}
+        onFocus={() => openLocationSelector("source")}
       />
       <TextField
         label="Destination"
@@ -64,7 +65,7 @@ const NavigationComponent = () => {
         fullWidth
         margin="normal"
         value={destination}
-        onFocus={() => openLocationSelector('destination')}
+        onFocus={() => openLocationSelector("destination")}
       />
       {isLocationSelectorOpen && (
         <LocationSelectionComponent

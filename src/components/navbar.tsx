@@ -13,7 +13,7 @@ export default function Navbar({ onRoutesClick }) {
   const location = useLocation();
   const currentPath = location.pathname;
 
-  const handleNavigationChange = (event, newValue) => {
+  const handleNavigationChange = (_event: unknown, newValue: string) => {
     if (newValue === '/') {
       // If 'Routes' is clicked, navigate and toggle the bottom sheet
       if (currentPath !== '/') {
