@@ -29,9 +29,6 @@ const BottomSheet = ({ isBottomSheetOpen, setIsBottomSheetOpen }) => {
     return (
         <div>
             <Box sx={{ width: 'auto' }} style={bottomSheetStyle}>
-                <IconButton onClick={toggleBottomSheetContent} style={{ position: 'absolute', top: -30, right: 10 }}>
-                    <AnchorIcon />
-                </IconButton>
                 {bottomSheetContent == 'arrivals' && <StationArrivalsComponent 
                     stopId={selectedStopId} 
                     stopName={selectedStopName}

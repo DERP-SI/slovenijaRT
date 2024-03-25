@@ -21,7 +21,7 @@ const colors = [
 ]
 
 export default function StopLayer({ map }) {
-    const { data, error, isLoading } = useSWR('https://otp-ijpp.tracking.party/otp/routers/default/index/stops/', fetcher);
+    const { data, error, isLoading } = useSWR('http://127.0.0.1:8000/stops/', fetcher);
     const { displayStationArrivals } = useContext(MapContext);
     useEffect(() => {
         if (!map.current) return;
@@ -43,8 +43,9 @@ export default function StopLayer({ map }) {
                                 },
                                 properties: {
                                     name: x.name,
-                                    agency: x.id.split(':')[0].toUpperCase(),
-                                    id: x.id
+                                    agency: x.gtfs_id.split(':')[0].toUpperCase(),
+                                    type: x.type,
+                                    id: x.gtfs_id
                                 }
                             }
                         })
@@ -69,7 +70,7 @@ export default function StopLayer({ map }) {
                             13, // min zoom
                             14, // text size
                         ],
-                        "icon-image": "bus_stop",
+                        "icon-image": ['match', ['get', 'type'], 'BUS', 'bus_stop', 'RAIL', 'railway', 'bus_stop'],
                         "text-field": "{name}",
                         "text-anchor": "top",
                         "text-offset": [
@@ -114,8 +115,9 @@ export default function StopLayer({ map }) {
                         },
                         properties: {
                             name: x.name,
-                            agency: x.id.split(':')[0].toUpperCase(),
-                            id: x.id
+                            agency: x.gtfs_id.split(':')[0].toUpperCase(),
+                            type: x.type,
+                            id: x.gtfs_id
                         }
                     }
                 })
