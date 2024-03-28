@@ -5,6 +5,7 @@ import React from "react";
 import "./App.css";
 
 import { routeTree } from "./routeTree.gen";
+import { MapRenderProvider } from "./contexts/MapRenderContext";
 
 const queryClient = new QueryClient();
 const router = createRouter({
@@ -25,8 +26,10 @@ const App: React.FC = () => {
   return (
     <>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <ReactQueryDevtools initialIsOpen={false} />
+        <MapRenderProvider>
+          <RouterProvider router={router} />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </MapRenderProvider>
       </QueryClientProvider>
     </>
   );
