@@ -1,7 +1,7 @@
 {
-  "name": "slovenijaRt",
+  "name": "slovenija-rt",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,8 +26,7 @@
     "luxon": "^3.4.4",
     "maplibre-gl": "^4.1.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "swr": "^2.2.5"
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@tanstack/router-vite-plugin": "^1.23.0",
