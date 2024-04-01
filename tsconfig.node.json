@@ -5,7 +5,14 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "strict": true
+    "strict": true,
+
+    "paths": {
+      "src/*": ["./src/*"],
+      "components/*":["./src/components/*"],
+      "assets": ["./src/assets/*"],
+      "lib": ["./src/lib/*"],
+    }
   },
   "include": ["vite.config.ts"]
 }
