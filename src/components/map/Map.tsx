@@ -4,8 +4,6 @@ import { MapRenderContext } from "src/contexts/MapRenderContext";
 import styled from "@emotion/styled";
 
 const MapContainer = styled.div`
-    z-index: -1;
-
     position: relative;
     width: 100%;
     height: 100vh;

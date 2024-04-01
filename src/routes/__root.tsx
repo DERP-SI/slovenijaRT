@@ -1,15 +1,19 @@
-import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
+import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/router-devtools";
+import Map from "components/map/Map";
+import Navbar from "components/Navbar";
+
+const Root = () => {
+    return (
+        <>
+            <Map />
+            <Outlet />
+            <Navbar />
+            <TanStackRouterDevtools initialIsOpen={false} />
+        </>
+    );
+};
 
 export const Route = createRootRoute({
-    component: () => (
-        <>
-            <div>
-                <Link to="/">
-          Home
-                </Link>
-            </div>
-            <hr />
-            <Outlet />
-        </>
-    ),
+    component: Root,
 });

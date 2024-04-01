@@ -1,8 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
-import Map from "components/map/Map";
 import React from "react";
 import { MapRenderProvider } from "./contexts/MapRenderContext";
 
@@ -30,10 +28,8 @@ const App: React.FC = () => {
         <>
             <QueryClientProvider client={queryClient}>
                 <MapRenderProvider>
-                    <Map />
                     <RouterProvider router={router} />
                     <ReactQueryDevtools initialIsOpen={false} />
-                    <TanStackRouterDevtools initialIsOpen={false} />
                 </MapRenderProvider>
             </QueryClientProvider>
         </>
