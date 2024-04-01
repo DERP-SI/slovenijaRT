@@ -1,13 +1,17 @@
 {
-  "name": "slovenijaRt",
+  "name": "slovenija-rt",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "predev": "npm run generate",
     "dev": "vite",
+    "prebuild": "npm run generate",
     "build": "vite build",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "generate": "npm run generate:bindings:baapi",
+    "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o generated/brezavta"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -15,24 +19,33 @@
     "@fontsource/roboto": "^5.0.12",
     "@mui/icons-material": "^5.15.13",
     "@mui/material": "^5.15.13",
+    "@tanstack/react-query": "^5.28.9",
+    "@tanstack/react-query-devtools": "^5.28.10",
+    "@tanstack/react-router": "^1.23.1",
+    "@tanstack/router-devtools": "^1.23.1",
+    "geojson": "^0.5.0",
     "graphql": "^16.8.1",
     "lodash": "^4.17.21",
     "luxon": "^3.4.4",
     "maplibre-gl": "^4.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-i18next": "^14.1.0",
-    "react-router-dom": "^6.22.3",
-    "swr": "^2.2.5"
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
+    "@7nohe/openapi-react-query-codegen": "^0.5.3",
+    "@tanstack/router-vite-plugin": "^1.23.0",
+    "@types/geojson": "^7946.0.14",
+    "@types/luxon": "^3.4.2",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
-    "@vitejs/plugin-react": "^4.2.1",
+    "@typescript-eslint/eslint-plugin": "^7.1.1",
+    "@typescript-eslint/parser": "^7.1.1",
+    "@vitejs/plugin-react-swc": "^3.5.0",
     "eslint": "^8.57.0",
-    "eslint-plugin-react": "^7.34.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
+    "typescript": "^5.2.2",
     "vite": "^5.1.6"
   }
 }
