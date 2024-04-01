@@ -9,12 +9,12 @@ import { MapRenderProvider } from "./contexts/MapRenderContext";
 
 const queryClient = new QueryClient();
 const router = createRouter({
-  routeTree,
-  context: {
-    queryClient,
-  },
-  defaultPreload: "intent",
-  defaultPreloadStaleTime: 0,
+    routeTree,
+    context: {
+        queryClient,
+    },
+    defaultPreload: "intent",
+    defaultPreloadStaleTime: 0,
 });
 declare module "@tanstack/react-router" {
   interface Register {
@@ -23,16 +23,16 @@ declare module "@tanstack/react-router" {
 }
 
 const App: React.FC = () => {
-  return (
-    <>
-      <QueryClientProvider client={queryClient}>
-        <MapRenderProvider>
-          <RouterProvider router={router} />
-          <ReactQueryDevtools initialIsOpen={false} />
-        </MapRenderProvider>
-      </QueryClientProvider>
-    </>
-  );
+    return (
+        <>
+            <QueryClientProvider client={queryClient}>
+                <MapRenderProvider>
+                    <RouterProvider router={router} />
+                    <ReactQueryDevtools initialIsOpen={false} />
+                </MapRenderProvider>
+            </QueryClientProvider>
+        </>
+    );
 };
 
 export default App;
