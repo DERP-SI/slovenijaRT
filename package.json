@@ -11,7 +11,7 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "generate": "npm run generate:bindings:baapi",
-    "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o generated/brezavta"
+    "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o src/generated/brezavta"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",

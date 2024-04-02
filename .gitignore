@@ -24,6 +24,6 @@ dist-ssr
 *.sw?
 
 routeTree.gen.ts
-generated/brezavta
-!generated/.gitkeep
+src/generated/brezavta
+!src/generated/.gitkeep
 
