@@ -19,6 +19,7 @@ stages:
   - |
     npm install
     npm run generate
+    sed -i 's/BASE: \x27\x27/BASE: \x27https:\/\/api.beta.brezavta.si\x27/' src/generated/brezavta/requests/core/OpenAPI.ts
     npm run build
     cp -a dist/. ./${ARTIFACT_PATH}
     echo View artifacts at: ${CI_ENVIRONMENT_URL}
