@@ -35,17 +35,6 @@ const Map: React.FC = () => {
             touchZoomRotate: true,
         });
 
-        map.current.addControl(new maplibregl.AttributionControl(), "top-left");
-
-        map.current.addControl(
-            new maplibregl.GeolocateControl({
-                positionOptions: {
-                    enableHighAccuracy: true,
-                },
-                trackUserLocation: true,
-            }),
-            "top-right",
-        );
 
         map.current.on("load", () => {
             if (map.current!.getLayer("Other POI"))

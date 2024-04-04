@@ -1,0 +1,127 @@
+import { createFileRoute } from "@tanstack/react-router";
+import React, { useRef, useEffect, useState, useContext } from "react";
+import { DateTime } from "luxon";
+
+
+import { StopDetails } from "src/generated/brezavta/requests";
+import { useStopsServiceGetStopStopsStopIdGet } from "src/generated/brezavta/queries";
+
+import BottomSheetPadded from "src/components/BottomSheetPadded";
+
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
+
+import SensorsIcon from '@mui/icons-material/Sensors';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
+import BusAlertIcon from '@mui/icons-material/BusAlert';
+
+import { useNavigate } from "@tanstack/react-router";
+
+
+export const Route = createFileRoute("/stop/$stopId")({
+  component: Stop,
+});
+
+function formatTime (seconds_arrival, seconds_departure, format) {
+  if (format === 'relative') {
+      let seconds = seconds_arrival;
+      let now = DateTime.now({ zone: 'Europe/Ljubljana' });
+      now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
+      let time = seconds - now;
+
+      if (time < 0) {
+          // compare to departure time
+          seconds = seconds_departure;
+          time = seconds - now;
+          if (time < 0)
+            return 'Departed';
+          else
+            return 'At station';
+      }
+
+      if (time < 60) {
+          let dt = `${time} s`;
+          return dt;
+      }
+
+      if (time > 3600) {
+          return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
+      }
+
+      let minutes = Math.floor(time / 60);
+
+      var dt = `${minutes} min`;
+  } else {
+      var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
+  }
+  return dt;
+}
+
+
+function Stop() {
+  const navigate = useNavigate();
+  const { stopId } = Route.useParams();
+
+  const [arrivals, setArrivals] = useState<StopDetails>(undefined);
+
+  const [loading, setLoading] = useState(true);
+
+
+  const { data } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true" });
+
+  useEffect(() => {
+    if (data) {
+      setArrivals(data);
+      setLoading(false);
+    }
+  }, [data]);
+
+  if (loading) {
+    return <BottomSheetPadded>
+            <List style={{ padding: 0, width: '100%' }}>
+                <ListItem><ListItemText primary="Loading arrivals..." /></ListItem>
+            </List>
+    </BottomSheetPadded>
+  }
+
+  const clickHandler = (trip_id: string) => {
+    console.log(trip_id);
+    navigate({
+      to: `/trip/${trip_id}`,
+    });
+  }
+
+  return (
+    <BottomSheetPadded>
+            <List style={{ padding: 0, width: '100%' }}>
+                <ListItem>
+                    <Typography variant="h6">Arrivals at <b>{arrivals.name}</b></Typography>
+                    <Divider />
+                </ListItem>
+                {arrivals.arrivals.length > 0 ? arrivals.arrivals.map((arrival, index) => (
+                    <ListItem key={index} button onClick={() => clickHandler(arrival.trip_id)}>
+                        <ListItemText primary={
+                            <div>
+                                {arrival.route_short_name} {arrival.alerts.length > 0 ? <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} /> : <div style={{ width: '24px' }}> </div> }
+                            </div>
+                        } secondary={(arrival.trip_id.includes('IJPP') ? 'to ' : "") + arrival.trip_headsign + (arrival.trip_id.includes('IJPP') ? ` | ${arrival.agency_name}` : "")} style={{ textAlign: 'left' }} />
+                        <ListItemText primary={
+                            <div>
+                                {arrival.realtime_status === 'CANCELED' && <ErrorOutlineIcon style={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />}
+                                {arrival.realtime_status === 'UPDATED' && <SensorsIcon style={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite' }} />}
+                                {arrival.realtime_status !== 'CANCELED' && arrival.realtime_status !== 'UPDATED' && <DepartureBoardIcon style={{ marginRight: '5px', fontSize: '1rem' }} />}
+                                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative')}
+                            </div>} secondary={arrival.realtime_status} style={{ textAlign: 'right', color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
+                    </ListItem>
+                )) : <ListItem><ListItemText primary="No more arrivals are planned for today." /></ListItem>}
+            </List>
+
+    </BottomSheetPadded>
+  );
+}
+
+export default Stop;
