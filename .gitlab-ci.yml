@@ -18,6 +18,7 @@ stages:
   script:
   - |
     npm install
+    npm run generate
     npm run build
     cp -a dist/. ./${ARTIFACT_PATH}
     echo View artifacts at: ${CI_ENVIRONMENT_URL}
