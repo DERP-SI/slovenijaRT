@@ -26,7 +26,7 @@ export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
 });
 
-function formatTime (seconds_arrival, seconds_departure, format) {
+function formatTime (seconds_arrival, seconds_departure, format, type) {
   if (format === 'relative') {
       let seconds = seconds_arrival;
       let now = DateTime.now({ zone: 'Europe/Ljubljana' });
@@ -38,13 +38,13 @@ function formatTime (seconds_arrival, seconds_departure, format) {
           seconds = seconds_departure;
           time = seconds - now;
           if (time < 0)
-            return 'Departed';
+            return type == 'final' ? 'Arrived' : 'Departed';
           else
             return 'At station';
       }
 
       if (time < 60) {
-          let dt = `${time} s`;
+          let dt = type == 'first' ? `${time} s` : 'Arriving';
           return dt;
       }
 
@@ -71,14 +71,18 @@ function Stop() {
   const [loading, setLoading] = useState(true);
 
 
-  const { data } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true" });
+  let { data } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true" });
+
+
 
   useEffect(() => {
+    console.log(data);
     if (data) {
       setArrivals(data);
       setLoading(false);
     }
   }, [data]);
+
 
   if (loading) {
     return <BottomSheetPadded>
@@ -114,7 +118,7 @@ function Stop() {
                                 {arrival.realtime_status === 'CANCELED' && <ErrorOutlineIcon style={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />}
                                 {arrival.realtime_status === 'UPDATED' && <SensorsIcon style={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite' }} />}
                                 {arrival.realtime_status !== 'CANCELED' && arrival.realtime_status !== 'UPDATED' && <DepartureBoardIcon style={{ marginRight: '5px', fontSize: '1rem' }} />}
-                                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative')}
+                                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', index == 0 ? 'first' : index == arrivals.arrivals.length - 1 ? 'final' : 'normal')}
                             </div>} secondary={arrival.realtime_status} style={{ textAlign: 'right', color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
                     </ListItem>
                 )) : <ListItem><ListItemText primary="No more arrivals are planned for today." /></ListItem>}

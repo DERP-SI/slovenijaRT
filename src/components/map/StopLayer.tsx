@@ -155,7 +155,7 @@ const StopLayer: React.FC = () => {
                     },
                     minzoom: 13
                 });
-                map.current.on("mouseenter", "stops-underlaid-circles", function () {
+                map.current.on("mouseenter", "stops-u<nderlaid-circles", function () {
                     map.current.getCanvas().style.cursor = "pointer";
                 });
                 map.current.on("mouseleave", "stops-underlaid-circles", function () {

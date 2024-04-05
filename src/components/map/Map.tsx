@@ -24,7 +24,7 @@ const Map: React.FC = () => {
 
         map.current = new maplibregl.Map({
             container: mapRef.current,
-            style: "https://tiles.derp.si/maps/streets-v2/style.json",
+            style: "https://tiles.tracking.party/maps/streets-v2/style.json",
             center: [14.505751, 46.056946],
             zoom: 11,
             minZoom: 9,
