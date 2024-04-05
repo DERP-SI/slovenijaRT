@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { SwipeableDrawer, Box, useTheme, styled } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 
@@ -47,6 +47,26 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     setDrawerHeight(`${closestHeight == window.innerHeight ? closestHeight - 40 : closestHeight}px`);
   }, []);
 
+  // This effect is used to make sure that the drawer backdrop is not fixed, which would cause it to cover the entire screen. Mutations are observed to detect when a new drawer is added to the DOM.
+  useEffect(() => {
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.addedNodes.length > 0) {
+          const drawerBackdrops = document.querySelectorAll('div[role="presentation"]');
+          if (drawerBackdrops.length > 0) {
+            drawerBackdrops.forEach(backdrop => {
+              backdrop.style.position = 'unset';
+            });
+          }
+        }
+      });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
   const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
 
     let finalHeight = 0;
@@ -93,8 +113,9 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     <SwipeableDrawer
       anchor="bottom"
       open={open}
+      hideBackdrop={true}
       onClose={handleClose}
-      onOpen={() => {}}
+      onOpen={() => {setOpen(true)}}
       PaperProps={{
         ref: drawerRef,
         sx: {
@@ -113,8 +134,8 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         flexDirection: 'column',
       }}
     >
-      <PullerBackground>
-      <Puller onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} />
+      <PullerBackground onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} >
+      <Puller/>
       </PullerBackground>
       <Box
         sx={{ width: 'auto', py: 2, overflowY: 'auto' }}
