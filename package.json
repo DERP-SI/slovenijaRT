@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "generate": "npm run generate:bindings:baapi",
+    "generate": "npm run generate:bindings:baapi && sed -i 's/BASE: \\x27\\x27/BASE: \\x27https:\\/\\/api.beta.brezavta.si\\x27/' src/generated/brezavta/requests/core/OpenAPI.ts",
     "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o src/generated/brezavta"
   },
   "dependencies": {

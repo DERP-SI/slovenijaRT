@@ -4,7 +4,7 @@ import { DateTime } from "luxon";
 import BottomSheetPadded from "src/components/BottomSheetPadded";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 
-import { brezavta_api__models__trips__Trip, LineStringModel } from "src/generated/brezavta/requests";
+import { brezavta_api__models__trips__Trip, LineStringModel, StopTime } from "src/generated/brezavta/requests";
 import { useTripsServiceGetTripTripsTripIdGet, useTripsServiceGetTripGeometryTripsTripIdGeometryGet } from "src/generated/brezavta/queries";
 
 import List from "@mui/material/List";
@@ -21,45 +21,11 @@ import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
 
 import { useNavigate } from "@tanstack/react-router";
+import { formatTime, getBoundsForPolyline } from 'src/lib/util';
 
 export const Route = createFileRoute('/trip/$tripId')({
   component: Trip,
 })
-
-function formatTime(seconds_arrival, seconds_departure, format, type) {
-  if (format === 'relative') {
-    let seconds = seconds_arrival;
-    let now = DateTime.now({ zone: 'Europe/Ljubljana' });
-    now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-    let time = seconds - now;
-
-    if (time < 0) {
-      // compare to departure time
-      seconds = seconds_departure;
-      time = seconds - now;
-      if (time < 0)
-        return type == 'final' ? 'Arrived' : 'Departed';
-      else
-        return 'At station';
-    }
-
-    if (time < 60) {
-      let dt = type == 'first' ? `${time} s` : 'Arriving';
-      return dt;
-    }
-
-    if (time > 3600) {
-      return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-    }
-
-    let minutes = Math.floor(time / 60);
-
-    var dt = `${minutes} min`;
-  } else {
-    var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-  }
-  return dt;
-}
 
 
 function Trip() {
@@ -102,8 +68,8 @@ function Trip() {
 
 
   useEffect(() => {
-    if (!map || !map.current || !mapRef || !mapRef.current) {
-      console.error("map or mapRef not available");
+    if (!map || !map.current) {
+      console.error("map not available");
       return;
     }
     if (!polyline) {
@@ -111,66 +77,43 @@ function Trip() {
       return;
     }
 
-    console.log(polyline);
-
-    // remove the layer if it already exists
-    if (map.current.getLayer("trip-polyline")) {
-      map.current.removeLayer("trip-polyline");
-      map.current.addLayer({
-        id: "trip-polyline",
-        type: "line",
-        source: "trip-polyline",
-        layout: {
-          "line-join": "round",
-          "line-cap": "round",
-        },
-        paint: {
-          "line-color": color,
-          "line-width": 5,
-        },
-      });
-    } else {
-      map.current.addLayer({
-        id: "trip-polyline",
-        type: "line",
-        source: "trip-polyline",
-        layout: {
-          "line-join": "round",
-          "line-cap": "round",
-        },
-        paint: {
-          "line-color": color,
-          "line-width": 5,
-        },
-      });
-    }
-
-
-    // remove the source if it already exists
-    if (!map.current.getSource("trip-polyline")) {
-      map.current.addSource("trip-polyline", {
-        type: "geojson",
-        data: {
-          type: "Feature",
-          geometry: {
-            type: "LineString",
-            coordinates: polyline.coordinates,
-          },
-        },
-      });
-    } else {
-      console.log("updating source");
-      map.current.getSource("trip-polyline").setData({
+    map.current.addSource("trip-polyline", {
+      type: "geojson",
+      data: {
         type: "Feature",
         geometry: {
           type: "LineString",
           coordinates: polyline.coordinates,
         },
-      });
+      },
+    });
+
+    map.current.addLayer({
+      id: "trip-polyline",
+      type: "line",
+      source: "trip-polyline",
+      layout: {
+        "line-join": "round",
+        "line-cap": "round",
+      },
+      paint: {
+        "line-color": color,
+        "line-width": 5,
+      },
+    });
+
+    // FIT BOUNDS
+    var bounds = getBoundsForPolyline(polyline);
+    map.current.fitBounds(bounds, { padding: 50 });
+
+
+    // CLEANUP
+    return () => {
+      map.current.removeLayer("trip-polyline");
+      map.current.removeSource("trip-polyline");
     }
 
-
-  }, [map, mapRef, polyline, trip, color]);
+  }, [polyline, color]);
 
   if (loading) {
     return <BottomSheetPadded>
@@ -207,7 +150,7 @@ function Trip() {
           </div>} ></ListItemText>
           <Divider />
         </ListItem>
-        {trip.stop_times.length > 0 ? trip.stop_times.map((arrival, index) => (
+        {trip.stop_times.length > 0 ? trip.stop_times.map((arrival: StopTime, index) => (
           <ListItem key={index} button onClick={() => clickHandler(arrival.stop.gtfs_id)}>
             <ListItemText primary={
               <div style={{ fontWeight: index == 0 || index == trip.stop_times.length - 1 ? 'bold' : 'normal' }}>
