@@ -51,9 +51,9 @@ const StopLayer: React.FC = () => {
 
         let source: any = map.current.getSource("stops");
 
-        if (!source) {
+        if (!source && map) {
             map.current.on("load", () => {
-                map.current.addSource("stops", {
+                map.current!.addSource("stops", {
                     type: "geojson",
                     data: {
                         type: "FeatureCollection",
@@ -79,7 +79,7 @@ const StopLayer: React.FC = () => {
                 let colorsArray: any[] = [];
                 console.log(colorsArray)
                 // Circle Layer for lower zoom levels
-                map.current.addLayer({
+                map.current!.addLayer({
                     id: "stops-circles",
                     type: "circle",
                     source: "stops",
@@ -105,7 +105,7 @@ const StopLayer: React.FC = () => {
                     minzoom: 1,
                     maxzoom: 13 
                 });
-                map.current.addLayer({
+                map.current!.addLayer({
                     id: "stops-underlaid-circles",
                     type: "circle",
                     source: "stops",
@@ -117,7 +117,7 @@ const StopLayer: React.FC = () => {
                     minzoom: 13
                 });
              
-                map.current.addLayer({
+                map.current!.addLayer({
                     id: "stops",
                     type: "symbol",
                     source: "stops",
@@ -130,7 +130,6 @@ const StopLayer: React.FC = () => {
                             18, 
                             13, 
                         ],
-                        "icon-image": ['match', ['get', 'type'], 'BUS', 'bus_stop', 'RAIL', 'railway', 'bus_stop'],
                         "text-field": "{name}",
                         "text-anchor": "top",
                         "text-offset": [
@@ -155,13 +154,13 @@ const StopLayer: React.FC = () => {
                     },
                     minzoom: 13
                 });
-                map.current.on("mouseenter", "stops-u<nderlaid-circles", function () {
-                    map.current.getCanvas().style.cursor = "pointer";
+                map.current!.on("mouseenter", "stops-underlaid-circles", function () {
+                    map.current!.getCanvas().style.cursor = "pointer";
                 });
-                map.current.on("mouseleave", "stops-underlaid-circles", function () {
-                    map.current.getCanvas().style.cursor = "";
+                map.current!.on("mouseleave", "stops-underlaid-circles", function () {
+                    map.current!.getCanvas().style.cursor = "";
                 });
-                map.current.on("click", "stops-underlaid-circles", function (e: any) {
+                map.current!.on("click", "stops-underlaid-circles", function (e: any) {
                     const id = e.features[0].properties.id;
                     const name = e.features[0].properties.name;
                     console.debug("clicked on stop", id, name);

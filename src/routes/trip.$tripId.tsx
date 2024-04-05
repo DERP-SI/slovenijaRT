@@ -48,7 +48,7 @@ function Trip() {
 
   useEffect(() => {
     if (data) {
-      setColor(data.color);
+      setColor(data.color!);  // TODO: why is a non-nullable API field (it has a default) marked as nullable?
       setTrip(data);
       setLoading(false);
     } else if (error) {
@@ -77,7 +77,7 @@ function Trip() {
       return;
     }
 
-    map.current.addSource("trip-polyline", {
+    map.current!.addSource("trip-polyline", {
       type: "geojson",
       data: {
         type: "Feature",
@@ -85,10 +85,11 @@ function Trip() {
           type: "LineString",
           coordinates: polyline.coordinates,
         },
+        properties: {},
       },
     });
 
-    map.current.addLayer({
+    map.current!.addLayer({
       id: "trip-polyline",
       type: "line",
       source: "trip-polyline",
@@ -109,8 +110,8 @@ function Trip() {
 
     // CLEANUP
     return () => {
-      map.current.removeLayer("trip-polyline");
-      map.current.removeSource("trip-polyline");
+      map.current!.removeLayer("trip-polyline");
+      map.current!.removeSource("trip-polyline");
     }
 
   }, [polyline, color]);
@@ -123,7 +124,7 @@ function Trip() {
     </BottomSheetPadded>
   }
 
-  if (errorView) {
+  if (errorView || !trip) {
     return <BottomSheetPadded>
       <List style={{ padding: 0, width: '100%' }}>
         <ListItem><ListItemText primary="Error loading trip details." /></ListItem>
