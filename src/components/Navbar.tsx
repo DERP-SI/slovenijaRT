@@ -1,7 +1,7 @@
 import BookOnlineIcon from "@mui/icons-material/BookOnline";
 import InfoIcon from "@mui/icons-material/Info";
 import MenuIcon from "@mui/icons-material/Menu";
-import RouteIcon from "@mui/icons-material/Route";
+import MapIcon from "@mui/icons-material/Map";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -40,9 +40,9 @@ const Navbar: React.FC = () => {
                 style={{ opacity: 0.5 }}
             />
             <BottomNavigationAction
-                label="Routes"
+                label="Map"
                 value="/"
-                icon={<RouteIcon />}
+                icon={<MapIcon />}
             />
             <BottomNavigationAction
                 label="More"
