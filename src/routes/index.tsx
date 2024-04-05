@@ -1,17 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
-import Typography from "@mui/material/Typography";
-import { TextField } from "@mui/material";
-import Box from "@mui/material/Box";
+import { Fab } from "@mui/material";
+import SearchIcon from '@mui/icons-material/Search';
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 
 export const Route = createFileRoute("/")({
     component: Index,
 });
 
 function Index() {
+  const navigate = useNavigate()
+
     return (
-        <></>
+        <Fab 
+            aria-label="search" 
+            onClick={() => {
+                navigate({
+                    to: '/search',
+                });
+            }} 
+            style={{
+                position: 'fixed',
+                top: '20px',
+                right: '20px'
+            }}>
+            <SearchIcon />
+        </Fab>
     );
 }

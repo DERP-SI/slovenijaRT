@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import { LngLatBounds } from "maplibre-gl";
 import { LineStringModel } from "src/generated/brezavta/requests/models/LineStringModel";
 
+
 // TODO: add comments, it's not clear what's happening here
 export function formatTime(seconds_arrival: number, seconds_departure: number, format: string, type: string) {
     if (format === 'relative') {

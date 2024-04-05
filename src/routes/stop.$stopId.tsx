@@ -1,66 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useRef, useEffect, useState, useContext } from "react";
-import { DateTime } from "luxon";
+import { useEffect, useState } from "react";
 
 
-import { StopDetails } from "src/generated/brezavta/requests";
 import { useStopsServiceGetStopStopsStopIdGet } from "src/generated/brezavta/queries";
+import { StopDetails } from "src/generated/brezavta/requests";
 
 import BottomSheetPadded from "src/components/BottomSheetPadded";
 
+import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 
-import SensorsIcon from '@mui/icons-material/Sensors';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
+import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import SensorsIcon from '@mui/icons-material/Sensors';
 
-import { useNavigate } from "@tanstack/react-router";
 import { Chip, Stack } from "@mui/material";
+import { useNavigate } from "@tanstack/react-router";
+import { formatTime } from "src/lib/util";
 
 
 export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
 });
-
-function formatTime (seconds_arrival, seconds_departure, format) {
-  if (format === 'relative') {
-      let seconds = seconds_arrival;
-      let now = DateTime.now({ zone: 'Europe/Ljubljana' });
-      now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-      let time = seconds - now;
-
-      if (time < 0) {
-          // compare to departure time
-          seconds = seconds_departure;
-          time = seconds - now;
-          if (time < 0)
-            return 'Departed';
-          else
-            return 'At station';
-      }
-
-      if (time < 60) {
-          let dt = 'Arriving';
-          return dt;
-      }
-
-      if (time > 3600) {
-          return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-      }
-
-      let minutes = Math.floor(time / 60);
-
-      var dt = `${minutes} min`;
-  } else {
-      var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-  }
-  return dt;
-}
 
 function getNextTime (arrival, arrivals, index, format) {
   // find next arrival which has the same route id and headsign
