@@ -215,6 +215,10 @@ function Trip() {
       return;
     }
 
+    /*if (map!.current!.getLayer("vehicles") && color != map!.current!.getPaintProperty("vehicles", "circle-color")) {
+      map!.current!.setPaintProperty("vehicles", "circle-color", color);
+    }  */
+
     // center map on the first vehicle
     if (vehicleLocations.length > 0) {
       map.current.flyTo({
@@ -253,9 +257,6 @@ function Trip() {
         },
       });
     } else {
-      if (map!.current!.getLayer("vehicles") && color != map!.current!.getPaintProperty("vehicles", "circle-color")) {
-        map!.current!.setPaintProperty("vehicles", "circle-color", color);
-      }  
       map!.current!.getSource("vehicles").setData({
         type: "FeatureCollection",
         features: vehicleLocations.map((vehicle) => {
