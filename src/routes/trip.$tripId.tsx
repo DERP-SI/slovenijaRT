@@ -52,7 +52,7 @@ function formatTime(seconds_arrival, seconds_departure, format, type) {
       return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
     }
 
-    let minutes = Math.floor(time / 60);
+    let minutes = Math.ceil(time / 60);
 
     var dt = `${minutes} min`;
   } else {
