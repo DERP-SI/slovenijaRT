@@ -222,11 +222,6 @@ function Trip() {
         zoom: 15,
       });
     }
-
-    if (map.current.getLayer("vehicles") && color != map.current.getPaintProperty("vehicles", "circle-color")) {
-      map.current.setPaintProperty("vehicles", "circle-color", color);
-    }
-
     // create layer for vehicles
     if (!map.current.getLayer("vehicles")) {
       map.current.addLayer({
@@ -258,6 +253,9 @@ function Trip() {
         },
       });
     } else {
+      if (map.current.getLayer("vehicles") && color != map.current.getPaintProperty("vehicles", "circle-color")) {
+        map.current.setPaintProperty("vehicles", "circle-color", color);
+      }  
       map!.current!.getSource("vehicles").setData({
         type: "FeatureCollection",
         features: vehicleLocations.map((vehicle) => {
