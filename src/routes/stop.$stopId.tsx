@@ -27,7 +27,7 @@ export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
 });
 
-function formatTime (seconds_arrival, seconds_departure, format) {
+function formatTime (seconds_arrival, seconds_departure, format, type) {
   if (format === 'relative') {
       let seconds = seconds_arrival;
       let now = DateTime.now({ zone: 'Europe/Ljubljana' });
@@ -41,11 +41,11 @@ function formatTime (seconds_arrival, seconds_departure, format) {
           if (time < 0)
             return 'Departed';
           else
-            return 'At station';
+            return 'In ' + Math.ceil(time / 60) + ' min';
       }
 
       if (time < 60) {
-          let dt = 'Arriving';
+          let dt = '1 min';
           return dt;
       }
 

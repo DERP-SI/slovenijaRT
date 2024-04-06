@@ -21,7 +21,7 @@ const PullerBackground = styled(Box)(({ theme }) => ({
   width: '100%',
   height: 20,
   position: 'absolute',
-  backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)',
+  backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 1)' : 'rgba(0, 0, 0, 1)',
   top: 0,
   left: 0,
   zIndex: 1100,
