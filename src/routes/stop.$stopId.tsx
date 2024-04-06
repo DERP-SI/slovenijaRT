@@ -82,7 +82,7 @@ function Stop() {
   const [loading, setLoading] = useState(true);
 
 
-  let { data } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true" });
+  let { data, refetch } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true"});
 
 
 
@@ -93,6 +93,14 @@ function Stop() {
       setLoading(false);
     }
   }, [data]);
+
+  // refetch once every 15 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [refetch]);
 
 
   if (loading) {

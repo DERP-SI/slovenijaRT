@@ -4,8 +4,8 @@ import { DateTime } from "luxon";
 import BottomSheetPadded from "src/components/BottomSheetPadded";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 
-import { brezavta_api__models__trips__Trip, LineStringModel } from "src/generated/brezavta/requests";
-import { useTripsServiceGetTripTripsTripIdGet, useTripsServiceGetTripGeometryTripsTripIdGeometryGet } from "src/generated/brezavta/queries";
+import { brezavta_api__models__trips__Trip, LineStringModel, VehicleLocation } from "src/generated/brezavta/requests";
+import { useTripsServiceGetTripTripsTripIdGet, useTripsServiceGetTripGeometryTripsTripIdGeometryGet, useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet } from "src/generated/brezavta/queries";
 
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
@@ -77,12 +77,18 @@ function Trip() {
 
   const [color, setColor] = useState('#000000')
 
-  const { data, error } = useTripsServiceGetTripTripsTripIdGet({ tripId: tripId, date: DateTime.now().toFormat('yyyyMMdd') });
+  const [vehicleLocations, setVehicleLocations] = useState<VehicleLocation[] | null>(null);
+
+
+
+  const { data, error, refetch } = useTripsServiceGetTripTripsTripIdGet({ tripId: tripId, date: DateTime.now().toFormat('yyyyMMdd') });
 
 
   useEffect(() => {
     if (data) {
-      setColor(data.color);
+      if (data!.color !== color) {
+        setColor(data!.color);
+      }
       setTrip(data);
       setLoading(false);
     } else if (error) {
@@ -127,6 +133,7 @@ function Trip() {
         paint: {
           "line-color": color,
           "line-width": 5,
+          "line-opacity": 0.7,
         },
       });
     } else {
@@ -141,6 +148,7 @@ function Trip() {
         paint: {
           "line-color": color,
           "line-width": 5,
+          "line-opacity": 0.7,
         },
       });
     }
@@ -170,7 +178,107 @@ function Trip() {
     }
 
 
-  }, [map, mapRef, polyline, trip, color]);
+  }, [map, mapRef, polyline, color]);
+
+
+  const { data: vehicleLocation, refetch: refetch2 } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({ tripId: tripId });
+
+  useEffect(() => {
+    if (vehicleLocation) {
+      setVehicleLocations(vehicleLocation);
+    }
+  }, [vehicleLocation]);
+
+    // refetch once every 15 seconds
+    useEffect(() => {
+      const interval = setInterval(() => {
+        refetch();
+      }, 30000);
+      return () => clearInterval(interval);
+    }, [refetch]);
+
+      // refetch once every 15 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch2();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [refetch2]);
+  
+  useEffect(() => {
+    if (!map || !map.current || !mapRef || !mapRef.current) {
+      console.error("map or mapRef not available");
+      return;
+    }
+    if (!vehicleLocations) {
+      console.error("vehicleLocations not available");
+      return;
+    }
+
+    // center map on the first vehicle
+    if (vehicleLocations.length > 0) {
+      map.current.flyTo({
+        center: [vehicleLocations[0].lon, vehicleLocations[0].lat - 0.0025],
+        zoom: 15,
+      });
+    }
+
+    if (color != map.current.getPaintProperty("vehicles", "circle-color")) {
+      map.current.setPaintProperty("vehicles", "circle-color", color);
+    }
+
+    // create layer for vehicles
+    if (!map.current.getLayer("vehicles")) {
+      map.current.addLayer({
+        id: "vehicles",
+        type: "circle",
+        source: {
+          type: "geojson",
+          data: {
+            type: "FeatureCollection",
+            features: vehicleLocations.map((vehicle) => {
+              return {
+                type: "Feature",
+                geometry: {
+                  type: "Point",
+                  coordinates: [vehicle.lon, vehicle.lat],
+                },
+                properties: {
+                  title: vehicle.vehicle!.plate,
+                  icon: "bus",
+                },
+              };
+            }),
+          },
+        },
+        // for now just make it a circle
+        paint: {
+          "circle-radius": 10,
+          "circle-color": color,
+        },
+      });
+    } else {
+      map!.current!.getSource("vehicles").setData({
+        type: "FeatureCollection",
+        features: vehicleLocations.map((vehicle) => {
+          return {
+            type: "Feature",
+            geometry: {
+              type: "Point",
+              coordinates: [vehicle.lon, vehicle.lat],
+            },
+            properties: {
+              title: vehicle.vehicle!.plate,
+              icon: "bus",
+            },
+          };
+        }),
+      });
+    }
+
+  }, [map, mapRef, vehicleLocations, color]);
+
+
 
   if (loading) {
     return <BottomSheetPadded>
@@ -211,7 +319,7 @@ function Trip() {
           <ListItem key={index} button onClick={() => clickHandler(arrival.stop.gtfs_id)}>
             <ListItemText primary={
               <div style={{ fontWeight: index == 0 || index == trip.stop_times.length - 1 ? 'bold' : 'normal' }}>
-                {arrival.stop.name} {arrival.alerts.length > 0 ? <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} /> : <div style={{ width: '24px' }}> </div>}
+                {arrival.stop.name} {arrival.alerts.length > 0 ? <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} /> : <></>}
               </div>
             }
               secondary={<Chip variant="outlined" size="small" label={arrival.stop.code || arrival.stop.gtfs_id} />} />

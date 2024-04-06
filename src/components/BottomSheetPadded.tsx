@@ -105,6 +105,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
 
   const handleClose = useCallback(() => {
     setDrawerHeight('0vh'); // Close the drawer
+    // remove the map layers
     setTimeout(() => setOpen(false), theme.transitions.duration.leavingScreen); // Delay the close to allow animation
     navigate({ to: "/" });
   }, [navigate, theme.transitions.duration.leavingScreen]);
