@@ -223,7 +223,7 @@ function Trip() {
       });
     }
 
-    if (color != map.current.getPaintProperty("vehicles", "circle-color")) {
+    if (map.current.getLayer("vehicles") && color != map.current.getPaintProperty("vehicles", "circle-color")) {
       map.current.setPaintProperty("vehicles", "circle-color", color);
     }
 
