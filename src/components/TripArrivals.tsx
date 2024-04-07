@@ -140,7 +140,16 @@ function figureOutIfBusHasPassed(stopTime, tripData) {
     if (stopTime.realtime && stopTime.departure_realtime > nowSecondsFromMidnight) {
         return false;
     } else {
-        return true;
+        // if the any of the stops after the current stop has a realtime departure time, then the bus has passed
+        const index = tripData.stop_times.findIndex((stop) => stop.stop.gtfs_id === stopTime.stop.gtfs_id);
+        const stopsAfterCurrent = tripData.stop_times.slice(index + 1);
+        const hasPassed = stopsAfterCurrent.some((stop) => stop.realtime && stop.departure_realtime < nowSecondsFromMidnight);
+        if (!hasPassed) {
+            // just do a simple time check
+            return stopTime.departure_realtime < nowSecondsFromMidnight;
+        } else {
+            return true;
+        }
     }
 
 }
