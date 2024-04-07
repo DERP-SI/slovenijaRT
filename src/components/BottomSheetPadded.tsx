@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useContext, useRef } from 'react';
 import { SwipeableDrawer, Box, useTheme, styled } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
+import { MapRenderContext } from "src/contexts/MapRenderContext";
 
 const Puller = styled(Box)(({ theme }) => ({
   width: '10vw',
@@ -38,6 +39,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   const [open, setOpen] = useState(true);
   const [drawerHeight, setDrawerHeight] = useState('50vh');
   const drawerRef = useRef<HTMLDivElement>(null);
+  const { map, mapRef } = useContext(MapRenderContext);
 
   const updateDrawerHeight = useCallback((newHeight: number, isFinal: boolean) => {
     // figure out to what the new height is closest, 15vh, 50vh, or 100vh
@@ -107,6 +109,17 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     setDrawerHeight('0vh'); // Close the drawer
     // remove the map layers
     setTimeout(() => setOpen(false), theme.transitions.duration.leavingScreen); // Delay the close to allow animation
+    if (map && map.current) {
+      // remove the vehicle and trip-polyline layers
+      if (map.current.getLayer('vehicles')) {
+        map.current.removeLayer('vehicles');
+        map.current.removeSource('vehicles');
+      }
+      if (map.current.getLayer('trip-polyline')) {
+        map.current.removeLayer('trip-polyline');
+        map.current.removeSource('trip-polyline');
+      }
+    }
     navigate({ to: "/" });
   }, [navigate, theme.transitions.duration.leavingScreen]);
 

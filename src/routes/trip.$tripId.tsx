@@ -19,6 +19,7 @@ import { useNavigate } from "@tanstack/react-router";
 import TripArrivals from 'src/components/TripArrivals';
 import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
+import { useTranslation } from 'react-i18next';
 
 
 export const Route = createFileRoute('/trip/$tripId')({
@@ -42,7 +43,7 @@ function Trip() {
 
   const [vehicleLocations, setVehicleLocations] = useState<VehicleLocation[] | null>(null);
 
-
+  const { t } = useTranslation();
 
   const { data, error, refetch } = useTripsServiceGetTripTripsTripIdGet({ tripId: tripId, date: DateTime.now().toFormat('yyyyMMdd') });
 
@@ -96,7 +97,7 @@ function Trip() {
         paint: {
           "line-color": color,
           "line-width": 5,
-          "line-opacity": 0.7,
+          "line-opacity": 0.5,
         },
       });
     } else {
@@ -111,7 +112,7 @@ function Trip() {
         paint: {
           "line-color": color,
           "line-width": 5,
-          "line-opacity": 0.7,
+          "line-opacity": 0.5,
         },
       });
     }
@@ -216,10 +217,14 @@ function Trip() {
         // for now just make it a circle
         paint: {
           "circle-radius": 10,
-          "circle-color": color,
+          "circle-color": vehicleLocations.length > 0 ? vehicleLocations[0].color : color,
+          "circle-stroke-width": 3,
+          "circle-stroke-color": "#fff",
         },
       });
     } else {
+      // update the color of the vehicles
+      map.current.setPaintProperty("vehicles", "circle-color", color);
       map!.current!.getSource("vehicles").setData({
         type: "FeatureCollection",
         features: vehicleLocations.map((vehicle) => {
@@ -245,7 +250,7 @@ function Trip() {
   if (loading) {
     return <BottomSheetPadded>
       <List style={{ padding: 0, width: '100%' }}>
-        <ListItem><ListItemText primary="Loading trip details..." /></ListItem>
+        <ListItem><ListItemText primary={t("Loading trip details...")} /></ListItem>
       </List>
     </BottomSheetPadded>
   }
@@ -253,7 +258,7 @@ function Trip() {
   if (errorView) {
     return <BottomSheetPadded>
       <List style={{ padding: 0, width: '100%' }}>
-        <ListItem><ListItemText primary="Error loading trip details." /></ListItem>
+        <ListItem><ListItemText primary={t("Error loading trip details.")} /></ListItem>
       </List>
     </BottomSheetPadded>
   }

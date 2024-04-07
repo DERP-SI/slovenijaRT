@@ -1,0 +1,17 @@
+{
+    "min": "min",
+    "In": "Čez",
+    "1 min": "1 min",
+    "Departed": "Odhod",
+    "Arrivals at": "Prihodi na",
+    "Last trip": "Zadnji odhod",
+    "Next": "Potem",
+    "Loading arrivals...": "Nalaganje prihodov...",
+    "Error loading trip details.": "Napaka pri nalaganju podrobnosti potovanja.",
+    "Loading trip details...": "Nalaganje podrobnosti potovanja...",
+    "No more arrivals are planned for today.": "Danes ni več prihodov.",
+    "Info": "Info",
+    "Tickets": "Vozovnice",
+    "Routes": "Proge",
+    "Settings": "Nastavitve"
+}

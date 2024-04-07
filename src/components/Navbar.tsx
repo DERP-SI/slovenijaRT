@@ -7,9 +7,12 @@ import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import React from "react";
 
+import { useTranslation } from "react-i18next";
+
 const Navbar: React.FC = () => {
     const router = useRouterState();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const handleNavigationChange = (_: unknown, newValue: string) => {
         navigate({ to: newValue });
@@ -28,24 +31,24 @@ const Navbar: React.FC = () => {
             }}
         >
             <BottomNavigationAction
-                label="Info"
+                label={t("Info")}
                 value="/info"
                 icon={<InfoIcon />}
             />
             <BottomNavigationAction
-                label="Tickets"
+                label={t("Tickets")}
                 value="/tickets"
                 icon={<BookOnlineIcon />}
                 disabled
                 style={{ opacity: 0.5 }}
             />
             <BottomNavigationAction
-                label="Routes"
+                label={t("Routes")}
                 value="/"
                 icon={<RouteIcon />}
             />
             <BottomNavigationAction
-                label="More"
+                label={t("Settings")}
                 value="/settings"
                 icon={<MenuIcon />}
             />

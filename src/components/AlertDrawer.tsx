@@ -18,6 +18,7 @@ import { Chip, Stack } from "@mui/material";
 function extractAlerts({ tripData }) {
     // iterate over stopTimes, check if there are any alerts, if we don't have that ID and language in the list, add it
     // return the list of alerts
+    // TODO: language filtering
     let alerts: Alert[] = [];
     tripData.stop_times.forEach(stopTime => {
         if (!stopTime.alerts || stopTime.alerts.length == 0) return;

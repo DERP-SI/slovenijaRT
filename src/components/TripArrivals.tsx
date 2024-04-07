@@ -18,8 +18,10 @@ import BusAlertIcon from '@mui/icons-material/BusAlert';
 
 import { useNavigate } from "@tanstack/react-router";
 
+import { useTranslation } from 'react-i18next';
+
 // Helper function to convert seconds to HH:MM format
-function formatTime(seconds_arrival, seconds_departure, format, type) {
+function formatTime(seconds_arrival, seconds_departure, format, t) {
     if (format === 'relative') {
         let seconds = seconds_arrival;
         let now = DateTime.now({ zone: 'Europe/Ljubljana' });
@@ -31,13 +33,13 @@ function formatTime(seconds_arrival, seconds_departure, format, type) {
             seconds = seconds_departure;
             time = seconds - now;
             if (time < 0)
-                return 'Departed';
+                return t('Departed');
             else
-                return 'In ' + Math.ceil(time / 60) + ' min';
+                return t('In') + ' ' + Math.ceil(time / 60) + ' ' + t('min');
         }
 
         if (time < 60) {
-            let dt = '1 min';
+            let dt = t('1 min');
             return dt;
         }
 
@@ -56,6 +58,7 @@ function formatTime(seconds_arrival, seconds_departure, format, type) {
 
 const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId }) => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const clickHandler = (stop_id: string) => {
       console.log(stop_id);
       navigate({
@@ -125,7 +128,7 @@ const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, de
                   {realtimeStatus !== 'CANCELED' && realtimeStatus !== 'UPDATED' && (
                     <DepartureBoardIcon sx={{ marginRight: '5px', fontSize: '1rem' }} />
                   )}
-                  {formatTime(arrivalRealtime, departureRealtime, 'relative', 'normal')}
+                  {formatTime(arrivalRealtime, departureRealtime, 'relative', t)}
                 </>
               )}
             />

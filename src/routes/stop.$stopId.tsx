@@ -22,12 +22,14 @@ import BusAlertIcon from '@mui/icons-material/BusAlert';
 import { useNavigate } from "@tanstack/react-router";
 import { Chip, Stack } from "@mui/material";
 
+import { useTranslation } from 'react-i18next';
+
 
 export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
 });
 
-function formatTime (seconds_arrival, seconds_departure, format, type) {
+function formatTime (seconds_arrival, seconds_departure, format, t) {
   if (format === 'relative') {
       let seconds = seconds_arrival;
       let now = DateTime.now({ zone: 'Europe/Ljubljana' });
@@ -39,13 +41,13 @@ function formatTime (seconds_arrival, seconds_departure, format, type) {
           seconds = seconds_departure;
           time = seconds - now;
           if (time < 0)
-            return 'Departed';
+            return t('Departed');
           else
-            return 'In ' + Math.ceil(time / 60) + ' min';
+            return t('In') + ' ' + Math.ceil(time / 60) + ' ' + t('min');
       }
 
       if (time < 60) {
-          let dt = '1 min';
+          let dt = t('1 min');
           return dt;
       }
 
@@ -62,14 +64,14 @@ function formatTime (seconds_arrival, seconds_departure, format, type) {
   return dt;
 }
 
-function getNextTime (arrival, arrivals, index, format) {
+function getNextTime (arrival, arrivals, index, format, t) {
   // find next arrival which has the same route id and headsign
   for (let i = index + 1; i < arrivals.length; i++) {
     if (arrival.route_id === arrivals[i].route_id && arrival.trip_headsign === arrivals[i].trip_headsign) {
-      return 'Next ' + formatTime(arrivals[i].arrival_realtime, arrivals[i].departure_realtime, format, 'normal');
+      return t('Next') + ' ' + formatTime(arrivals[i].arrival_realtime, arrivals[i].departure_realtime, format, t);
     }
   }
-  return 'Last trip'
+  return t('Last trip')
 }
 
 
@@ -81,6 +83,7 @@ function Stop() {
 
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
 
   let { data, refetch } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true"});
 
@@ -106,7 +109,7 @@ function Stop() {
   if (loading) {
     return <BottomSheetPadded>
             <List style={{ padding: 0, width: '100%' }}>
-                <ListItem><ListItemText primary="Loading arrivals..." /></ListItem>
+                <ListItem><ListItemText primary={t("Loading arrivals...")} /></ListItem>
             </List>
     </BottomSheetPadded>
   }
@@ -122,7 +125,7 @@ function Stop() {
     <BottomSheetPadded>
             <List style={{ padding: 0, width: '100%' }}>
                 <ListItem>
-                    <Typography variant="h6">Arrivals at <b>{arrivals.name}</b></Typography>
+                    <Typography variant="h6">{t('Arrivals at')} <b>{arrivals.name}</b></Typography>
                     <Divider />
                 </ListItem>
                 {arrivals.arrivals.length > 0 ? arrivals.arrivals.map((arrival, index) => (
@@ -134,16 +137,16 @@ function Stop() {
                                   {arrival.alerts.length > 0 ? <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} /> : <div style={{ width: '24px' }}> </div> }
                                 </Stack>
                             </div>
-                        } secondary={(arrival.trip_id.includes('IJPP') ? 'to ' : "") + arrival.trip_headsign + (arrival.trip_id.includes('IJPP') ? ` | ${arrival.agency_name}` : "")} style={{ textAlign: 'left' }} />
+                        } secondary={arrival.trip_headsign.toUpperCase() + (arrival.trip_id.includes('IJPP') ? ` | ${arrival.agency_name}` : "")} style={{ textAlign: 'left' }} />
                         <ListItemText primary={
                             <div>
                                 {arrival.realtime_status === 'CANCELED' && <ErrorOutlineIcon style={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />}
                                 {arrival.realtime_status === 'UPDATED' && <SensorsIcon style={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite' }} />}
                                 {arrival.realtime_status !== 'CANCELED' && arrival.realtime_status !== 'UPDATED' && <DepartureBoardIcon style={{ marginRight: '5px', fontSize: '1rem' }} />}
-                                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative')}
-                            </div>} secondary={getNextTime(arrival, arrivals.arrivals, index, 'relative')} style={{ textAlign: 'right', color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
+                                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', t)}
+                            </div>} secondary={getNextTime(arrival, arrivals.arrivals, index, 'relative', t)} style={{ textAlign: 'right', color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black', minWidth: '8rem' }} />
                     </ListItem>
-                )) : <ListItem><ListItemText primary="No more arrivals are planned for today." /></ListItem>}
+                )) : <ListItem><ListItemText primary={t("No more arrivals are planned for today.")} /></ListItem>}
             </List>
 
     </BottomSheetPadded>

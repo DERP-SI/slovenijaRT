@@ -23,11 +23,13 @@
     "@tanstack/router-devtools": "^1.23.1",
     "geojson": "^0.5.0",
     "graphql": "^16.8.1",
+    "i18next": "^23.10.1",
     "lodash": "^4.17.21",
     "luxon": "^3.4.4",
     "maplibre-gl": "^4.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-i18next": "^14.1.0",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
