@@ -50,13 +50,21 @@ function formatTime(seconds_arrival, seconds_departure, format, t) {
         let minutes = Math.ceil(time / 60);
 
         var dt = `${minutes} min`;
+    } else if (format === 'delay') {
+      if (Math.abs(seconds_arrival) <= 59) {
+        return '';
+      } else if (seconds_arrival >= 60) {
+        return `+${Math.ceil(seconds_arrival / 60)} min`;
+      } else {
+        return `-${Math.ceil(Math.abs(seconds_arrival) / 60)} min`;
+      }
     } else {
         var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
     }
     return dt;
 }
 
-const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId }) => {
+const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId, delay }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
     const clickHandler = (stop_id: string) => {
@@ -131,6 +139,11 @@ const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, de
                   {formatTime(arrivalRealtime, departureRealtime, 'relative', t)}
                 </>
               )}
+              secondary={(
+                <>
+                  {formatTime(delay || 0, delay || 0, 'delay', t)}
+                </>
+              )}
             />
           </ListItem>
         </Box>
@@ -193,6 +206,7 @@ const BusTracker = ({ tripData }) => {
                     realtimeStatus={stopTime.realtime_status}
                     arrivalRealtime={stopTime.arrival_realtime}
                     departureRealtime={stopTime.departure_realtime}
+                    delay={stopTime.arrival_delay}
                     color={tripData.color}
                     isFirst={index === 0}
                     isLast={index === stop_times.length - 1}

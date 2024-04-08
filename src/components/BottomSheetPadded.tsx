@@ -33,6 +33,22 @@ interface BottomSheetPaddedProps {
   className?: string;
 }
 
+
+function resetStops(map: any) {
+  let stopsLayer = map.current.getLayer("stops");
+  let stopsUnderlaidCirclesLayer = map.current.getLayer("stops-underlaid-circles");
+  let stopsCirclesLayer = map.current.getLayer("stops-circles");
+  if (stopsLayer) {
+      map.current.setLayoutProperty("stops", "visibility", "visible");
+  }
+  if (stopsUnderlaidCirclesLayer) {
+      map.current.setLayoutProperty("stops-underlaid-circles", "visibility", "visible");
+  }
+  if (stopsCirclesLayer) {
+      map.current.setLayoutProperty("stops-circles", "visibility", "visible");
+  }
+}
+
 const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, className }) => {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -119,6 +135,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         map.current.removeLayer('trip-polyline');
         map.current.removeSource('trip-polyline');
       }
+      resetStops(map);
     }
     navigate({ to: "/" });
   }, [navigate, theme.transitions.duration.leavingScreen]);

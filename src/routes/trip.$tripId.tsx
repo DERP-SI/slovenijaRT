@@ -22,9 +22,12 @@ import BusAlertIcon from '@mui/icons-material/BusAlert';
 import { useTranslation } from 'react-i18next';
 
 
+
 export const Route = createFileRoute('/trip/$tripId')({
   component: Trip,
 })
+
+
 
 function Trip() {
   const { map, mapRef } = useContext(MapRenderContext);
@@ -144,6 +147,27 @@ function Trip() {
 
   }, [map, mapRef, polyline, color]);
 
+  useEffect(() => {
+    // hide all stops that are not in the trip
+    if (!map || !map.current || !mapRef || !mapRef.current) {
+      console.error("map or mapRef not available");
+      return;
+    }
+    if (!trip) {
+      console.error("trip not available");
+      return;
+    }
+
+    // hide all stops that are not in the trip
+    map.current.setFilter("stops", [
+      "in",
+      "gtfs_id",
+      ...trip.stop_times.map((x) => x.stop.gtfs_id),
+    ]);
+    
+
+  }, [map, mapRef, trip])
+
 
   const { data: vehicleLocation, refetch: refetch2 } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({ tripId: tripId });
 
@@ -225,7 +249,7 @@ function Trip() {
     } else {
       // update the color of the vehicles
       map.current.setPaintProperty("vehicles", "circle-color", color);
-      map!.current!.getSource("vehicles").setData({
+      map!.current!.getSource("vehicles")!.setData({
         type: "FeatureCollection",
         features: vehicleLocations.map((vehicle) => {
           return {
@@ -272,12 +296,6 @@ function Trip() {
     return false;
   }
 
-  const clickHandler = (stop_id: string) => {
-    console.log(stop_id);
-    navigate({
-      to: `/stop/${stop_id}`,
-    });
-  }
 
   return (
     <BottomSheetPadded>
