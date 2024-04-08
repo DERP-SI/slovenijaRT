@@ -44,7 +44,7 @@ const Navbar: React.FC = () => {
             />
             <BottomNavigationAction
                 label={t("Routes")}
-                value="/"
+                value="/plan"
                 icon={<RouteIcon />}
             />
             <BottomNavigationAction

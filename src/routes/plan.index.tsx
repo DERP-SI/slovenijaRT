@@ -20,7 +20,7 @@ import Input from '@mui/material/Input';
 import InputLabel from '@mui/material/InputLabel';
 import InputAdornment from '@mui/material/InputAdornment';
 
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState  } from "@tanstack/react-router";
 import TripArrivals from 'src/components/TripArrivals';
 import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
@@ -35,6 +35,17 @@ interface PlanProps {
   coordinates: string
 }
 
+interface ResultProps {
+  latitude: number | null
+  longitude: number | null
+  name: string
+}
+
+interface Time {
+  datetime: string | null
+  type: string | null
+}
+
 export const Route = createFileRoute('/plan/')({
   component: () => Plan()
 })
@@ -42,19 +53,79 @@ export const Route = createFileRoute('/plan/')({
 function Plan() {
   const { t } = useTranslation();
   const { map, mapRef } = useContext(MapRenderContext);
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const state = useRouterState();
   const { mode, coordinates } = Route.useParams()
 
-  const [origin, setOrigin] = useState<string | null>(null)
-  const [destination, setDestination] = useState<string | null>(null)
-  const [departureTime, setDepartureTime] = useState<DateTime | null>(null)
+  const [origin, setOrigin] = useState<ResultProps>({
+    latitude: null,
+    longitude: null,
+    name: t('Select origin')
+  })
+  const [destination, setDestination] = useState<ResultProps>({
+    latitude: null,
+    longitude: null,
+    name: t('Select destination')
+  })
+  const [departureTime, setDepartureTime] = useState<Time>({
+    datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
+    type: 'DEPART'
+  })
+
+  const [redirected, setRedirected] = useState(false);
 
 
   const getLocation = (type: 'origin' | 'destination') => {
     navigate({
       to: `/plan/select/${type}`,
+      state: {
+        originData: origin,
+        destinationData: destination,
+        departureTime: departureTime,
+      }
     });
   }
+
+  useEffect(() => {
+    if (state?.location.state?.originData) {
+      setOrigin(state.location.state.originData);
+    } else {
+      setOrigin({
+        latitude: null,
+        longitude: null,
+        name: t('Select origin')
+      });
+    }
+    if (state?.location.state?.destinationData) {
+      setDestination(state.location.state.destinationData);
+    } else {
+      setDestination({
+        latitude: null,
+        longitude: null,
+        name: t('Select destination')
+      });
+    }
+    if (state?.location.state?.departureTime) {
+      setDepartureTime(state.location.state.departureTime);
+    } else {
+      setDepartureTime({
+        datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
+        type: 'DEPART'
+      });
+    }
+  }, [state]);
+
+  useEffect(() => {
+    if (origin.latitude && origin.longitude && destination.latitude && destination.longitude && !redirected) {
+      setRedirected(true);
+      console.log('redirecting', origin, destination, departureTime);
+      navigate({
+        to: `/plan/TRANSIT,WALK/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.type}/null` // this is a very bad hack, forgive me
+      });
+    }
+  }
+  , [origin, destination]);
+  
 
   return (
     <BottomSheetPadded>
@@ -67,7 +138,7 @@ function Plan() {
             label={
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <LocationOnIcon />
-                {t('Select origin')}
+                {origin.name}
               </div>
             }
             onClick={() => getLocation('origin')}
@@ -80,7 +151,7 @@ function Plan() {
             label={
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <LocationOnIcon />
-                {t('Select destination')}
+                {destination.name}
               </div>
             }
             onClick={() => getLocation('destination')}

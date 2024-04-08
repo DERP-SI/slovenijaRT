@@ -13,5 +13,15 @@
     "Info": "Info",
     "Tickets": "Vozovnice",
     "Routes": "Proge",
-    "Settings": "Nastavitve"
+    "Settings": "Nastavitve",
+    "Loading plans...": "Nalaganje potovanj...",
+    "Select origin": "Začetna točka",
+    "Select destination": "Končna točka",
+    "Where to?": "Kam pa?",
+    "Select on map": "Izberi na zemljevidu",
+    "Use current location": "Uporabi trenutno lokacijo",
+    "Current location": "Trenutna lokacija",
+    "Loading...": "Nalaganje...",
+    "Address, place or business name": "Naslov, kraj ali ime podjetja",
+    "Departure time": "Čas odhoda"
 }

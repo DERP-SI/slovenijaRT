@@ -1,5 +1,5 @@
 import { Box, List, ListItem, TextField, Typography } from '@mui/material';
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next';
 import BottomSheetPadded from 'src/components/BottomSheetPadded'
 import React, { useEffect, useState, useCallback } from 'react';
@@ -33,24 +33,14 @@ function selectType() {
 
   const { selectType } = Route.useParams();
 
+  const navigate = useNavigate()
+  const state = useRouterState();
+
   const [position, setPosition] = useState({ latitude: null, longitude: null });
 
   const [query, setQuery] = useState('');
 
   const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({ string: query });
-
-  useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(function (position) {
-        setPosition({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-      });
-    } else {
-      console.log("Geolocation is not available in your browser.");
-    }
-  }, []);
 
   const defaultResults: Result[] = [
     {
@@ -68,9 +58,45 @@ function selectType() {
       icon: <MyLocationIcon />,
       title: t('Use current location'),
       subtitle: '',
-      location: position,
+      location: null,
       lambda: () => {
-        console.log('currentLocation');
+        // Using Geolocation API
+        if (!navigator.geolocation) {
+          alert("Geolocation is not supported by your browser.");
+          return;
+        }
+        let location = {
+          latitude: null,
+          longitude: null
+        }
+        navigator.geolocation.getCurrentPosition((position) => {
+          location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            name: t('Current location'),
+            type: selectType
+          };
+          if (selectType == 'origin') {
+            navigate({
+              to: `/plan`,
+              state: {
+                originData: location,
+                destinationData: state?.location.state?.destinationData,
+                departureTime: state?.location.state?.departureTime
+              }
+            });
+          } else {
+            navigate({
+              to: `/plan`,
+              state: {
+                originData: state?.location.state?.originData,
+                destinationData: location,
+                departureTime: state?.location.state?.departureTime
+              }
+            });
+          }
+        }
+        );
       }
     }
   ]
@@ -96,10 +122,39 @@ function selectType() {
           subtitle: result.description || '',
           location: { latitude: result.lat, longitude: result.lon },
           lambda: () => {
-            console.log('search', result.label, result.lat, result.lon);
+            let type = selectType;
+            if (type == 'origin') {
+              navigate({
+                to: `/plan`,
+                state: {
+                  originData: {
+                    latitude: result.lat,
+                    longitude: result.lon,
+                    name: result.label,
+                    type: type
+                  },
+                  destinationData: state?.location.state?.destinationData,
+                  departureTime: state?.location.state?.departureTime
+                }
+              });
+            } else {
+              navigate({
+                to: `/plan`,
+                state: {
+                  originData: state?.location.state?.originData,
+                  destinationData: {
+                    latitude: result.lat,
+                    longitude: result.lon,
+                    name: result.label,
+                    type: type
+                  },
+                  departureTime: state?.location.state?.departureTime
+                }
+              })
           }
+        }
       }
-      }));
+    }));
     } else if (data && data.length == 0) {
       setResults(defaultResults);
     } else {
@@ -109,7 +164,7 @@ function selectType() {
         title: t('Loading...'),
         subtitle: '',
         location: null,
-        lambda: () => {}
+        lambda: () => { }
       }]);
     }
   }, [data]);
@@ -169,7 +224,8 @@ function selectType() {
                   </Box>
                 </Box>
               </ListItem>
-            )})
+            )
+          })
         }
       </List>
     </BottomSheetPadded>

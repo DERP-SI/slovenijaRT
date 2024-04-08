@@ -49,7 +49,7 @@ function resetStops(map: any) {
   }
 }
 
-const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, className }) => {
+const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, className, sx }) => {
   const navigate = useNavigate();
   const theme = useTheme();
   const [open, setOpen] = useState(true);
@@ -158,6 +158,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
           maxHeight: '100%',
           overflow: 'visible',
           paddingBottom: '40px',
+          ...sx,
         }
       }}
       sx={{
