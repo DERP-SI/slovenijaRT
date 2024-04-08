@@ -1,0 +1,3 @@
+# Rewrite rule that makes SPAs work on Gitlab Pages
+# See: https://docs.gitlab.com/ee/user/project/pages/redirects.html#rewrite-all-requests-to-a-root-indexhtml
+/* /index.html 200
