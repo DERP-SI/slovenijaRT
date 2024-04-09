@@ -92,7 +92,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     const handleMove = (moveEvent) => {
       const clientY = isTouchEvent ? moveEvent.touches[0].clientY : moveEvent.clientY;
       let newHeight = startHeight + (startY - clientY);
-      newHeight = Math.min(newHeight, window.innerHeight); // Maximum 100vh
+      newHeight = Math.min(newHeight, window.innerHeight - 40); // Maximum 100vh
       newHeight = Math.max(newHeight, window.innerHeight * 0.15); // Minimum 15vh
       finalHeight = newHeight;
       updateDrawerHeight(newHeight, false);
@@ -147,34 +147,28 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       hideBackdrop={true}
       onClose={handleClose}
       onOpen={() => {setOpen(true)}}
-      PaperProps={{
-        ref: drawerRef,
-        sx: {
-          transition: theme.transitions.create('height', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
-          }),
-          height: drawerHeight,
-          maxHeight: '100%',
-          overflow: 'visible',
-          paddingBottom: '40px',
-          ...sx,
-        }
-      }}
       sx={{
-        display: 'flex',
-        flexDirection: 'column',
+        maxHeight: '100vh',
       }}
     >
       <PullerBackground onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} >
       <Puller/>
       </PullerBackground>
+      <div
+            style={{
+              height: drawerHeight,
+              overflow: 'scroll',
+              transition: 'height 0.3s',
+              position: 'relative',
+            }}
+      >
       <Box
         sx={{ width: 'auto', py: 2, overflowY: 'auto' }}
         className={className}
       >
         {children}
       </Box>
+      </div>
     </SwipeableDrawer>
   );
 };

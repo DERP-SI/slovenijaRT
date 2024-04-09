@@ -26,7 +26,7 @@ function PlanEntry({ leg, planLength }: { leg: Leg, planLength: number }) {
         paddingBottom: '3px',
         borderRadius: '5px',
         textWrap: 'no-wrap',
-        minWidth: '4rem',
+        minWidth: '3.5rem',
     };
 
     const typographyStyles = {

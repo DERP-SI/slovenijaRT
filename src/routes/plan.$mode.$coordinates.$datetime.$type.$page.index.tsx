@@ -16,15 +16,13 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 
 import { useNavigate } from "@tanstack/react-router";
-import TripArrivals from 'src/components/TripArrivals';
-import AlertDrawer from 'src/components/AlertDrawer';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
+import SentimentVeryDissatisfiedIcon from '@mui/icons-material/SentimentVeryDissatisfied';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import PlanDisplay from 'src/components/PlanDisplay';
 
-export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page')({
+export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
   component: () => <Plan />,
 })
 
@@ -62,12 +60,22 @@ function Plan() {
 
   const gotoPage = (page: string) => {
     navigate({
-      to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page
+      to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page,
+
     });
   }
 
   if (!plans) {
     return <Typography>{t('Loading plans...')}</Typography>
+  }
+
+  const gotoPlanView = (plan: any, index: number) => {
+    navigate({
+      to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page + '/' + index,
+      state: {
+        plan: plan
+      }
+    });
   }
 
   return (
@@ -88,6 +96,14 @@ function Plan() {
             }
           />
         </ListItem>
+        {plans?.plans.length == 0 && <ListItem>
+          <ListItemText
+            primary={
+              <>
+              {t('No plans found')}
+              </>
+            } />
+        </ListItem>}
         {plans?.plans.map((plan, index) => (
           <>
             <ListItem key={index}
@@ -106,7 +122,7 @@ function Plan() {
                     <span style={{ float: 'right' }}>
                       <Chip
                         label={<>
-                          {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min'}
+                          {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min' + ` - ${plan.legs.length} legs`}
                         </>}
                         variant="outlined"
                         size="small"
@@ -117,6 +133,8 @@ function Plan() {
                 sx={{ width: '100%' }}
               />
               <ListItemText sx={{ width: '100%' }}
+                button
+                onClick={() => gotoPlanView(plan, index)}
                 primary={
                   <PlanDisplay plan={plan} />
                 }
