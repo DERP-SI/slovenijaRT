@@ -25,5 +25,14 @@
     "Address, place or business name": "Naslov, kraj ali ime podjetja",
     "Departure time": "Čas odhoda",
     "Show earlier plans": "Prikaži prejšnje poti",
-    "Show later plans": "Prikaži kasnejše poti"
+    "Show later plans": "Prikaži kasnejše poti",
+    "No intermediate stops": "Brez vmesnih postaj",
+    "stop0": "postaj",
+    "stop": "postaja",
+    "stops2": "postaji",
+    "stops3-4": "postaje",
+    "stops5-inf": "postaj",
+    "Walk for": "Hodi",
+    "Origin": "Začetna točka",
+    "Destination": "Cilj"
 }

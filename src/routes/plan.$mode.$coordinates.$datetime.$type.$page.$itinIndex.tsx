@@ -71,7 +71,7 @@ function ShowPlanDetails() {
     return (
       <BottomSheetPadded>
         <Stack direction="row" alignItems="center" justifyContent="center" spacing={2}>
-          <Typography variant="h6">{t('Loading ...')}</Typography>
+          <Typography variant="h6">{t('Loading...')}</Typography>
         </Stack>
       </BottomSheetPadded>
     )
@@ -80,7 +80,7 @@ function ShowPlanDetails() {
 
   return (
     <BottomSheetPadded>
-      <List>
+      <List sx={{ width: '100%', overflowX: 'hidden' }}>
         {
           data.legs.map((itinerary: any, index: number) => {
             let previousItinerary = index > 0 ? data.legs[index - 1] : null;

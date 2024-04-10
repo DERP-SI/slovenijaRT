@@ -26,7 +26,7 @@ function calculateLegLength(leg) {
     steps.forEach(step => {
         length += step.distance;
     });
-    return length < 1000 ? parseInt(length) + 'm' : (length / 1000).toFixed(2) + 'km';
+    return length < 1000 ? parseInt(length) + ' m' : (length / 1000).toFixed(1) + ' km';
 }
 
 function PlanEntry({ leg, visible }) {
@@ -57,9 +57,7 @@ function PlanEntry({ leg, visible }) {
 
     if (leg.mode === "WALK") {
         icon = <DirectionsWalkIcon />;
-        text = <Typography variant="body1" sx={typographyStyles} >{t('Walk for')} {calculateLegLength(leg)} {`(${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
-        backgroundColor = 'white';
-        textColor = 'black'
+        text = <Typography variant="body1" sx={typographyStyles} >{t('Walk for')} {calculateLegLength(leg).replace('.', ',')} {`(${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
     } else if (leg.mode === "BUS" || leg.mode === "RAIL") {
         icon = leg.mode === "BUS" ? <DirectionsBusIcon /> : <TrainIcon />;
         text = <Typography variant="body1" sx={typographyStyles} >{leg.trip.short_name}</Typography>;
@@ -69,16 +67,29 @@ function PlanEntry({ leg, visible }) {
                 <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name}</Typography>
             </>
         )
+        let intermediate_stops = ""
+        if (leg.intermediate_stops.length == 0) {
+            intermediate_stops = `${t('No intermediate stops')}`
+        } else if (leg.intermediate_stops.length == 1) {
+            intermediate_stops = `${leg.intermediate_stops.length} ${t('stop')}`
+        } else if (leg.intermediate_stops.length == 2) {
+            intermediate_stops = `${leg.intermediate_stops.length} ${t('stops2')}`
+        } else if (leg.intermediate_stops.length >= 3 && leg.intermediate_stops.length <= 4) {
+            intermediate_stops = `${leg.intermediate_stops.length} ${t('stops3-4')}`
+        } else {
+            intermediate_stops = `${leg.intermediate_stops.length} ${t('stops5-inf')}`
+        }
         stopData = (
-            <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none'  }} ref={accordionRef}>
-            <AccordionSummary sx={{ width: '100%' }} expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main'}} />}>
-                <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${leg.intermediate_stops.length} ${leg.intermediate_stops.length == 1 ? t('stop') : t('stops')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
+            <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none'  }} ref={accordionRef} disabled={leg.intermediate_stops.length == 0}>
+            <AccordionSummary sx={{ width: '100%' }} expandIcon={leg.intermediate_stops.length > 0 ? <ExpandMoreIcon sx={{color: 'primary.main'}} /> : null}>
+                <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${intermediate_stops} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ width: '100%' }}>
-                <ul>
+                <ul style={{ listStyleType: 'none', padding: 0 }}>
                 {leg.intermediate_stops.map((stop, index) => (
                     <li key={index}>
                         <Stack direction="row" spacing={1} alignItems="center">
+                        {stop.type === "BUS" ? <DirectionsBusIcon sx={{fontSize: 'small'}} /> : <TrainIcon sx={{fontSize: 'small'}} />}
                         <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{`${stop.name}`}</Typography>
                         </Stack>
                     </li>
@@ -184,7 +195,7 @@ function PlanLegIntermediary({ type, leg, previousLeg, color, isFirst, isLast })
                     />
                 </Stack>
                 <ListItemText sx={{ width: 'calc(100% - 6rem)', borderBottom: '1px solid lightgrey' }} >
-                    <Typography variant="body1" sx={{ width: '100%' }}>{leg.from_point.name}</Typography>
+                    <Typography variant="body1" sx={{ width: '100%' }}>{leg.from_point.name == 'Origin' ? t('Origin') : leg.from_point.name}</Typography>
                     <PlanEntry leg={leg} visible={true} />
                 </ListItemText>
             </Stack>
@@ -201,7 +212,7 @@ function PlanLegIntermediary({ type, leg, previousLeg, color, isFirst, isLast })
                         <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
                     </Stack>
                     <ListItemText sx={{ width: 'calc(100% - 6rem)' }} >
-                        <Typography variant="body1" sx={{ width: '100%' }}>{leg.to_point.name}</Typography>
+                        <Typography variant="body1" sx={{ width: '100%' }}>{leg.to_point.name == 'Destination' ? t('Destination') : leg.to_point.name}</Typography>
                         <PlanEntry leg={leg} visible={false} />
                     </ListItemText>
                 </Stack>
