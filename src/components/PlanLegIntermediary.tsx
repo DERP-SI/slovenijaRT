@@ -1,11 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { ListItem, ListItemText, Typography, Stack } from '@mui/material';
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
 import { DateTime } from 'luxon';
+
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+
 import { useTranslation } from 'react-i18next';
 
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import TrainIcon from '@mui/icons-material/Train';
+import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+
 function endStartDiffToMinutes(end, start) {
-    return Math.ceil((end - start) / 60000);
+    return Math.round((end - start) / 60000);
 }
 
 function calculateLegLength(leg) {
@@ -18,128 +29,183 @@ function calculateLegLength(leg) {
     return length < 1000 ? parseInt(length) + 'm' : (length / 1000).toFixed(2) + 'km';
 }
 
+function PlanEntry({ leg, visible }) {
+    const { t } = useTranslation();
+    const commonStyles = {
+        paddingTop: '3px',
+        paddingBottom: '3px',
+        paddingRight: '3px',
+        borderRadius: '5px',
+        textWrap: 'no-wrap',
+        height: '1.5rem'
+    };
+
+    const typographyStyles = {
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    };
+
+    let icon = null as any;
+    let text = null as any;
+    let additionalText = null as any;
+    let stopData = null as any;
+    let backgroundColor = '';
+    let textColor = '';
+
+    if (leg.mode === "WALK") {
+        icon = <DirectionsWalkIcon />;
+        text = <Typography variant="body1" sx={typographyStyles} >{t('Walk for')} {calculateLegLength(leg)} {`(${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
+        backgroundColor = 'white';
+        textColor = 'black'
+    } else if (leg.mode === "BUS" || leg.mode === "RAIL") {
+        icon = leg.mode === "BUS" ? <DirectionsBusIcon /> : <TrainIcon />;
+        text = <Typography variant="body1" sx={typographyStyles} >{leg.trip.short_name}</Typography>;
+        additionalText = (
+            <>
+                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.headsign}</Typography>
+                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name}</Typography>
+            </>
+        )
+        stopData = (
+            <Accordion sx={{ width: '100%' }}>
+                <AccordionSummary sx={{ width: '100%' }}>
+                    <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${leg.intermediate_stops.length} ${leg.intermediate_stops.length == 1 ? t('stop') : t('stops')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
+                    <ExpandMoreIcon sx={{ color: 'primary.main' }} />
+                </AccordionSummary>
+                <AccordionDetails sx={{ width: '100%' }}>
+                    <ul>
+                        {leg.intermediate_stops.map((stop, index) => (
+                            <li key={index}>
+                                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{stop.name}</Typography>
+                            </li>
+                        ))}
+                    </ul>
+
+                </AccordionDetails>
+            </Accordion>
+        )
+        backgroundColor = leg.trip.color;
+        textColor = leg.trip.text_color;
+    } else if (leg.mode === "BICYCLE") {
+        icon = <DirectionsBikeIcon />;
+        text = <Typography variant="body1" sx={typographyStyles} >{endStartDiffToMinutes(leg.end_time, leg.start_time)}</Typography>
+        backgroundColor = 'green';
+        textColor = 'white';
+    } else {
+        icon = <Typography variant="body1" sx={typographyStyles} >{t('Unknown mode')}</Typography>;
+        text = <Typography variant="body1" sx={typographyStyles} >{endStartDiffToMinutes(leg.end_time, leg.start_time)}</Typography>
+        backgroundColor = 'red';
+        textColor = 'white';
+    }
+
+    return (
+        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' }}>
+            <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
+                <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
+                    {icon}
+                    {text}
+                </Stack>
+                {additionalText}
+            </Stack>
+            <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
+                {stopData}
+            </Stack>
+        </div>
+    );
+}
+
+function getColorForMode(leg) {
+    switch (leg.mode) {
+        case "WALK":
+            return 'darkgrey';
+        case "BUS":
+            return leg.trip.color;
+        case "RAIL":
+            return leg.trip.color;
+        case "BICYCLE":
+            return 'green';
+        default:
+            return 'red';
+    }
+}
+
 function PlanLegIntermediary({ type, leg, color, isFirst, isLast }) {
     const time = DateTime.fromMillis(leg.start_time).setZone('Europe/Ljubljana').toFormat('HH:mm');
     const { t } = useTranslation();
 
-    let lineTexts = [];
+    const [lineHeight, setLineHeight] = useState('auto');
 
-    if (leg.mode === 'WALK') {
-        lineTexts.push(t('Walk ') + calculateLegLength(leg) + ' (' + endStartDiffToMinutes(leg.end_time, leg.start_time) + 'min)');
-    } else if (leg.mode === 'BUS') {
-        lineTexts.push(t('Bus ') + leg.trip.short_name + ' ' + leg.trip.headsign + ' (' + endStartDiffToMinutes(leg.end_time, leg.start_time) + 'min)');
-    } else if (leg.mode === 'RAIL') {
-        lineTexts.push(t('Train ') + leg.trip.short_name + ' ' + leg.trip.headsign + ' (' + endStartDiffToMinutes(leg.end_time, leg.start_time) + 'min)');
-    } else if (leg.mode === 'BICYCLE') {
-        lineTexts.push(t('Bicycle ') + calculateLegLength(leg) + 'm (' + endStartDiffToMinutes(leg.end_time, leg.start_time) + 'min)');
-    }
+    const itemRef = useRef(null);
 
-    console.log(lineTexts);
+    useEffect(() => {
+        const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                setLineHeight(`${entry.target.clientHeight}px`);
+            }
+        });
 
-    if (isLast) {
-        const endTime = DateTime.fromMillis(leg.end_time).setZone('Europe/Ljubljana').toFormat('HH:mm');
-        return (
-            <div>
-                <ListItem alignItems="flex-start">
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <ListItemText>
-                            <Typography variant="body1" sx={{ width: '5rem' }} >{time}</Typography>
-                        </ListItemText>
+        if (itemRef.current) {
+            resizeObserver.observe(itemRef.current);
+        }
 
-                        <Stack sx={{ position: 'relative', color: color, alignItems: 'top', mr: 2 }}>
-                            <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
-
-                            <Stack
-                                sx={{
-                                    position: 'absolute',
-                                    top: '50%',
-                                    left: '50%',
-                                    transform: 'translate(-50%, 100%) scaleY(2)',
-                                    mt: '-0.5rem', // Adjust based on icon size
-                                    width: '4px',
-                                    bgcolor: color,
-                                    zIndex: 0,
-                                    height: 'calc(100%)', // 100% height of container + adjustment
-                                }}
-                            />
-                        </Stack>
-                        <ListItemText>
-                            <Typography variant="body1">{leg.from_point.name}</Typography>
-                            <Stack spacing={0.5}>
-                                {lineTexts.map((text, index) => (
-                                    <Typography key={index} variant="body2">{text}</Typography>
-                                ))}
-                            </Stack>
-                        </ListItemText>
-                    </Stack>
-                </ListItem>
-                <ListItem alignItems="flex-start">
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <ListItemText>
-                            <Typography variant="body1" sx={{ width: '5rem' }} >{endTime}</Typography>
-                        </ListItemText>
-                        <Stack sx={{ position: 'relative', color: color, alignItems: 'top', mr: 2 }}>
-                            <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
-                            {!isLast && (
-                                <Stack
-                                    sx={{
-                                        position: 'absolute',
-                                        top: '50%',
-                                        left: '50%',
-                                        transform: 'translate(-50%, 100%) scaleY(2)',
-                                        mt: '-0.5rem', // Adjust based on icon size
-                                        width: '4px',
-                                        bgcolor: color,
-                                        zIndex: 0,
-                                        height: 'calc(100%)', // 100% height of container + adjustment
-                                    }}
-                                />
-                            )}
-                        </Stack>
-                        <ListItemText>
-                            <Typography variant="body1">{leg.to_point.name}</Typography>
-                        </ListItemText>
-                    </Stack>
-                </ListItem>
-            </div>
-        )
-    }
+        return () => {
+            if (itemRef.current) {
+                resizeObserver.unobserve(itemRef.current);
+            }
+        };
+    }, [itemRef]);
 
     return (
-        <ListItem alignItems="flex-start">
-            <Stack direction="row" spacing={1} alignItems="center">
+        <>
+        <ListItem alignItems="flex-start" ref={itemRef} id={`${leg.start_time}-${leg.end_time}`}>
+            <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ width: '100%' }}>
                 <ListItemText>
-                    <Typography variant="body1" sx={{ width: '5rem' }} >{time}</Typography>
+                    <Typography variant="body1" sx={{ width: '3rem', maxWidth: '3rem' }} >{time}</Typography>
                 </ListItemText>
 
-                <Stack sx={{ position: 'relative', color: color, alignItems: 'top', mr: 2 }}>
+                <Stack sx={{ position: 'relative', color: getColorForMode(leg), alignItems: 'top', mr: 2 }}>
                     <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
-                    {!isLast && (
-                        <Stack
-                            sx={{
-                                position: 'absolute',
-                                top: '50%',
-                                left: '50%',
-                                transform: 'translate(-50%, 100%) scaleY(2)',
-                                mt: '-0.5rem', // Adjust based on icon size
-                                width: '4px',
-                                bgcolor: color,
-                                zIndex: 0,
-                                height: 'calc(100%)', // 100% height of container + adjustment
-                            }}
-                        />
-                    )}
+                    <Stack
+                        sx={{
+                            position: 'absolute',
+                            top: '50%%',
+                            left: '50%',
+                            transform: 'translate(-50%, 2rem)',
+                            mt: '-.5rem', // Adjust based on icon size
+                            width: '4px',
+                            bgcolor: getColorForMode(leg),
+                            zIndex: 0,
+                            height: `calc(${lineHeight} - 1rem)`
+                        }}
+                    />
                 </Stack>
-                <ListItemText>
-                    <Typography variant="body1">{leg.from_point.name}</Typography>
-                    <Stack spacing={0.5}>
-                        {lineTexts.map((text, index) => (
-                            <Typography key={index} variant="body2">{text}</Typography>
-                        ))}
-                    </Stack>
+                <ListItemText sx={{ width: 'calc(100% - 6rem)' }} >
+                    <Typography variant="body1" sx={{ width: '100%' }}>{leg.from_point.name}</Typography>
+                    <PlanEntry leg={leg} visible={true} />
                 </ListItemText>
             </Stack>
         </ListItem>
+        {
+            isLast && (
+                <ListItem alignItems="flex-start" ref={itemRef} id={`${leg.start_time}-${leg.end_time}`}>
+                <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ width: '100%' }}>
+                    <ListItemText>
+                        <Typography variant="body1" sx={{ width: '3rem', maxWidth: '3rem' }} >{DateTime.fromMillis(leg.end_time).setZone('Europe/Ljubljana').toFormat('HH:mm')}</Typography>
+                    </ListItemText>
+    
+                    <Stack sx={{ position: 'relative', color: getColorForMode(leg), alignItems: 'top'}}>
+                        <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
+                    </Stack>
+                    <ListItemText sx={{ width: 'calc(100% - 6rem)' }} >
+                        <Typography variant="body1" sx={{ width: '100%' }}>{leg.to_point.name}</Typography>
+                        <PlanEntry leg={leg} visible={false} />
+                    </ListItemText>
+                </Stack>
+            </ListItem>
+            )
+        }
+        </>
     );
 }
 
