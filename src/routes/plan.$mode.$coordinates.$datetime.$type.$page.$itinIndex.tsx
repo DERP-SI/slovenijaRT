@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import BottomSheetPadded from 'src/components/BottomSheetPadded'
 
@@ -21,6 +21,8 @@ import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecord
 import { useTranslation } from 'react-i18next';
 import PlanLegPoint from 'src/components/PlanLegPoint';
 import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
+import { LinearProgress } from '@mui/material';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/$itinIndex')({
   component: () => <ShowPlanDetails />
@@ -37,6 +39,8 @@ function ShowPlanDetails() {
   const { mode, coordinates, datetime, type, page, itinIndex } = Route.useParams()
 
   const state = useRouterState();
+
+  const {map, mapRef} = useContext(MapRenderContext);
 
   const { data: planData, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
     fromLonLat: coordinates!.split(';')[0],
@@ -67,8 +71,7 @@ function ShowPlanDetails() {
     return (
       <BottomSheetPadded>
         <Stack direction="row" alignItems="center" justifyContent="center" spacing={2}>
-          <SentimentVeryDissatisfiedIcon />
-          <Typography variant="h6">{t('No plan available')}</Typography>
+          <Typography variant="h6">{t('Loading ...')}</Typography>
         </Stack>
       </BottomSheetPadded>
     )
@@ -80,9 +83,10 @@ function ShowPlanDetails() {
       <List>
         {
           data.legs.map((itinerary: any, index: number) => {
+            let previousItinerary = index > 0 ? data.legs[index - 1] : null;
             return (
               <div key={index}>
-                <PlanLegIntermediary type={itinerary.type} leg={itinerary} color={itinerary.trip?.color || 'primary.main'} isFirst={index === 0} isLast={index === data.legs.length - 1} />
+                <PlanLegIntermediary type={itinerary.type} leg={itinerary} previousLeg={previousItinerary} color={itinerary.trip?.color || 'primary.main'} isFirst={index === 0} isLast={index === data.legs.length - 1} />
               </div>
             )
           })

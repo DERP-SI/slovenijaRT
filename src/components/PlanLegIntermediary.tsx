@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { ListItem, ListItemText, Typography, Stack } from '@mui/material';
+import { ListItem, ListItemText, Typography, Stack, Chip } from '@mui/material';
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
 import { DateTime } from 'luxon';
 
@@ -53,6 +53,8 @@ function PlanEntry({ leg, visible }) {
     let backgroundColor = '';
     let textColor = '';
 
+    const accordionRef = useRef(null);
+
     if (leg.mode === "WALK") {
         icon = <DirectionsWalkIcon />;
         text = <Typography variant="body1" sx={typographyStyles} >{t('Walk for')} {calculateLegLength(leg)} {`(${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
@@ -68,21 +70,22 @@ function PlanEntry({ leg, visible }) {
             </>
         )
         stopData = (
-            <Accordion sx={{ width: '100%' }}>
-                <AccordionSummary sx={{ width: '100%' }}>
-                    <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${leg.intermediate_stops.length} ${leg.intermediate_stops.length == 1 ? t('stop') : t('stops')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
-                    <ExpandMoreIcon sx={{ color: 'primary.main' }} />
-                </AccordionSummary>
-                <AccordionDetails sx={{ width: '100%' }}>
-                    <ul>
-                        {leg.intermediate_stops.map((stop, index) => (
-                            <li key={index}>
-                                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{stop.name}</Typography>
-                            </li>
-                        ))}
-                    </ul>
+            <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none'  }} ref={accordionRef}>
+            <AccordionSummary sx={{ width: '100%' }} expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main'}} />}>
+                <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${leg.intermediate_stops.length} ${leg.intermediate_stops.length == 1 ? t('stop') : t('stops')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
+            </AccordionSummary>
+            <AccordionDetails sx={{ width: '100%' }}>
+                <ul>
+                {leg.intermediate_stops.map((stop, index) => (
+                    <li key={index}>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{`${stop.name}`}</Typography>
+                        </Stack>
+                    </li>
+                ))}
+                </ul>
 
-                </AccordionDetails>
+            </AccordionDetails>
             </Accordion>
         )
         backgroundColor = leg.trip.color;
@@ -108,7 +111,7 @@ function PlanEntry({ leg, visible }) {
                 </Stack>
                 {additionalText}
             </Stack>
-            <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
+            <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%', marginTop: '1rem' }}>
                 {stopData}
             </Stack>
         </div>
@@ -130,7 +133,7 @@ function getColorForMode(leg) {
     }
 }
 
-function PlanLegIntermediary({ type, leg, color, isFirst, isLast }) {
+function PlanLegIntermediary({ type, leg, previousLeg, color, isFirst, isLast }) {
     const time = DateTime.fromMillis(leg.start_time).setZone('Europe/Ljubljana').toFormat('HH:mm');
     const { t } = useTranslation();
 
@@ -165,22 +168,22 @@ function PlanLegIntermediary({ type, leg, color, isFirst, isLast }) {
                 </ListItemText>
 
                 <Stack sx={{ position: 'relative', color: getColorForMode(leg), alignItems: 'top', mr: 2 }}>
-                    <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1 }} />
+                    <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', zIndex: 1, color: (previousLeg && previousLeg.mode != leg.mode && leg.mode == 'WALK') ? getColorForMode(previousLeg) : getColorForMode(leg) }} />
                     <Stack
                         sx={{
                             position: 'absolute',
-                            top: '50%%',
+                            top: '0%',
                             left: '50%',
                             transform: 'translate(-50%, 2rem)',
                             mt: '-.5rem', // Adjust based on icon size
-                            width: '4px',
+                            width: '8px',
                             bgcolor: getColorForMode(leg),
                             zIndex: 0,
                             height: `calc(${lineHeight} - 1rem)`
                         }}
                     />
                 </Stack>
-                <ListItemText sx={{ width: 'calc(100% - 6rem)' }} >
+                <ListItemText sx={{ width: 'calc(100% - 6rem)', borderBottom: '1px solid lightgrey' }} >
                     <Typography variant="body1" sx={{ width: '100%' }}>{leg.from_point.name}</Typography>
                     <PlanEntry leg={leg} visible={true} />
                 </ListItemText>

@@ -66,7 +66,17 @@ function Plan() {
   }
 
   if (!plans) {
-    return <Typography>{t('Loading plans...')}</Typography>
+    return (
+      <BottomSheetPadded>
+        <List>
+          <ListItem>
+            <ListItemText
+              primary={t('Loading...')}
+            />
+          </ListItem>
+        </List>
+      </BottomSheetPadded>
+    )
   }
 
   const gotoPlanView = (plan: any, index: number) => {
