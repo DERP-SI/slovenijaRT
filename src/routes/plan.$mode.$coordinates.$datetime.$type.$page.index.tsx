@@ -68,13 +68,9 @@ function Plan() {
   if (!plans) {
     return (
       <BottomSheetPadded>
-        <List>
-          <ListItem>
-            <ListItemText
-              primary={t('Loading...')}
-            />
-          </ListItem>
-        </List>
+        <Typography variant="h6" component="div" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+          {t('Loading...')}
+        </Typography>
       </BottomSheetPadded>
     )
   }

@@ -34,5 +34,13 @@
     "stops5-inf": "postaj",
     "Walk for": "Hodi",
     "Origin": "Začetna točka",
-    "Destination": "Cilj"
+    "Destination": "Cilj",
+    "Departure": "Odhod",
+    "Arrival": "Prihod",
+    "Depart": "Odhod",
+    "Arrive": "Prihod",
+    "today": "danes",
+    "tomorrow": "jutri",
+    "at": "ob",
+    "Now": "Zdaj"
 }

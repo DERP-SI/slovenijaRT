@@ -193,6 +193,7 @@ function selectType() {
             onChange={search}
             variant="outlined"
             fullWidth
+            autoFocus // Add autoFocus prop to make it active by default
           />
         </ListItem>
         {

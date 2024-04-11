@@ -87,10 +87,10 @@ const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, de
               content: '""',
               position: 'absolute',
               top: '67%',
-              left: '0.85rem',
+              left: '0.72rem',
               height: isLast ? '0%' : '66%', // Half height for the last item, full height for others
-              width: '4px',
-              bgcolor: !isPassed ? color : 'gray',
+              width: '8px',
+              bgcolor: !isPassed ? color : 'lightgrey',
               zIndex: -1, // Ensure the line is behind the icons
             }
           }}
@@ -104,8 +104,8 @@ const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, de
               zIndex: 1, // Above the line
             }}
           >
-            {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'gray' }} />}
-            {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'gray' }} />}
+            {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
+            {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
           </ListItemIcon>
           <ListItem
             sx={{
@@ -121,10 +121,10 @@ const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, de
             onClick={() => clickHandler(gtfsId)}
           >
             <ListItemText
-              primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.5 : 1 }}>{stop.name}</Typography>}
+              primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.3 : 1 }}>{stop.name}</Typography>}
             />
             <ListItemText
-              sx={{ textAlign: 'right', opacity: isPassed ? 0.5 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? 'green' : 'black' }}
+              sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? 'green' : 'black' }}
               primary={(
                 <>
                   {realtimeStatus === 'CANCELED' && (

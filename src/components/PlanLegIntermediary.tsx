@@ -15,6 +15,8 @@ import TrainIcon from '@mui/icons-material/Train';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
+import SensorsIcon from '@mui/icons-material/Sensors';
+
 function endStartDiffToMinutes(end, start) {
     return Math.round((end - start) / 60000);
 }
@@ -64,7 +66,7 @@ function PlanEntry({ leg, visible }) {
         additionalText = (
             <>
                 <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.headsign}</Typography>
-                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name}</Typography>
+                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name} {leg.realtime ? <SensorsIcon style={{ color: 'green', animation: 'blink 2s linear infinite' }} /> : <></>}</Typography>
             </>
         )
         let intermediate_stops = ""
