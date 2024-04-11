@@ -317,6 +317,11 @@ function Trip() {
           </div>} ></ListItemText>
           <Divider />
         </ListItem>
+        <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'left' }}>
+          <ListItemText primary={vehicleLocations && vehicleLocations.length > 0 ? (<Typography variant="small">{t("Operated by ") + " " + vehicleLocations[0].vehicle.operator_name}</Typography>) : (<></>)} />
+          <ListItemText primary={vehicleLocations && vehicleLocations.length > 0 ? (<Typography variant="small">{t("Vehicle: ") + " " + vehicleLocations.map(x => x.vehicle.plate || x.vehicle.id).join(', ')}</Typography>) : (<></>)} />
+          <Divider sx={{ width: '100%' }} />
+        </ListItem>
         <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <AlertDrawer tripData={trip} />
         <TripArrivals tripData={trip} />

@@ -1,36 +1,57 @@
 import { Accordion, AccordionSummary, AccordionDetails, Button, Input, Stack, Typography } from "@mui/material";
-import React from "react";
+import React, { useEffect } from "react";
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import { DateTime } from "luxon";
 
-function DepartureTime() {
+function DepartureTime({value, onChange}) {
     const { t } = useTranslation();
 
     const [open, setOpen] = React.useState(false);
 
-    const [type, setType] = React.useState('DEPART');
+    const [type, setType] = React.useState(value.type);
+    const [time, setTime] = React.useState<string>(value.datetime);
+    const [init, setInit] = React.useState(false);
 
-    const [time, setTime] = React.useState<string>(DateTime.now({ zone: 'Europe/Ljubljana' }).toISO());
 
     function showModal() {
         console.log('showModal');
         setOpen(true);
+        setInit(true);
     }
 
     function setToNow() {
+        console.log('setToNow');
         setTime(DateTime.now({ zone: 'Europe/Ljubljana' }).toISO());
+        setInit(true);
         setOpen(false);
     }
 
-    function setTimeType(type: string) {
-        if (type === 'DEPART') {
+    function setTimeType(type_loc: string) {
+        console.log('setTimeType', type_loc);
+        if (type_loc === type) return;
+        if (type_loc === 'DEPART') {
             setType('DEPART');
         } else {
             setType('ARRIVE');
         }
+        
+        setInit(true);
     }
+
+    function setTimeFromInput(time_loc: string) {
+        console.log('setTimeFromInput', time_loc);
+        setTime(time_loc);
+        setInit(true);
+    }
+
+    useEffect(() => {
+        if (!init) return;
+        console.log('onChange', type, time);
+        // if it was 
+        onChange({type: type, datetime: time});
+    }, [type, time, init]);
 
     function generateString() {
         let baseString = '';
@@ -53,7 +74,7 @@ function DepartureTime() {
 
     return (
         <Accordion sx={{ width: '100%', boxShadow: 'none', margin: 0, padding: 0 }}>
-            <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />} sx={{ margin: 0, padding: '0 .5rem 0 .5rem' }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />} sx={{ margin: 0, padding: '0 .5rem 0 .5rem' }} expanded={open.toString()}>
                 <Stack direction="row" spacing={1} button onClick={showModal}>
                     <ScheduleIcon sx={{ color: 'primary.main' }} />
                     <Typography variant="body1" sx={{ color: 'primary.main' }} >{generateString()}</Typography>
@@ -68,8 +89,8 @@ function DepartureTime() {
                     <Stack direction="row" spacing={1} wrap justifyContent="center">
                         <Input
                             type="datetime-local"
-                            value={time}
-                            onChange={(e) => setTime(e.target.value)}
+                            value={time.split('.')[0]}
+                            onChange={(e) => setTimeFromInput(e.target.value)}
                             locale="sl-SI"
                             language="sl" />
                         <Button onClick={setToNow}>{t('Now')}</Button>

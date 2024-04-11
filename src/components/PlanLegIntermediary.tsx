@@ -18,7 +18,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SensorsIcon from '@mui/icons-material/Sensors';
 
 function endStartDiffToMinutes(end, start) {
-    return Math.round((end - start) / 60000);
+    return Math.ceil((end - start) / 60000);
 }
 
 function calculateLegLength(leg) {
@@ -82,7 +82,7 @@ function PlanEntry({ leg, visible }) {
             intermediate_stops = `${leg.intermediate_stops.length} ${t('stops5-inf')}`
         }
         stopData = (
-            <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none'  }} ref={accordionRef} disabled={leg.intermediate_stops.length == 0}>
+            <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none'  }} ref={accordionRef}>
             <AccordionSummary sx={{ width: '100%' }} expandIcon={leg.intermediate_stops.length > 0 ? <ExpandMoreIcon sx={{color: 'primary.main'}} /> : null}>
                 <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }} >{`${intermediate_stops} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
             </AccordionSummary>
@@ -91,7 +91,7 @@ function PlanEntry({ leg, visible }) {
                 {leg.intermediate_stops.map((stop, index) => (
                     <li key={index}>
                         <Stack direction="row" spacing={1} alignItems="center">
-                        {stop.type === "BUS" ? <DirectionsBusIcon sx={{fontSize: 'small'}} /> : <TrainIcon sx={{fontSize: 'small'}} />}
+                        {stop.type === "BUS" ? <DirectionsBusIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.4rem', borderRadius: '1rem'}} /> : <TrainIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.4rem', borderRadius: '1rem'}} />}
                         <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{`${stop.name}`}</Typography>
                         </Stack>
                     </li>

@@ -76,6 +76,7 @@ function Plan() {
 
 
   const getLocation = (type: 'origin' | 'destination') => {
+    console.log('gl', departureTime);
     navigate({
       to: `/plan/select/${type}`,
       state: {
@@ -105,9 +106,12 @@ function Plan() {
         name: t('Select destination')
       });
     }
+    
     if (state?.location.state?.departureTime) {
+      console.log('state', state.location.state.departureTime);
       setDepartureTime(state.location.state.departureTime);
     } else {
+      console.log('state no dep time');
       setDepartureTime({
         datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
         type: 'DEPART'
@@ -124,7 +128,16 @@ function Plan() {
       });
     }
   }
-  , [origin, destination]);
+  , [origin, destination, departureTime]);
+
+  const handleDepartureTimeChange = (newTime) => {
+    if (!newTime.datetime) {
+      newTime.datetime = DateTime.now({ zone: 'Europe/Ljubljana' }).toISO();
+      console.log('newTimeF', newTime);
+    }
+    console.log('newTime', newTime);
+    setDepartureTime(newTime);
+  }
   
 
   return (
@@ -160,7 +173,8 @@ function Plan() {
           />
         </ListItem>
         <ListItem>
-          <DepartureTime />
+          <DepartureTime           value={departureTime} 
+          onChange={handleDepartureTimeChange}  />
         </ListItem>
         <ListItem>
         </ListItem>

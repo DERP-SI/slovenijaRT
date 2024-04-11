@@ -76,6 +76,7 @@ function selectType() {
             name: t('Current location'),
             type: selectType
           };
+          console.log('stateloc', state.location);
           if (selectType == 'origin') {
             navigate({
               to: `/plan`,
@@ -123,6 +124,7 @@ function selectType() {
           location: { latitude: result.lat, longitude: result.lon },
           lambda: () => {
             let type = selectType;
+            console.log(state.location)
             if (type == 'origin') {
               navigate({
                 to: `/plan`,

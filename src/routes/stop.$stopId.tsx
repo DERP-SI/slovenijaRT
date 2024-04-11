@@ -23,6 +23,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Chip, Stack } from "@mui/material";
 
 import { useTranslation } from 'react-i18next';
+import { MapRenderContext } from "src/contexts/MapRenderContext";
 
 
 export const Route = createFileRoute("/stop/$stopId")({
@@ -87,6 +88,20 @@ function Stop() {
 
   let { data, refetch } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, current: "true"});
 
+  const {map, mapRef} = useContext(MapRenderContext);
+
+  const [centered, setCentered] = useState(false);
+
+  useEffect(() => {
+    if (map && mapRef && arrivals && !centered) {
+      map.current.flyTo({
+        center: [arrivals.lon, arrivals.lat - 0.0025],
+        zoom: 15,
+        essential: true
+      });
+      setCentered(true);
+    }
+  }, [map, mapRef, arrivals, centered]);
 
 
   useEffect(() => {
