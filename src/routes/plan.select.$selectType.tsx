@@ -3,7 +3,6 @@ import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-ro
 import { useTranslation } from 'react-i18next';
 import BottomSheetPadded from 'src/components/BottomSheetPadded'
 import React, { useEffect, useState, useCallback, useContext } from 'react';
-import MapRenderContext from 'src/contexts/MapRenderContext';
 
 import { debounce } from 'lodash';
 
@@ -42,8 +41,6 @@ function selectType() {
   const [query, setQuery] = useState('');
 
   const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({ string: query });
-
-  const { map, mapRef } = useContext(MapRenderContext);
 
   const defaultResults: Result[] = [
     {
