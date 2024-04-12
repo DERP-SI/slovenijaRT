@@ -157,13 +157,6 @@ function Trip() {
       console.error("trip not available");
       return;
     }
-
-    // hide all stops that are not in the trip
-    map.current.setFilter("stops", [
-      "in",
-      "gtfs_id",
-      ...trip.stop_times.map((x) => x.stop.gtfs_id),
-    ]);
     
 
   }, [map, mapRef, trip])
@@ -318,7 +311,6 @@ function Trip() {
           <Divider />
         </ListItem>
         <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'left' }}>
-          <ListItemText primary={vehicleLocations && vehicleLocations.length > 0 ? (<Typography variant="small">{t("Operated by ") + " " + vehicleLocations[0].vehicle.operator_name}</Typography>) : (<></>)} />
           <ListItemText primary={vehicleLocations && vehicleLocations.length > 0 ? (<Typography variant="small">{t("Vehicle: ") + " " + vehicleLocations.map(x => x.vehicle.plate || x.vehicle.id).join(', ')}</Typography>) : (<></>)} />
           <Divider sx={{ width: '100%' }} />
         </ListItem>

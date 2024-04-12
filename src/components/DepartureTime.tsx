@@ -52,6 +52,7 @@ function DepartureTime({value, onChange}) {
         console.log('onChange', type, time);
         // if it was 
         onChange({type: type, datetime: time});
+        tim
     }, [type, time, init]);
 
     function generateString() {
@@ -74,12 +75,14 @@ function DepartureTime({value, onChange}) {
         return baseString + ' ' + t('at') + ' ' + localDate.toFormat('HH:mm');
     }
 
+    let timeString = generateString();
+
     return (
         <Accordion sx={{ width: '100%', boxShadow: 'none', margin: 0, padding: 0 }}>
             <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />} sx={{ margin: 0, padding: '0 .5rem 0 .5rem' }} expanded={open.toString()}>
                 <Stack direction="row" spacing={1} button onClick={showModal}>
                     <ScheduleIcon sx={{ color: 'primary.main' }} />
-                    <Typography variant="body1" sx={{ color: 'primary.main' }} >{generateString()}</Typography>
+                    <Typography variant="body1" sx={{ color: 'primary.main' }} >{timeString}</Typography>
                 </Stack>
             </AccordionSummary>
             <AccordionDetails>

@@ -2,7 +2,8 @@ import { Box, List, ListItem, TextField, Typography } from '@mui/material';
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next';
 import BottomSheetPadded from 'src/components/BottomSheetPadded'
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
+import MapRenderContext from 'src/contexts/MapRenderContext';
 
 import { debounce } from 'lodash';
 
@@ -42,6 +43,8 @@ function selectType() {
 
   const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({ string: query });
 
+  const { map, mapRef } = useContext(MapRenderContext);
+
   const defaultResults: Result[] = [
     {
       id: 'mapSelect',
@@ -50,7 +53,7 @@ function selectType() {
       subtitle: '',
       location: null,
       lambda: () => {
-        console.log('mapSelect');
+        // 
       }
     },
     {
