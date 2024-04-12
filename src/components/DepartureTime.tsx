@@ -14,6 +14,7 @@ function DepartureTime({value, onChange}) {
     const [time, setTime] = React.useState<string>(value.datetime);
     const [init, setInit] = React.useState(false);
 
+    console.log('Initiating DepartureTime', value);
 
     function showModal() {
         console.log('showModal');
@@ -55,6 +56,7 @@ function DepartureTime({value, onChange}) {
 
     function generateString() {
         let baseString = '';
+        console.log('generateString', type, time)
         if (type === 'DEPART') {
             baseString = t('Depart')
         } else {
