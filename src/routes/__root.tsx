@@ -7,11 +7,10 @@ import Navbar from "components/Navbar";
 const Root = () => {
     return (
         <>
-            <Map />
-            <StopLayer />
             <Outlet />
             <Navbar />
-            <TanStackRouterDevtools initialIsOpen={false} />
+            <Map />
+            <StopLayer />
         </>
     );
 };

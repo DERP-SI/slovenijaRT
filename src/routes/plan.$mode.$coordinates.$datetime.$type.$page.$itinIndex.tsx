@@ -40,7 +40,9 @@ function ShowPlanDetails() {
 
   const state = useRouterState();
 
-  const {map, mapRef} = useContext(MapRenderContext);
+  const [mapLoaded, setMapLoaded] = useState(false);
+
+  const { map, mapRef } = useContext(MapRenderContext);
 
   const { data: planData, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
     fromLonLat: coordinates!.split(';')[0],
@@ -52,20 +54,85 @@ function ShowPlanDetails() {
   });
 
   useEffect(() => {
+    if (!map || !map.current || !mapRef || !data) return;
+
+    let coordinates = data.legs.map((itinerary: any) => {
+      return {
+        'type': 'Feature',
+        'geometry': itinerary.geometry,
+        'properties': {
+          'color': getColorForMode(itinerary)
+        }
+      }
+    });
+    console.log('coordinates', coordinates);
+    // check if we have a line layer
+    let lineLayer = map.current.getSource('planView');
+    if (lineLayer) {
+      lineLayer.setData({
+        'type': 'FeatureCollection',
+        'features': coordinates
+      });
+    } else {
+      map.current.on('load', () => {
+        console.log('Map loaded');
+        // create layer and source
+        map.current.addSource('planView', {
+          'type': 'geojson',
+          'data': {
+            'type': 'FeatureCollection',
+            'features': coordinates
+          }
+        });
+        map.current.addLayer({
+          'id': 'planView',
+          'type': 'line',
+          'source': 'planView',
+          'paint': {
+            'line-color': ['get', 'color'],
+            'line-width': 5,
+            'line-opacity': 0.75
+          }
+        });
+      });
+    }
+  }, [map, mapRef, data]);
+
+
+  useEffect(() => {
     if (state.location.state?.plan! && !loaded) {
       setData(state.location.state.plan);
       setLoaded(true);
     } else if (!loaded) {
-      refetch();
+      setTimeout(() => {
+        refetch();
+      }, 5000);
     }
   }, [state]);
 
   useEffect(() => {
     if (planData) {
-      setData(planData.plans[parseInt(itinIndex)]);
+      map.current.on('load', () => {
+        console.log('Map loaded');
+        setData(planData.plans[parseInt(itinIndex)]);
+      });
     }
-  }, [planData]);
+  }, [planData, map]);
 
+  function getColorForMode(leg) {
+    switch (leg.mode) {
+      case "WALK":
+        return 'darkgrey';
+      case "BUS":
+        return leg.trip.color;
+      case "RAIL":
+        return leg.trip.color;
+      case "BICYCLE":
+        return 'green';
+      default:
+        return 'red';
+    }
+  }
 
   if (!data) {
     return (

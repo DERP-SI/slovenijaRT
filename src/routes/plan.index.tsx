@@ -20,7 +20,7 @@ import Input from '@mui/material/Input';
 import InputLabel from '@mui/material/InputLabel';
 import InputAdornment from '@mui/material/InputAdornment';
 
-import { useNavigate, useRouterState  } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import TripArrivals from 'src/components/TripArrivals';
 import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
@@ -106,7 +106,7 @@ function Plan() {
         name: t('Select destination')
       });
     }
-    
+
     if (state?.location.state?.departureTime) {
       console.log('state', state.location.state.departureTime);
       setDepartureTime(state.location.state.departureTime);
@@ -128,7 +128,7 @@ function Plan() {
       });
     }
   }
-  , [origin, destination, departureTime]);
+    , [origin, destination, departureTime]);
 
   const handleDepartureTimeChange = (newTime) => {
     if (!newTime.datetime) {
@@ -138,7 +138,7 @@ function Plan() {
     console.log('newTime', newTime);
     setDepartureTime(newTime);
   }
-  
+
 
   return (
     <BottomSheetPadded>
@@ -173,8 +173,8 @@ function Plan() {
           />
         </ListItem>
         <ListItem>
-          <DepartureTime           value={departureTime} 
-          onChange={handleDepartureTimeChange}  />
+          <DepartureTime value={departureTime}
+            onChange={handleDepartureTimeChange} />
         </ListItem>
         <ListItem>
         </ListItem>

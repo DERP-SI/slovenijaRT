@@ -52,7 +52,7 @@ function DepartureTime({value, onChange}) {
         console.log('onChange', type, time);
         // if it was 
         onChange({type: type, datetime: time});
-        tim
+        timeString = generateString();
     }, [type, time, init]);
 
     function generateString() {
