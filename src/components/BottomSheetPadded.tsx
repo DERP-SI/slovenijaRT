@@ -135,6 +135,12 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         map.current.removeLayer('trip-polyline');
         map.current.removeSource('trip-polyline');
       }
+      if (map.current.getLayer('planView')) {
+        map.current.getSource('planView').setData({
+          type: 'FeatureCollection',
+          features: []
+        });
+      }
       resetStops(map);
     }
     navigate({ to: "/" });

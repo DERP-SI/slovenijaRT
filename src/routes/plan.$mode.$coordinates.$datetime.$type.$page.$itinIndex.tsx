@@ -44,6 +44,8 @@ function ShowPlanDetails() {
 
   const { map, mapRef } = useContext(MapRenderContext);
 
+  const [lineLayer, setLineLayer] = useState(null);
+
   const { data: planData, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
     fromLonLat: coordinates!.split(';')[0],
     toLonLat: coordinates!.split(';')[1],
@@ -66,37 +68,14 @@ function ShowPlanDetails() {
       }
     });
     console.log('coordinates', coordinates);
-    // check if we have a line layer
-    let lineLayer = map.current.getSource('planView');
+    console.log('lineLayer', lineLayer);
     if (lineLayer) {
       lineLayer.setData({
         'type': 'FeatureCollection',
         'features': coordinates
       });
-    } else {
-      map.current.on('load', () => {
-        console.log('Map loaded');
-        // create layer and source
-        map.current.addSource('planView', {
-          'type': 'geojson',
-          'data': {
-            'type': 'FeatureCollection',
-            'features': coordinates
-          }
-        });
-        map.current.addLayer({
-          'id': 'planView',
-          'type': 'line',
-          'source': 'planView',
-          'paint': {
-            'line-color': ['get', 'color'],
-            'line-width': 5,
-            'line-opacity': 0.75
-          }
-        });
-      });
     }
-  }, [map, mapRef, data]);
+  }, [map, mapRef, data, lineLayer]);
 
 
   useEffect(() => {
@@ -111,12 +90,7 @@ function ShowPlanDetails() {
   }, [state]);
 
   useEffect(() => {
-    if (planData) {
-      map.current.on('load', () => {
-        console.log('Map loaded');
-        setData(planData.plans[parseInt(itinIndex)]);
-      });
-    }
+    setLineLayer(map.current.getSource('planView'));
   }, [planData, map]);
 
   function getColorForMode(leg) {
