@@ -1,17 +1,17 @@
 import maplibregl from "maplibre-gl";
+import 'maplibre-gl/dist/maplibre-gl.css';
+
 import React, { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import styled from "@emotion/styled";
 
 const MapContainer = styled.div`
-    position: relative;
+    position: absolute;
     width: 100%;
-    height: 100vh;
+    height: calc(100vh);
 
     > div {
-        position: absolute;
-        width: 100%;
-        height: 100%;
+        height: calc(100vh);
     }
 `;
 

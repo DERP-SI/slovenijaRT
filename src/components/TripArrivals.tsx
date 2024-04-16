@@ -59,7 +59,9 @@ function formatTime(seconds_arrival, seconds_departure, format, t) {
         return `-${Math.ceil(Math.abs(seconds_arrival) / 60)} min`;
       }
     } else {
-        var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
+      let seconds = seconds_arrival;
+      let now = DateTime.now({ zone: 'Europe/Ljubljana' });
+        var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds_arrival }).toFormat('HH:mm');
     }
     return dt;
 }

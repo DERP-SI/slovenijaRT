@@ -6,14 +6,15 @@ import PlanLayer from "components/map/PlanLayer";
 import Navbar from "components/Navbar";
 
 const Root = () => {
+    const style = ``
     return (
-        <>
+        <div style={{style}}>
             <Map />
             <StopLayer />
             <PlanLayer />
             <Outlet />
             <Navbar />
-        </>
+        </div>
     );
 };
 

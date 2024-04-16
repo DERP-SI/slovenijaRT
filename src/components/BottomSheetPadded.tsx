@@ -146,13 +146,35 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     navigate({ to: "/" });
   }, [navigate, theme.transitions.duration.leavingScreen]);
 
+
   return (
     <SwipeableDrawer
       anchor="bottom"
       open={open}
       hideBackdrop={true}
       onClose={handleClose}
-      onOpen={() => {setOpen(true)}}
+      onOpen={() => {
+        setOpen(true)
+        // clean up the layers
+        if (map && map.current) {
+          // remove the vehicle and trip-polyline layers
+          if (map.current.getLayer('vehicles')) {
+            map.current.removeLayer('vehicles');
+            map.current.removeSource('vehicles');
+          }
+          if (map.current.getLayer('trip-polyline')) {
+            map.current.removeLayer('trip-polyline');
+            map.current.removeSource('trip-polyline');
+          }
+          if (map.current.getLayer('planView')) {
+            map.current.getSource('planView').setData({
+              type: 'FeatureCollection',
+              features: []
+            });
+          }
+          resetStops(map);
+        }
+      }}
       PaperProps={{
         ref: drawerRef,
         sx: {
