@@ -33,6 +33,22 @@ const PlanLayer: React.FC = () => {
                         'line-opacity': 0.75
                     }
                 });
+                map.current.addSource("planVehicleLocations", {
+                    type: "geojson",
+                    data: {
+                        type: "FeatureCollection",
+                        features: []
+                    }
+                });
+                map.current.addLayer({
+                    'id': 'planVehicleLocations',
+                    'type': 'circle',
+                    'source': 'planVehicleLocations',
+                    'paint': {
+                        'circle-radius': 5,
+                        'circle-color': '#000000'
+                    }
+                });
             });
         }
     })

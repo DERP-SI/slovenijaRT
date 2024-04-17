@@ -95,7 +95,7 @@ function Stop() {
   useEffect(() => {
     if (map && mapRef && arrivals && !centered) {
       map.current.flyTo({
-        center: [arrivals.lon, arrivals.lat - 0.0025],
+        center: [arrivals.lon, arrivals.lat],
         zoom: 15,
         essential: true
       });

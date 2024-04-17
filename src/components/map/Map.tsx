@@ -27,7 +27,7 @@ const Map: React.FC = () => {
             style: "https://tiles.tracking.party/maps/streets-v2/style.json",
             center: [14.505751, 46.056946],
             zoom: 11,
-            minZoom: 9,
+            minZoom: 6.5,
             renderWorldCopies: false,
             hash: true,
             attributionControl: false,

@@ -203,7 +203,7 @@ function Trip() {
     // center map on the first vehicle
     if (vehicleLocations.length > 0) {
       map.current.flyTo({
-        center: [vehicleLocations[0].lon, vehicleLocations[0].lat - 0.0025],
+        center: [vehicleLocations[0].lon, vehicleLocations[0].lat],
         zoom: 15,
       });
     }
