@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -66,91 +66,100 @@ function formatTime(seconds_arrival, seconds_departure, format, t) {
     return dt;
 }
 
-const BusStop = ({ stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId, delay }) => {
-    const navigate = useNavigate();
-    const { t } = useTranslation();
-    const clickHandler = (stop_id: string) => {
-      console.log(stop_id);
-      navigate({
-        to: `/stop/${stop_id}`,
-      });
-    }
-    return (
-        <Box
-          ref={stopRef}
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            width: '100%',
-            height: '3rem',
-            position: 'relative', // Relative because we're going to use a pseudo-element for the line
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: '67%',
-              left: '0.72rem',
-              height: isLast ? '0%' : '66%', // Half height for the last item, full height for others
-              width: '8px',
-              bgcolor: !isPassed ? color : 'lightgrey',
-              zIndex: -1, // Ensure the line is behind the icons
-            }
-          }}
-        >
-          <ListItemIcon
-            sx={{
-              minWidth: 'auto',
-              justifyContent: 'center',
-              height: '2rem',
-              position: 'relative', // So that the icon is above the pseudo-element line
-              zIndex: 1, // Above the line
-            }}
-          >
-            {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
-            {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
-          </ListItemIcon>
-          <ListItem
-            sx={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: (isFirst || isLast) ? '4rem' : '3rem',
-              paddingTop: 0,
-              paddingBottom: 0,
-            }}
-            button
-            onClick={() => clickHandler(gtfsId)}
-          >
-            <ListItemText
-              primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.3 : 1 }}>{stop.name}</Typography>}
-            />
-            <ListItemText
-              sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? 'green' : 'black' }}
-              primary={(
-                <>
-                  {realtimeStatus === 'CANCELED' && (
-                    <ErrorOutlineIcon sx={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />
-                  )}
-                  {realtimeStatus === 'UPDATED' && (
-                    <SensorsIcon sx={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite', color: 'green' }} />
-                  )}
-                  {realtimeStatus !== 'CANCELED' && realtimeStatus !== 'UPDATED' && (
-                    <DepartureBoardIcon sx={{ marginRight: '5px', fontSize: '1rem' }} />
-                  )}
-                  {formatTime(arrivalRealtime, departureRealtime, 'relative', t)}
-                </>
+const BusStop = ({
+  stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId, delay
+}) => {
+  const [timeFormat, setTimeFormat] = useState('relative'); // State to manage time format
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+
+
+  const clickHandler = (stop_id) => {
+    console.log(stop_id);
+    navigate({
+      to: `/stop/${stop_id}`,
+    });
+  };
+
+  const toggleTimeFormat = (event) => {
+    event.stopPropagation();  // This stops the click event from propagating to parent elements
+    setTimeFormat(prevFormat => prevFormat === 'relative' ? 'absolute' : 'relative');
+  };
+
+  return (
+    <Box
+      ref={stopRef}
+      sx={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+        height: '3rem',
+        position: 'relative',
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          top: '67%',
+          left: '0.72rem',
+          height: isLast ? '0%' : '66%',
+          width: '8px',
+          bgcolor: !isPassed ? color : 'lightgrey',
+          zIndex: -1,
+        }
+      }}
+    >
+      <ListItemIcon
+        sx={{
+          minWidth: 'auto',
+          justifyContent: 'center',
+          height: '2rem',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
+        {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
+      </ListItemIcon>
+      <ListItem
+        sx={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: (isFirst || isLast) ? '4rem' : '3rem',
+          paddingTop: 0,
+          paddingBottom: 0,
+        }}
+        button
+        onClick={() => clickHandler(gtfsId)}
+      >
+        <ListItemText
+          primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.3 : 1 }}>{stop.name}</Typography>}
+        />
+        <ListItemText
+          sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? 'green' : 'black' }}
+          primary={(
+            <>
+              {realtimeStatus === 'CANCELED' && (
+                <ErrorOutlineIcon sx={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />
               )}
-              secondary={(
-                <>
-                  {formatTime(delay || 0, delay || 0, 'delay', t)}
-                </>
+              {realtimeStatus === 'UPDATED' && (
+                <SensorsIcon sx={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite', color: 'green' }} />
               )}
-            />
-          </ListItem>
-        </Box>
-      );
-    };
+              {realtimeStatus !== 'CANCELED' && realtimeStatus !== 'UPDATED' && (
+                <DepartureBoardIcon sx={{ marginRight: '5px', fontSize: '1rem' }} />
+              )}
+                <span onClick={toggleTimeFormat} style={{ cursor: 'pointer' }}>
+                  {formatTime(arrivalRealtime, departureRealtime, timeFormat, t)}
+                </span>
+            </>
+          )}
+          secondary={formatTime(delay || 0, delay || 0, 'delay', t)}
+        />
+      </ListItem>
+    </Box>
+  );
+};
 
 function figureOutIfBusHasPassed(stopTime, tripData) {
     const nowSecondsFromMidnight = DateTime.now().toSeconds() - DateTime.now().startOf('day').toSeconds();
