@@ -41,7 +41,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   const navigate = useNavigate();
   const theme = useTheme();
   const [open, setOpen] = useState(true);
-  const [drawerHeight, setDrawerHeight] = useState('50vh');
+  const [drawerHeight, setDrawerHeight] = useState(`${window.innerHeight / 2}px`);
   const drawerRef = useRef<HTMLDivElement>(null);
   const { map, mapRef } = useContext(MapRenderContext);
 
@@ -52,36 +52,67 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   }, []);
 
   useEffect(() => {
-    console.log('open', open);
+    //console.log('open', open);
     if (!open) {
-      console.log('open setting map height to 100vh')
+      //console.log('open setting map height to 100vh')
       adjustMapAndView(0);
     } else {
-      console.log('open setting map height to 50vh')
+      //console.log('open setting map height to 50vh')
       adjustMapAndView(parseInt(drawerHeight === '50vh' ? window.innerHeight / 2 : drawerHeight));
     }
   }, [open]);
 
+  //console.log('drawerHeight', drawerHeight);
+
+  useEffect(() => {
+    cleanUpMap()
+  }, []);
+
+  const cleanUpMap = () => {
+    if (!map || !map.current || !map.current.getStyle())  return;
+    let cleanable_layers = ['trip-polyline', 'vehicles']
+    map?.current.getStyle().layers.forEach((layer) => {
+      //console.log('layer', layer.id);
+      if (cleanable_layers.includes(layer.id)) {
+        //console.log('removing layer', layer.id);
+        map?.current.removeLayer(layer.id);
+        // remove source with the same id
+        map?.current.removeSource(layer.id);
+      }
+    });
+    let cleanable_sources = ['planView', 'planVehicleLocations']
+    cleanable_sources.forEach((source) => {
+      if (map?.current.getSource(source)) {
+        map?.current.getSource(source).setData({
+          type: 'FeatureCollection',
+          features: []
+        });
+      }
+    });
+  }
+
   const updateDrawerHeight = useCallback((newHeight: number, isFinal: boolean) => {
     if (!isFinal) {
-      console.log('newHeight', newHeight);
+      //console.log('newHeight', newHeight);
       setDrawerHeight(`${newHeight}px`);
       adjustMapAndView(newHeight);
       return;
     }
     // Define explicit thresholds with a lower minimum height
-    const minThreshold = 100; // Minimum height to trigger close
+    const minThreshold = 0.1 * window.innerHeight; // Minimum height to trigger close
     const thresholds = [minThreshold, 0.15 * window.innerHeight, 0.5 * window.innerHeight, window.innerHeight];
     const closestHeight = thresholds.reduce((prev, curr) => Math.abs(curr - newHeight) < Math.abs(prev - newHeight) ? curr : prev);
   
-    console.log('closestHeight', closestHeight);
+    //console.log('closestHeight', closestHeight, 'thresholds', thresholds, 'drawerHeight', drawerHeight, 'window.innerHeight', window.innerHeight, 'newHeight', newHeight);
     if (closestHeight >= window.innerHeight) {
-      setDrawerHeight('100vh');
+      setDrawerHeight('calc(100vh - 40px)');
       adjustMapAndView(0);
     } else if (closestHeight <= minThreshold) {
       setDrawerHeight('0');
       adjustMapAndView(window.innerHeight);
       setOpen(false);
+      // clean up all layers
+      cleanUpMap();
       navigate({
         to: '/',
       });
@@ -107,13 +138,16 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   }, []);
 
   const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
+    let height = startHeight;
     const handleMove = (moveEvent) => {
       const clientY = isTouchEvent ? moveEvent.touches[0].clientY : moveEvent.clientY;
-      const newHeight = Math.min(Math.max(startHeight + (startY - clientY), window.innerHeight * 0.15), window.innerHeight);
+      const newHeight = Math.min(startHeight + (startY - clientY), window.innerHeight);
       updateDrawerHeight(newHeight, false);
+      height = newHeight;
     };
     const handleEnd = () => {
-      updateDrawerHeight(startHeight, true);
+      //console.log('handleEnd', height);
+      updateDrawerHeight(height, true);
       document.removeEventListener(isTouchEvent ? 'touchmove' : 'mousemove', handleMove);
       document.removeEventListener(isTouchEvent ? 'touchend' : 'mouseup', handleEnd);
     };
@@ -128,19 +162,13 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       hideBackdrop
       onClose={() => {
         // set map height to 100vh
-        console.log('setting map height to 100vh')
+        //console.log('setting map height to 100vh')
         adjustMapAndView(0);
         setOpen(false)
         // navigate to /
         navigate({
           to: '/',
         });
-      }}
-      onOpen={() => {
-        setOpen(true)
-        // set map height to 50vh
-        console.log('setting map height to 50vh')
-        adjustMapAndView(window.innerHeight / 2);
       }}
       PaperProps={{
         ref: drawerRef,

@@ -183,12 +183,14 @@ const BusTracker = ({ tripData }) => {
         return;
       }
         const firstArrivalIndex = stop_times.findIndex((stopTime) => figureOutIfBusHasPassed(stopTime, tripData) === false);
-        if (firstArrivalIndex !== -1) {
+        if (firstArrivalIndex !== -1 && firstArrivalIndex !== 0) {
             arrivalRefs.current[firstArrivalIndex > 1 ? firstArrivalIndex - 2 : firstArrivalIndex > 1 ? firstArrivalIndex - 1 : firstArrivalIndex].scrollIntoView({
                 behavior: 'smooth',
                 block: 'start',
             });
             scrollRef.current = true;
+        } else if (firstArrivalIndex === 0) {
+            // do nothing
         }
     };
 

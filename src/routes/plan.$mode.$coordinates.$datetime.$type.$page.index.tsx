@@ -21,6 +21,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import PlanDisplay from 'src/components/PlanDisplay';
+import { Box, CircularProgress } from '@mui/material';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
   component: () => <Plan />,
@@ -68,9 +69,9 @@ function Plan() {
   if (!plans) {
     return (
       <BottomSheetPadded>
-        <Typography variant="h6" component="div" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-          {t('Loading...')}
-        </Typography>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+          <CircularProgress />
+        </Box>
       </BottomSheetPadded>
     )
   }

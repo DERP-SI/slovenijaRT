@@ -12,7 +12,7 @@ import Stack from '@mui/material/Stack';
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
 import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
-import { LinearProgress } from '@mui/material';
+import { Box, CircularProgress, LinearProgress } from '@mui/material';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/$itinIndex')({
@@ -121,9 +121,9 @@ function ShowPlanDetails() {
   if (!data) {
     return (
       <BottomSheetPadded>
-        <Stack direction="row" alignItems="center" justifyContent="center" spacing={2}>
-          <Typography variant="h6">{t('Loading...')}</Typography>
-        </Stack>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+          <CircularProgress />
+        </Box>
       </BottomSheetPadded>
     )
   }

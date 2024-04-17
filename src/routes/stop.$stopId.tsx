@@ -20,7 +20,7 @@ import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
 
 import { useNavigate } from "@tanstack/react-router";
-import { Chip, Stack } from "@mui/material";
+import { Box, Chip, CircularProgress, Stack } from "@mui/material";
 
 import { useTranslation } from 'react-i18next';
 import { MapRenderContext } from "src/contexts/MapRenderContext";
@@ -123,9 +123,9 @@ function Stop() {
 
   if (loading) {
     return <BottomSheetPadded>
-            <List style={{ padding: 0, width: '100%' }}>
-                <ListItem><ListItemText primary={t("Loading arrivals...")} /></ListItem>
-            </List>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+          <CircularProgress />
+        </Box>
     </BottomSheetPadded>
   }
 
