@@ -6,22 +6,13 @@ import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'sr
 import { PlanWrapper, Plan } from 'src/generated/brezavta/requests';
 
 import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import SentimentVeryDissatisfiedIcon from '@mui/icons-material/SentimentVeryDissatisfied';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
 import { useTranslation } from 'react-i18next';
-import PlanLegPoint from 'src/components/PlanLegPoint';
 import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
-import { LinearProgress } from '@mui/material';
+import { Box, CircularProgress, LinearProgress } from '@mui/material';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/$itinIndex')({
@@ -74,8 +65,27 @@ function ShowPlanDetails() {
         'type': 'FeatureCollection',
         'features': coordinates
       });
+      // set map bounds to fit the route
+      let bounds = calculateBounds(data.legs);
+      console.log('bounds', bounds);
+      map.current.fitBounds(bounds, {
+        padding: 50
+      });
     }
   }, [map, mapRef, data, lineLayer]);
+
+  function calculateBounds(legs) {
+    let bounds = [[180, 90], [-180, -90]];
+    legs.forEach((leg) => {
+      leg.geometry.coordinates.forEach((coord) => {
+        bounds[0][0] = Math.min(bounds[0][0], coord[0]);
+        bounds[0][1] = Math.min(bounds[0][1], coord[1]);
+        bounds[1][0] = Math.max(bounds[1][0], coord[0]);
+        bounds[1][1] = Math.max(bounds[1][1], coord[1]);
+      });
+    });
+    return bounds;
+  }
 
 
   useEffect(() => {
@@ -111,9 +121,9 @@ function ShowPlanDetails() {
   if (!data) {
     return (
       <BottomSheetPadded>
-        <Stack direction="row" alignItems="center" justifyContent="center" spacing={2}>
-          <Typography variant="h6">{t('Loading...')}</Typography>
-        </Stack>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+          <CircularProgress />
+        </Box>
       </BottomSheetPadded>
     )
   }

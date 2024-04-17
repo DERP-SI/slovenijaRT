@@ -14,6 +14,8 @@ import MyLocationIcon from '@mui/icons-material/MyLocation';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import LoopIcon from '@mui/icons-material/Loop';
+import AddLocationIcon from '@mui/icons-material/AddLocation';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 export const Route = createFileRoute('/plan/select/$selectType')({
   component: selectType
@@ -42,6 +44,8 @@ function selectType() {
 
   const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({ string: query });
 
+  const { map, mapRef } = useContext(MapRenderContext);
+
   const defaultResults: Result[] = [
     {
       id: 'mapSelect',
@@ -50,7 +54,19 @@ function selectType() {
       subtitle: '',
       location: null,
       lambda: () => {
-        // 
+        // place a marker icon on the map
+        let markerIcon = (<AddLocationIcon />)
+        // add it as child to mapRef
+        let marker = document.createElement('div');
+        marker.appendChild(markerIcon);
+        marker.style.position = 'absolute';
+        marker.style.top = '50%';
+        marker.style.left = '50%';
+        marker.style.transform = 'translate(-50%, -50%)';
+        map.current.addControl(new maplibregl.Marker(marker).setLngLat(map.current.getCenter()));
+        // center the map on the marker
+        map.current.flyTo({ center: map.current.getCenter() });
+        
       }
     },
     {
@@ -103,7 +119,7 @@ function selectType() {
   ]
 
   useEffect(() => {
-    if (query.length > 1) {
+    if (query.length > 2) {
       refetch();
     } else {
       setResults(defaultResults);

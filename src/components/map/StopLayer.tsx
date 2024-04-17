@@ -97,6 +97,14 @@ const StopLayer: React.FC = () => {
                         "circle-opacity": [
                             "step",
                             ["zoom"],
+                            0,
+                            7,
+                            0.125,
+                            7.5,
+                            0.25,
+                            7.75,
+                            0.5,
+                            8,
                             1,  
                             14,
                             0

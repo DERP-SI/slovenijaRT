@@ -14,23 +14,23 @@ function DepartureTime({value, onChange}) {
     const [time, setTime] = React.useState<string>(value.datetime);
     const [init, setInit] = React.useState(false);
 
-    console.log('Initiating DepartureTime', value);
+    //console.log('Initiating DepartureTime', value);
 
     function showModal() {
-        console.log('showModal');
+        //console.log('showModal');
         setOpen(true);
         setInit(true);
     }
 
     function setToNow() {
-        console.log('setToNow');
+        //console.log('setToNow');
         setTime(DateTime.now({ zone: 'Europe/Ljubljana' }).toISO());
         setInit(true);
         setOpen(false);
     }
 
     function setTimeType(type_loc: string) {
-        console.log('setTimeType', type_loc);
+        //console.log('setTimeType', type_loc);
         if (type_loc === type) return;
         if (type_loc === 'DEPART') {
             setType('DEPART');
@@ -42,14 +42,14 @@ function DepartureTime({value, onChange}) {
     }
 
     function setTimeFromInput(time_loc: string) {
-        console.log('setTimeFromInput', time_loc);
+        //console.log('setTimeFromInput', time_loc);
         setTime(time_loc);
         setInit(true);
     }
 
     useEffect(() => {
         if (!init) return;
-        console.log('onChange', type, time);
+        //console.log('onChange', type, time);
         // if it was 
         onChange({type: type, datetime: time});
         timeString = generateString();
@@ -57,7 +57,7 @@ function DepartureTime({value, onChange}) {
 
     function generateString() {
         let baseString = '';
-        console.log('generateString', type, time)
+        //console.log('generateString', type, time)
         if (type === 'DEPART') {
             baseString = t('Depart')
         } else {

@@ -20,6 +20,7 @@ import TripArrivals from 'src/components/TripArrivals';
 import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
 import { useTranslation } from 'react-i18next';
+import { Box, CircularProgress } from '@mui/material';
 
 
 
@@ -203,7 +204,7 @@ function Trip() {
     // center map on the first vehicle
     if (vehicleLocations.length > 0) {
       map.current.flyTo({
-        center: [vehicleLocations[0].lon, vehicleLocations[0].lat - 0.0025],
+        center: [vehicleLocations[0].lon, vehicleLocations[0].lat],
         zoom: 15,
       });
     }
@@ -266,9 +267,9 @@ function Trip() {
 
   if (loading) {
     return <BottomSheetPadded>
-      <List style={{ padding: 0, width: '100%' }}>
-        <ListItem><ListItemText primary={t("Loading trip details...")} /></ListItem>
-      </List>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+          <CircularProgress />
+        </Box>
     </BottomSheetPadded>
   }
 
