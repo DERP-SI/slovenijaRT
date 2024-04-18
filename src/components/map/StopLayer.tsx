@@ -16,7 +16,7 @@ const StopLayer: React.FC = () => {
         if (stops) {
             try {
                 setStops(JSON.parse(stops));
-                console.debug("stops parsed from local storage");
+                //console.debug("stops parsed from local storage");
             } catch (e) {
                 console.error("error parsing stops from local storage");
                 console.error(e);
@@ -30,7 +30,7 @@ const StopLayer: React.FC = () => {
 
     useEffect(() => {
         if (data) {
-            console.debug("stops fetched");
+            //console.debug("stops fetched");
             setStops(data);
             // store the data in local storage
             localStorage.setItem("stops", JSON.stringify(data));
@@ -77,7 +77,7 @@ const StopLayer: React.FC = () => {
                     }
                 });
                 let colorsArray: any[] = [];
-                console.log(colorsArray)
+                //console.log(colorsArray)
                 // Circle Layer for lower zoom levels
                 map.current.addLayer({
                     id: "stops-circles",
@@ -89,7 +89,9 @@ const StopLayer: React.FC = () => {
                             ['linear'],
                             ['zoom'],
                             1,  
-                            1,  
+                            1,
+                            10,
+                            2,  
                             13,
                             3  
                         ],
@@ -172,10 +174,10 @@ const StopLayer: React.FC = () => {
                 map.current.on("click", "stops-underlaid-circles", function (e: any) {
                     const id = e.features[0].properties.id;
                     const name = e.features[0].properties.name;
-                    console.debug("clicked on stop", id, name);
+                    //console.debug("clicked on stop", id, name);
                     navigate({ to: `/stop/${id}` });
                 });
-                console.debug("stops added");
+                //console.debug("stops added");
             })
         } else {
             source.setData({
@@ -198,7 +200,7 @@ const StopLayer: React.FC = () => {
                     }
                 })
             });
-            console.debug("stops updated");
+            //console.debug("stops updated");
         }
 
     }, [map, mapRef, stops]);

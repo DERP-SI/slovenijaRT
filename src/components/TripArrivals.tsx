@@ -75,7 +75,7 @@ const BusStop = ({
 
 
   const clickHandler = (stop_id) => {
-    console.log(stop_id);
+    //console.log(stop_id);
     navigate({
       to: `/stop/${stop_id}`,
     });

@@ -76,7 +76,7 @@ function Plan() {
 
 
   const getLocation = (type: 'origin' | 'destination') => {
-    console.log('gl', departureTime);
+    //console.log('gl', departureTime);
     navigate({
       to: `/plan/select/${type}`,
       state: {
@@ -108,10 +108,10 @@ function Plan() {
     }
 
     if (state?.location.state?.departureTime) {
-      console.log('state', state.location.state.departureTime);
+      //console.log('state', state.location.state.departureTime);
       setDepartureTime(state.location.state.departureTime);
     } else {
-      console.log('state no dep time');
+      //console.log('state no dep time');
       setDepartureTime({
         datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
         type: 'DEPART'
@@ -122,7 +122,7 @@ function Plan() {
   useEffect(() => {
     if (origin.latitude && origin.longitude && destination.latitude && destination.longitude && !redirected) {
       setRedirected(true);
-      console.log('redirecting', origin, destination, departureTime);
+      //console.log('redirecting', origin, destination, departureTime);
       navigate({
         to: `/plan/TRANSIT,WALK/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.type}/null` // this is a very bad hack, forgive me
       });
@@ -133,9 +133,9 @@ function Plan() {
   const handleDepartureTimeChange = (newTime) => {
     if (!newTime.datetime) {
       newTime.datetime = DateTime.now({ zone: 'Europe/Ljubljana' }).toISO();
-      console.log('newTimeF', newTime);
+      //console.log('newTimeF', newTime);
     }
-    console.log('newTime', newTime);
+    //console.log('newTime', newTime);
     setDepartureTime(newTime);
   }
 

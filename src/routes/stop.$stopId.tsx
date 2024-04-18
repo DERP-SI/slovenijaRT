@@ -105,7 +105,7 @@ function Stop() {
 
 
   useEffect(() => {
-    console.log(data);
+    //console.log(data);
     if (data) {
       setArrivals(data);
       setLoading(false);
@@ -130,7 +130,7 @@ function Stop() {
   }
 
   const clickHandler = (trip_id: string) => {
-    console.log(trip_id);
+    //console.log(trip_id);
     navigate({
       to: `/trip/${trip_id}`,
     });

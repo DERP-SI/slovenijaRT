@@ -33,11 +33,11 @@ function Plan() {
   const state = useRouterState();
   const { mode, coordinates, datetime, type, page } = Route.useParams()
 
-  console.log('mode', mode);
-  console.log('coordinates', coordinates);
-  console.log('datetime', datetime);
-  console.log('type', type);
-  console.log('page', page);
+  //console.log('mode', mode);
+  //console.log('coordinates', coordinates);
+  //console.log('datetime', datetime);
+  //console.log('type', type);
+  //console.log('page', page);
 
   const [plans, setPlans] = useState<PlanWrapper | null>(null);
 

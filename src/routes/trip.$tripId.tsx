@@ -60,7 +60,7 @@ function Trip() {
       setTrip(data);
       setLoading(false);
     } else if (error) {
-      console.error(error);
+      //console.error(error);
       setLoading(false);
       setError(true);
     }
@@ -77,15 +77,15 @@ function Trip() {
 
   useEffect(() => {
     if (!map || !map.current || !mapRef || !mapRef.current) {
-      console.error("map or mapRef not available");
+      //console.error("map or mapRef not available");
       return;
     }
     if (!polyline) {
-      console.error("polyline not available");
+      //console.error("polyline not available");
       return;
     }
 
-    console.log(polyline);
+    //console.log(polyline);
 
     // remove the layer if it already exists
     if (map.current.getLayer("trip-polyline")) {
@@ -135,7 +135,7 @@ function Trip() {
         },
       });
     } else {
-      console.log("updating source");
+      //console.log("updating source");
       map.current.getSource("trip-polyline").setData({
         type: "Feature",
         geometry: {
@@ -151,11 +151,11 @@ function Trip() {
   useEffect(() => {
     // hide all stops that are not in the trip
     if (!map || !map.current || !mapRef || !mapRef.current) {
-      console.error("map or mapRef not available");
+      //console.error("map or mapRef not available");
       return;
     }
     if (!trip) {
-      console.error("trip not available");
+      //console.error("trip not available");
       return;
     }
     
@@ -189,11 +189,11 @@ function Trip() {
   
   useEffect(() => {
     if (!map || !map.current || !mapRef || !mapRef.current) {
-      console.error("map or mapRef not available");
+      //console.error("map or mapRef not available");
       return;
     }
     if (!vehicleLocations) {
-      console.error("vehicleLocations not available");
+      //console.error("vehicleLocations not available");
       return;
     }
 

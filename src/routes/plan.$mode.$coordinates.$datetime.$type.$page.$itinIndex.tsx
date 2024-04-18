@@ -58,8 +58,8 @@ function ShowPlanDetails() {
         }
       }
     });
-    console.log('coordinates', coordinates);
-    console.log('lineLayer', lineLayer);
+    //console.log('coordinates', coordinates);
+    //console.log('lineLayer', lineLayer);
     if (lineLayer) {
       lineLayer.setData({
         'type': 'FeatureCollection',
@@ -67,7 +67,7 @@ function ShowPlanDetails() {
       });
       // set map bounds to fit the route
       let bounds = calculateBounds(data.legs);
-      console.log('bounds', bounds);
+      //console.log('bounds', bounds);
       map.current.fitBounds(bounds, {
         padding: 50
       });
