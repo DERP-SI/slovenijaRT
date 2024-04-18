@@ -76,8 +76,6 @@ const StopLayer: React.FC = () => {
                         })
                     }
                 });
-                let colorsArray: any[] = [];
-                //console.log(colorsArray)
                 // Circle Layer for lower zoom levels
                 map.current.addLayer({
                     id: "stops-circles",

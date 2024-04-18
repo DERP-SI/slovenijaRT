@@ -22,8 +22,6 @@ import BusAlertIcon from '@mui/icons-material/BusAlert';
 import { useTranslation } from 'react-i18next';
 import { Box, CircularProgress } from '@mui/material';
 
-
-
 export const Route = createFileRoute('/trip/$tripId')({
   component: Trip,
 })
@@ -158,7 +156,7 @@ function Trip() {
       //console.error("trip not available");
       return;
     }
-    
+
 
   }, [map, mapRef, trip])
 
@@ -171,22 +169,22 @@ function Trip() {
     }
   }, [vehicleLocation]);
 
-    // refetch once every 15 seconds
-    useEffect(() => {
-      const interval = setInterval(() => {
-        refetch();
-      }, 30000);
-      return () => clearInterval(interval);
-    }, [refetch]);
+  // refetch once every 15 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [refetch]);
 
-      // refetch once every 15 seconds
+  // refetch once every 15 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       refetch2();
     }, 30000);
     return () => clearInterval(interval);
   }, [refetch2]);
-  
+
   useEffect(() => {
     if (!map || !map.current || !mapRef || !mapRef.current) {
       //console.error("map or mapRef not available");
@@ -196,10 +194,6 @@ function Trip() {
       //console.error("vehicleLocations not available");
       return;
     }
-
-    /*if (map!.current!.getLayer("vehicles") && color != map!.current!.getPaintProperty("vehicles", "circle-color")) {
-      map!.current!.setPaintProperty("vehicles", "circle-color", color);
-    }  */
 
     // center map on the first vehicle
     if (vehicleLocations.length > 0) {
@@ -212,7 +206,7 @@ function Trip() {
     if (!map.current.getLayer("vehicles")) {
       map.current.addLayer({
         id: "vehicles",
-        type: "circle",
+        type: "symbol",
         source: {
           type: "geojson",
           data: {
@@ -227,23 +221,24 @@ function Trip() {
                 properties: {
                   title: vehicle.vehicle!.plate,
                   icon: "bus",
+                  color: vehicle.color
                 },
               };
             }),
           },
         },
         // for now just make it a circle
-        paint: {
-          "circle-radius": 10,
-          "circle-color": vehicleLocations.length > 0 ? vehicleLocations[0].color : color,
-          "circle-stroke-width": 3,
-          "circle-stroke-color": "#fff",
+        layout: {
+          "icon-image": "pulsing-dot",
+          "icon-allow-overlap": true,
         },
+        paint: {
+          "icon-color": ["get", "color"]
+        }
       });
     } else {
       // update the color of the vehicles
-      map.current.setPaintProperty("vehicles", "circle-color", color);
-      map!.current!.getSource("vehicles")!.setData({
+      map.current.getSource("vehicles").setData({
         type: "FeatureCollection",
         features: vehicleLocations.map((vehicle) => {
           return {
@@ -255,6 +250,7 @@ function Trip() {
             properties: {
               title: vehicle.vehicle!.plate,
               icon: "bus",
+              color: vehicle.color
             },
           };
         }),
@@ -267,9 +263,9 @@ function Trip() {
 
   if (loading) {
     return <BottomSheetPadded>
-        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
-          <CircularProgress />
-        </Box>
+      <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
+        <CircularProgress />
+      </Box>
     </BottomSheetPadded>
   }
 
@@ -295,13 +291,13 @@ function Trip() {
     <BottomSheetPadded>
       <List style={{ padding: 0, width: '100%' }}>
         <ListItem
-              sx={{
-                position: 'sticky',
-                top: 0, // stick to the top of the container
-                backgroundColor: 'background.paper', // use the theme's background color
-                zIndex: 10, // ensure it stacks above other items when scrolling
-              }}
-              >
+          sx={{
+            position: 'sticky',
+            top: 0, // stick to the top of the container
+            backgroundColor: 'background.paper', // use the theme's background color
+            zIndex: 10, // ensure it stacks above other items when scrolling
+          }}
+        >
           <ListItemText primary={<div>
             <Stack direction="row" spacing={1}>
               <Chip label={<Typography component="span" variant="h6">{trip?.route_short_name}</Typography>} style={{ color: trip.text_color, backgroundColor: trip.color }} />
@@ -316,8 +312,8 @@ function Trip() {
           <Divider sx={{ width: '100%' }} />
         </ListItem>
         <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <AlertDrawer tripData={trip} />
-        <TripArrivals tripData={trip} />
+          <AlertDrawer tripData={trip} />
+          <TripArrivals tripData={trip} />
         </ListItem>
       </List>
     </BottomSheetPadded>

@@ -40,6 +40,12 @@ function PlanEntry({ leg, planLength }: { leg: Leg, planLength: number }) {
     let backgroundColor = '';
     let textColor = '';
 
+    if (leg.mode === 'WALK' && toMinutes(leg.end_time - leg.start_time) < 5) {
+        return (
+            <></>
+        )
+    }
+
     if (leg.mode === "WALK") {
         icon = <DirectionsWalkIcon />;
         text = <Typography variant="body1" sx={typographyStyles} >{toMinutes(leg.end_time - leg.start_time)}</Typography>
