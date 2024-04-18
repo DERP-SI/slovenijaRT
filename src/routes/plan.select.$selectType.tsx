@@ -16,6 +16,7 @@ import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import LoopIcon from '@mui/icons-material/Loop';
 import AddLocationIcon from '@mui/icons-material/AddLocation';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
+import maplibregl from 'maplibre-gl';
 
 export const Route = createFileRoute('/plan/select/$selectType')({
   component: selectType
@@ -29,6 +30,19 @@ interface Result {
   location: { latitude: number | null, longitude: number | null } | null
   lambda: () => void
 }
+
+
+const MapMarker = ({ top, left }) => (
+  <div style={{
+    color: 'red',
+    position: 'absolute',
+    top: `${top}%`,
+    left: `${left}%`,
+    transform: 'translate(-50%, -50%)'
+  }}>
+    <AddLocationIcon />
+  </div>
+);
 
 function selectType() {
   const { t } = useTranslation();
@@ -55,17 +69,67 @@ function selectType() {
       location: null,
       lambda: () => {
         // place a marker icon on the map
-        let markerIcon = (<AddLocationIcon />)
-        // add it as child to mapRef
-        let marker = document.createElement('div');
-        marker.appendChild(markerIcon);
-        marker.style.position = 'absolute';
-        marker.style.top = '50%';
-        marker.style.left = '50%';
-        marker.style.transform = 'translate(-50%, -50%)';
-        map.current.addControl(new maplibregl.Marker(marker).setLngLat(map.current.getCenter()));
-        // center the map on the marker
-        map.current.flyTo({ center: map.current.getCenter() });
+        let center = map.current.getCenter();
+
+        let marker = new maplibregl.Marker().setLngLat(center).addTo(map.current);
+
+        function setNewCenter() {
+          center = map.current.getCenter();
+          marker.setLngLat(center);
+        }
+
+        map.current.on('zoom', setNewCenter);
+        map.current.on('move', setNewCenter);
+        map.current.on('moveend', setNewCenter);
+
+        // set the result as an option to take the current point as the selected location
+        setResults([
+          {
+            id: 'mapSelect',
+            icon: <AddLocationIcon />,
+            title: t('Use selected location'),
+            subtitle: '',
+            location: { latitude: center.lat, longitude: center.lng },
+            lambda: () => {
+              let type = selectType;
+              // remove the marker
+              marker.remove();
+              // unregister the event listeners
+              map.current.off('zoom', setNewCenter);
+              map.current.off('move', setNewCenter);
+              map.current.off('moveend', setNewCenter);
+              if (type == 'origin') {
+                navigate({
+                  to: `/plan`,
+                  state: {
+                    originData: {
+                      latitude: center.lat,
+                      longitude: center.lng,
+                      name: t('Selected location'),
+                      type: type
+                    },
+                    destinationData: state?.location.state?.destinationData,
+                    departureTime: state?.location.state?.departureTime
+                  }
+                });
+              } else {
+                navigate({
+                  to: `/plan`,
+                  state: {
+                    originData: state?.location.state?.originData,
+                    destinationData: {
+                      latitude: center.lat,
+                      longitude: center.lng,
+                      name: t('Selected location'),
+                      type: type
+                    },
+                    departureTime: state?.location.state?.departureTime
+                  }
+                })
+              }
+            }
+          }
+        ]);
         
       }
     },

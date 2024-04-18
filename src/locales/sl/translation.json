@@ -42,5 +42,8 @@
     "today": "danes",
     "tomorrow": "jutri",
     "at": "ob",
-    "Now": "Zdaj"
+    "Now": "Zdaj",
+    "Selected location": "Izbrana lokacija",
+    "Use selected location": "Uporabi izbrano lokacijo",
+    "No plans found": "Ni najdenih poti"
 }
