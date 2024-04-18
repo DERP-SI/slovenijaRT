@@ -233,7 +233,10 @@ function Trip() {
           "icon-allow-overlap": true,
         },
         paint: {
-          "icon-color": ["get", "color"]
+          "icon-color": ["get", "color"],
+          "icon-halo-color": "#fff",
+          "icon-halo-width": 1,
+
         }
       });
     } else {

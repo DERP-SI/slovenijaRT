@@ -76,7 +76,7 @@ const Map: React.FC = () => {
             }
         }); // hides all transit related POIs
         const createPulsingDot = () => {
-            const size = 150;
+            const size = 250;
             return {
                 width: size,
                 height: size,
@@ -102,7 +102,7 @@ const Map: React.FC = () => {
         
                     context.beginPath();
                     context.arc(this.width / 2, this.height / 2, radius, 0, Math.PI * 2);
-                    context.fillStyle = 'rgba(255, 100, 100, 1)'; // Default darker red color
+                    context.fillStyle = 'white'; // Default darker red color
                     context.strokeStyle = 'white';
                     context.lineWidth = 2 + 4 * (1 - t);
                     context.fill();
@@ -115,7 +115,7 @@ const Map: React.FC = () => {
             };
         };
         
-        map.current.addImage('pulsing-dot', createPulsingDot(), { pixelRatio: 2, sdf: true });
+        map.current.addImage('pulsing-dot', createPulsingDot(), { pixelRatio: 5, sdf: true });
         
     });
 
