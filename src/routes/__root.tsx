@@ -3,6 +3,8 @@ import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import Map from "components/map/Map";
 import StopLayer from "components/map/StopLayer";
 import PlanLayer from "components/map/PlanLayer";
+import ParkingLayer from "components/map/ParkingLayer";
+import MicromobilityLayer from "components/map/MicromobilityLayer";
 import Navbar from "components/Navbar";
 
 const Root = () => {
@@ -10,10 +12,12 @@ const Root = () => {
     return (
         <div style={{style}}>
             <Map />
-            <StopLayer />
-            <PlanLayer />
             <Outlet />
             <Navbar />
+            <StopLayer />
+            <PlanLayer />
+            <ParkingLayer />
+            <MicromobilityLayer />
         </div>
     );
 };
