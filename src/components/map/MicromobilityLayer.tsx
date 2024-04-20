@@ -31,7 +31,7 @@ function loadImages(map: maplibregl.Map) {
                 // force repaint
                 map.triggerRepaint();
             } else {
-                console.log(`Image already loaded: ${iconName}`);
+                //console.log(`Image already loaded: ${iconName}`);
             }
         } catch (e) {
             return;
@@ -49,7 +49,7 @@ const MicromobilityLayer: React.FC = () => {
         if (data) {
             setMicromobilities(data);
         } else {
-            console.log("micromobilities not fetched");
+            //console.log("micromobilities not fetched");
         }
     }, [data]);
 
@@ -64,11 +64,11 @@ const MicromobilityLayer: React.FC = () => {
 
         if (!source) {
             map.current.on("load", () => {
-                console.log("Map has loaded");
+                //console.log("Map has loaded");
 
                 // Create or update source and layer
                 if (!map.current.getSource("micromobilities")) {
-                    console.log("Creating source 'micromobilities'");
+                    //console.log("Creating source 'micromobilities'");
                     map.current.addSource("micromobilities", {
                         type: "geojson",
                         data: {
@@ -145,7 +145,7 @@ const MicromobilityLayer: React.FC = () => {
                             },
                         });
                     }
-                    console.log("micromobilities layer added", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
+                    //console.log("micromobilities layer added", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
                 } else {
                     console.error("Source 'micromobilities' not found");
                 }
@@ -171,7 +171,7 @@ const MicromobilityLayer: React.FC = () => {
                     }
                 }))
             });
-            console.log("micromobilities layer updated", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
+            //console.log("micromobilities layer updated", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
         }
     }, [map, micromobilities]);
 
