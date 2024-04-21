@@ -18,7 +18,7 @@ function loadImages(map: maplibregl.Map) {
             // force repaint
             map.triggerRepaint();
         } else {
-            console.log(`Image already loaded: ${iconName}`);
+            // //console.log(`Image already loaded: ${iconName}`);
         }
     });
 }
@@ -31,10 +31,10 @@ const ParkingLayer: React.FC = () => {
 
     useEffect(() => {
         if (data) {
-            console.log("parkings fetched, setting parkings", data);
+            //console.log("parkings fetched, setting parkings", data);
             setParkings(data);
         } else {
-            console.log("parkings not fetched");
+            //console.log("parkings not fetched");
         }
     }, [data]);
 
@@ -49,11 +49,11 @@ const ParkingLayer: React.FC = () => {
 
         if (!source) {
             map.current.on("load", () => {
-                console.log("Map has loaded");
+                //console.log("Map has loaded");
 
                 // Create or update source and layer
                 if (!map.current.getSource("parkings")) {
-                    console.log("Creating source 'parkings'");
+                    //console.log("Creating source 'parkings'");
                     map.current.addSource("parkings", {
                         type: "geojson",
                         data: {
@@ -66,7 +66,7 @@ const ParkingLayer: React.FC = () => {
                 const source = map.current.getSource("parkings");
 
                 if (source) {
-                    console.log("Source 'parkings' found", parkings);
+                    //console.log("Source 'parkings' found", parkings);
                     const features = parkings.map((x) => ({
                         type: "Feature",
                         geometry: {
@@ -98,7 +98,7 @@ const ParkingLayer: React.FC = () => {
                                 // 0.05 for all zoom levels up to 11
                                 // 0.15 for zoom levels 11 - 15.5
                                 // 0 for zoom levels 15.5 - 20
-                                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.15, 15, 0],
+                                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.125, 15, 0],
                                 "icon-allow-overlap": true,
                                 "icon-anchor": "left"
                             }
@@ -111,7 +111,7 @@ const ParkingLayer: React.FC = () => {
                                 "icon-image": ["get", "detail_icon"],
                                 // interpolate based on zoom: 
                                 // 0.15 for all zoom levels above 15.5
-                                "icon-size": ["step", ["zoom"], 0, 15, 0.15],
+                                "icon-size": ["step", ["zoom"], 0, 15, 0.125],
                                 "text-field": ["format",
                                     ["get", "available"],
                                     { "text-color": ["case", ["==", ["get", "available"], "-"], "gray", ["==", ["get", "available"], 0], "red", "green"] },
@@ -121,15 +121,16 @@ const ParkingLayer: React.FC = () => {
                                     { "text-color": "black" }
                                 ],
                                 "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-                                "text-size": ["step", ["zoom"], 0, 15, 12],
+                                "text-size": ["step", ["zoom"], 0, 15, 10],
                                 // float text to right of icon
                                 "text-offset": [3.5, 0],
                                 "icon-allow-overlap": true,
-                                "icon-anchor": "left"
+                                "icon-anchor": "left",
+                                "text-allow-overlap": true
                             }
                         });
                     }
-                    console.log("parkings layer added", map.current.getLayer("parkings"), map.current.getSource("parkings"));
+                    //console.log("parkings layer added", map.current.getLayer("parkings"), map.current.getSource("parkings"));
                 } else {
                     console.error("Source 'parkings' not found");
                 }

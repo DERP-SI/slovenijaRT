@@ -61,6 +61,26 @@ const Map: React.FC = () => {
             trackUserLocation: true
         }), 'top-right');
 
+        // listen for layer load event
+        map.current.on("styledata", (e) => {
+            // read the layer data from localstorage 'mapFilterOptions'
+            let filterOptions = localStorage.getItem('mapFilterOptions');
+            if (filterOptions) {
+                if (!map.current.getStyle() || !map.current.getStyle().layers) return;
+                filterOptions = JSON.parse(filterOptions);
+                // key is the part of layer name, value is the visibility
+                for (let layer of map.current.getStyle().layers) {
+                    for (let key in filterOptions) {
+                        if (layer.id.includes(key)) {
+                            // console.log('setting visibility for layer', layer.id, filterOptions[key]);
+                            map.current.setLayoutProperty(layer.id, 'visibility', filterOptions[key] ? 'visible' : 'none');
+                        }
+                    }
+                
+                }
+            }
+        });
+
         map.current.on("load", () => {
             map.current.on("styleimagemissing", async (e) => {
                 if (e.id == " ") return;
@@ -69,8 +89,18 @@ const Map: React.FC = () => {
                     let image = await map.current.loadImage(`icons/${e.id}.png`);
                     if (map.current.hasImage(e.id)) return;
                     map.current.addImage(e.id, image.data);
-                } catch (e) {
-                    console.error(e);
+                } catch (err) {
+                    // split by _ and remove the item on index 1, try again
+                    let parts = e.id.split("_");
+                    if (parts.length > 1) {
+                        parts.splice(1, 1);
+                        let newId = parts.join("_");
+                        let image = await map.current.loadImage(`icons/${newId}.png`);
+                        if (map.current.hasImage(e.id)) return;
+                        map.current.addImage(e.id, image.data);
+                    } else {
+                        console.error("Failed to load image", e.id);
+                    }
                 }
             });
             if (map.current!.getLayer("Other POI"))

@@ -45,5 +45,11 @@
     "Now": "Zdaj",
     "Selected location": "Izbrana lokacija",
     "Use selected location": "Uporabi izbrano lokacijo",
-    "No plans found": "Ni najdenih poti"
+    "No plans found": "Ni najdenih poti",
+    "Directions": "Poti",
+    "Filter": "Sloji",
+    "Filter options": "Izbira slojev",
+    "Public transport": "Javni prevoz",
+    "Micromobility": "Mikromobilnost",
+    "Parking": "Parkirišča"
 }

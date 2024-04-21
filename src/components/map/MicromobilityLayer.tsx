@@ -2,184 +2,210 @@ import React, { useEffect, useState, useContext } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useMicromobilityServiceGetMicromobilityMicromobilityGet } from "src/generated/brezavta/queries";
 import { useNavigate } from "@tanstack/react-router";
-import { useCacheStore } from "src/lib/state"
 import { Micromobility } from "src/generated/brezavta/requests";
+import maplibregl from "maplibre-gl";
 
-let accepted_providers = [
-    "avant2go_si",
-    "jcdecaux_ljubljana"
-]
-
-function loadImages(map: maplibregl.Map) {
-    let images = [];
-    for (let provider of accepted_providers) {
-        for (let icon of ["no_data", "some", "none", "many", "single"]) {
+// Function to load required images
+function loadImages(map: maplibregl.Map, accepted_providers: string[]) {
+    const images: string[] = [];
+    accepted_providers.forEach((provider) => {
+        ["no_data", "some", "none", "many", "single"].forEach((icon) => {
             images.push(`${provider}_${icon}`);
-            if (icon != 'single')
+            if (icon !== 'single') {
                 images.push(`${provider}_detail_${icon}`);
-        }
-    }
-    images.forEach(async (iconName) => {
-        try {
-            if (!map.hasImage(iconName)) {
-                let url = `icons/${iconName}.png`
-                let image = await map.loadImage(url);
-                if (map.hasImage(iconName)) {
-                    return;
-                }
-                map.addImage(iconName, image.data);
-                // force repaint
-                map.triggerRepaint();
-            } else {
-                //console.log(`Image already loaded: ${iconName}`);
             }
-        } catch (e) {
-            return;
+        });
+    });
+
+    images.forEach(async (iconName) => {
+        if (!map.hasImage(iconName)) {
+            const url = `icons/${iconName}.png`;
+            const image = await map.loadImage(url);
+            map.addImage(iconName, image.data);
         }
     });
 }
 
 const MicromobilityLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);
-    const [micromobilities, setMicromobilities] = useState<Micromobility[]>([]);
+    const navigate = useNavigate();
 
     const { data } = useMicromobilityServiceGetMicromobilityMicromobilityGet();
+    const [micromobilities, setMicromobilities] = useState<Micromobility[]>([]);
 
     useEffect(() => {
         if (data) {
             setMicromobilities(data);
-        } else {
-            //console.log("micromobilities not fetched");
         }
     }, [data]);
 
     useEffect(() => {
-        loadImages(map.current);
         if (!map || !map.current || !mapRef || !mapRef.current) {
             console.error("Map or mapRef not available");
             return;
         }
 
-        const source = map.current.getSource("micromobilities");
+        const style = map.current.getStyle();
 
-        if (!source) {
-            map.current.on("load", () => {
-                //console.log("Map has loaded");
+        const sources = style?.sources;
 
-                // Create or update source and layer
-                if (!map.current.getSource("micromobilities")) {
-                    //console.log("Creating source 'micromobilities'");
-                    map.current.addSource("micromobilities", {
-                        type: "geojson",
-                        data: {
-                            type: "FeatureCollection",
-                            features: []
-                        }
-                    });
-                }
+        if (sources) {
+            const micromobilitySources = Object.keys(sources).filter((source) => source.startsWith("micromobilities-"));
+            // update sources
+            micromobilitySources.forEach((source) => {
+                const network = source.split("-")[1];
+                const networkStops = micromobilities.filter((m) => m.network === network);
 
-                const source = map.current.getSource("micromobilities");
-
-                if (source) {
-                    const features = micromobilities.map((x) => ({
+                map.current.getSource(source).setData({
+                    type: "FeatureCollection",
+                    features: networkStops.map((m) => ({
                         type: "Feature",
                         geometry: {
                             type: "Point",
-                            coordinates: [x.lon, x.lat]
+                            coordinates: [m.lon, m.lat],
                         },
                         properties: {
-                            icon: `${x.network}_${x.icon.toLocaleLowerCase()}`,
-                            detail_icon: `${x.network}_detail_${x.icon.toLocaleLowerCase()}`,
-                            title: x.name,
-                            capacity: x.spaces,
-                            available: x.vehicles || '0',
-                            floating: x.type == "FLOATING" ? 1 : 0,
-                            network: x.network
-                        }
-                    }));
+                            id: m.id,
+                            icon: `${m.network}_${m.icon.toLowerCase()}`,
+                            detail_icon: m.type === "FLOATING" ? `${m.network}_${m.icon.toLowerCase()}` : `${m.network}_detail_${m.icon.toLowerCase()}`,
+                            title: m.name,
+                            capacity: m.spaces,
+                            available: m.vehicles || '0',
+                            floating: m.type === "FLOATING" ? 1 : 0,
+                            network: m.network,
+                        },
+                    })),
+                });
+            });
+        } else {
 
-                    source.setData({
+        map.current.on("load", () => {
+            const accepted_providers = [
+                "nextbike_cf",
+                "nextbike_cn",
+                "avant2go_si",
+                "scbikes_gbike",
+                "nextbike_cc",
+                "jcdecaux_ljubljana",
+                "nextbike_ck",
+                "scbikes_pokolo",
+                "scbikes_kras",
+                "nextbike_ce",
+                "scbikes_sobota",
+                "nextbike_cx",
+                "scbikes_gonm",
+                "scbikes_posbikes",
+                "jcdecaux_maribor",
+                "scbikes_biciklanc",
+                "scbikes_pors",
+                "scbikes_kulu",
+                "kvik",
+                "sharengo"
+            ];
+            loadImages(map.current, accepted_providers); // Ensure images are loaded
+
+            const uniqueNetworks = accepted_providers;
+
+            console.log('uniqueNetworks', uniqueNetworks);
+            
+            uniqueNetworks.forEach((network) => {
+                const networkStops = micromobilities.filter((m) => m.network === network);
+
+                const sourceId = `micromobilities-${network.toLowerCase()}`;
+                const circleLayerId = `micromobilities-circles-${network.toLowerCase()}`;
+                const symbolLayerId = `micromobilities-symbol-${network.toLowerCase()}`;
+
+                const source = {
+                    type: "geojson",
+                    data: {
                         type: "FeatureCollection",
-                        features: features
+                        features: networkStops.map((m) => ({
+                            type: "Feature",
+                            geometry: {
+                                type: "Point",
+                                coordinates: [m.lon, m.lat],
+                            },
+                            properties: {
+                                id: m.id,
+                                icon: `${m.network}_${m.icon.toLowerCase()}`,
+                                detail_icon: m.type === "FLOATING" ? `${m.network}_${m.icon.toLowerCase()}` : `${m.network}_detail_${m.icon.toLowerCase()}`,
+                                title: m.name,
+                                capacity: m.spaces,
+                                available: m.vehicles || '0',
+                                floating: m.type === "FLOATING" ? 1 : 0,
+                                network: m.network,
+                            },
+                        })),
+                    },
+                };
+
+                if (!map.current.getSource(sourceId)) {
+                    map.current.addSource(sourceId, source);
+
+                    map.current.addLayer({
+                        id: circleLayerId,
+                        type: "symbol",
+                        source: sourceId,
+                        layout: {
+                            "icon-image": ["get", "icon"],
+                            // interpolate based on zoom: 
+                            // 0.05 for all zoom levels up to 11
+                            // 0.15 for zoom levels 11 - 15.5
+                            // 0 for zoom levels 15.5 - 20
+                            "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.125, 15, 0],
+                            "icon-allow-overlap": true,
+                            "icon-anchor": "left"
+                        },
                     });
 
-                    if (!map.current.getLayer("micromobilities-circles")) {
-                        map.current.addLayer({
-                            id: "micromobilities-circles",
-                            type: "symbol",
-                            source: "micromobilities",
-                            layout: {
-                                "icon-image": ["get", "icon"],
-                                // interpolate based on zoom: 
-                                // 0.05 for all zoom levels up to 11
-                                // 0.15 for zoom levels 11 - 15.5
-                                // 0 for zoom levels 15.5 - 20
-                                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.15, 15, 0],
-                                "icon-allow-overlap": true,
-                                "icon-anchor": "left"
-                            }
-                        });
-                        // check why the circles layer isnt 
-                        map.current.addLayer({
-                            id: "micromobilities-details",
-                            type: "symbol",
-                            source: "micromobilities",
-                            layout: {
-                                "icon-image": ["get", "detail_icon"],
-                                // 0.15 for all zoom levels above 15.5
-                                "icon-size": ["step", ["zoom"], 0, 15, 0.15],
-                                "text-field": ["format",
-                                    ["get", "available"],
-                                    { "text-color": ["case", ["==", ["get", "available"], "0"], "red", ["==", ["get", "available"], 0], "red", "green"] },
-                                    "\n",
-                                    { "text-color": "gray" },
-                                    ["get", "capacity"],
-                                    { "text-color": "black" }
-                                ],
-                                "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-                                "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 12]],
-                                // float text to right of icon
-                                "text-offset": [3.5, 0],
-                                "icon-allow-overlap": true,
-                                "icon-anchor": "left",
-                            },
-                        });
-                    }
-                    //console.log("micromobilities layer added", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
-                } else {
-                    console.error("Source 'micromobilities' not found");
+                    map.current.addLayer({
+                        id: symbolLayerId,
+                        type: "symbol",
+                        source: sourceId,
+                        layout: {
+                            "icon-image": ["get", "detail_icon"],
+                            // 0.15 for all zoom levels above 15.5
+                            "icon-size": ["step", ["zoom"], 0, 15, 0.125],
+                            "text-field": ["format",
+                                ["get", "available"],
+                                { "text-color": ["case", ["==", ["get", "available"], "0"], "red", ["==", ["get", "available"], 0], "red", "green"] },
+                                "\n",
+                                { "text-color": "gray" },
+                                ["get", "capacity"],
+                                { "text-color": "black" }
+                            ],
+                            "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+                            "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 10]],
+                            // float text to right of icon
+                            "text-offset": [3.5, 0],
+                            "icon-allow-overlap": true,
+                            "icon-anchor": "left",
+                            "text-allow-overlap": true,
+                        },
+                        minzoom: 13,
+                    });
+
+                    map.current.on("mouseenter", symbolLayerId, () => {
+                        map.current.getCanvas().style.cursor = "pointer";
+                    });
+
+                    map.current.on("mouseleave", symbolLayerId, () => {
+                        map.current.getCanvas().style.cursor = "";
+                    });
+
+                    /*map.current.on("click", symbolLayerId, (e: any) => {
+                        const id = e.features[0].properties.id;
+                        navigate({ to: `/micromobility/${id}` });
+                    });*/
                 }
             });
+        });
 
-        } else {
-            source.setData({
-                type: "FeatureCollection",
-                features: micromobilities.map((x) => ({
-                    type: "Feature",
-                    geometry: {
-                        type: "Point",
-                        coordinates: [x.lon, x.lat]
-                    },
-                    properties: {
-                        icon: `${x.network}_${x.icon.toLocaleLowerCase()}`,
-                        detail_icon: x.type != "FLOATING" ? `${x.network}_detail_${x.icon.toLocaleLowerCase()}` : `${x.network}_${x.icon.toLocaleLowerCase()}`,
-                        title: x.name,
-                        capacity: x.spaces,
-                        available: x.vehicles || '0',
-                        floating: x.type == "FLOATING" ? 1 : 0,
-                        network: x.network
-                    }
-                }))
-            });
-            //console.log("micromobilities layer updated", map.current.getLayer("micromobilities"), map.current.getSource("micromobilities"));
         }
-    }, [map, micromobilities]);
 
+    }, [map, micromobilities, data]);
 
-
-    return (
-        <></>
-    )
-}
+    return null;
+};
 
 export default MicromobilityLayer;
