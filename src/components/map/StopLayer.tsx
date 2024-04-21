@@ -28,7 +28,8 @@ const StopLayer: React.FC = () => {
     const localStorageKey = 'stops';
 
     // Load stops from local storage or fetch from service
-    const { data } = useStopsServiceListStopsStopsGet();
+    const { data, refetch } = useStopsServiceListStopsStopsGet();
+
     useEffect(() => {
         setStops(data);
     }, [data]);
@@ -137,6 +138,7 @@ const StopLayer: React.FC = () => {
                             const id = e.features[0].properties.id;
                             navigate({ to: `/stop/${id}` });
                         });
+                        refetch();
                     }
                 });
             });
