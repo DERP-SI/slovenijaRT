@@ -9,7 +9,7 @@ function loadImages(map: maplibregl.Map) {
     const images = ["parking_no_data", "parking_some", "parking_none", "parking_many", "parking_detail_no_data", "parking_detail_some", "parking_detail_none", "parking_detail_many"];
     images.forEach(async (iconName) => {
         if (!map.hasImage(iconName)) {
-            let url = `icons/${iconName}.png`
+            let url = `/icons/${iconName}.png`
             let image = await map.loadImage(url);
             if (map.hasImage(iconName)) {
                 return;

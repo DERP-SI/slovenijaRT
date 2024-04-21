@@ -10,7 +10,7 @@ function loadImages(map: maplibregl.Map) {
     const images = ['ijpp_rail', 'ijpp_bus', 'lpp_bus', 'marprom_bus'];
     images.forEach(async (iconName) => {
         if (!map.hasImage(iconName)) {
-            const url = `icons/${iconName}.png`;
+            const url = `/icons/${iconName}.png`;
             const image = await map.loadImage(url);
             if (map.hasImage(iconName)) {
                 return;

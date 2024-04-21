@@ -128,8 +128,8 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       mutations.forEach((mutation) => {
         if (mutation.addedNodes.length) {
           document.querySelectorAll('div[role="presentation"]').forEach(backdrop => {
-            // if it has button children, skip it
-            if (backdrop.querySelector('button')) return;
+            // if it has the id 'speedDialLookup' then don't set the position to unset
+            if (backdrop.id === 'speedDialLookup') return;
             backdrop.style.position = 'unset';
           });
         }

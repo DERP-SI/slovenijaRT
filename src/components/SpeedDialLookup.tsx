@@ -56,6 +56,7 @@ export default function SpeedDialLookup() {
         onClose={handleClose}
         onOpen={handleOpen}
         open={open}
+        id="speedDialLookup"
       >
         {actions.map((action) => (
           <SpeedDialAction

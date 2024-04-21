@@ -26,6 +26,13 @@ import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
+
+import HomeIcon from '@mui/icons-material/Home';
+import WorkIcon from '@mui/icons-material/Work';
+import SchoolIcon from '@mui/icons-material/School';
+import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
+import StarIcon from '@mui/icons-material/Star';
 
 import { useTranslation } from 'react-i18next';
 import DepartureTime from 'src/components/DepartureTime';
@@ -44,6 +51,14 @@ interface ResultProps {
 interface Time {
   datetime: string | null
   type: string | null
+}
+
+interface Poi {
+  type: string
+  name: string
+  icon: any
+  id: string
+  data: any
 }
 
 export const Route = createFileRoute('/plan/')({
@@ -71,6 +86,27 @@ function Plan() {
     datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
     type: 'DEPART'
   })
+
+  const [pois, setPois] = useState<Poi[]>([
+    {
+      type: 'addPoi',
+      name: t('Add home'),
+      icon: <AddLocationAltIcon />,
+      id: 'addPoi'
+  },
+  {
+      type: 'addPoi',
+      name: t('Add work'),
+      icon: <AddLocationAltIcon />,
+      id: 'addPoi'
+  },
+  {
+      type: 'addPoi',
+      name: t('Add other location'),
+      icon: <AddLocationAltIcon />,
+      id: 'addPoi'
+  }
+  ])
 
   const [redirected, setRedirected] = useState(false);
 
@@ -130,6 +166,44 @@ function Plan() {
   }
     , [origin, destination, departureTime]);
 
+  // try to load pois from local storage
+  useEffect(() => {
+    if (localStorage.getItem('pois')) {
+      let pois = JSON.parse(localStorage.getItem('pois')!);
+      console.log('pois', pois);
+      // iterate over the pois and fix the icons
+      pois.forEach((poi: Poi) => {
+        switch (poi.icon) {
+          case 'home':
+            poi.icon = <HomeIcon />;
+            break;
+          case 'work':
+            poi.icon = <WorkIcon />;
+            break;
+          case 'school':
+            poi.icon = <SchoolIcon />;
+            break;
+          case 'fitness':
+            poi.icon = <FitnessCenterIcon />;
+            break;
+          case 'star':
+            poi.icon = <StarIcon />;
+            break;
+          default:
+            poi.icon = <AddLocationAltIcon />;
+            break;
+        }
+      });
+      pois.push({
+        type: 'addPoi',
+        name: t('Add POI'),
+        icon: <AddLocationAltIcon />,
+        id: 'addPoi'
+      });
+      setPois(pois);
+    }
+  }, []);
+
   const handleDepartureTimeChange = (newTime) => {
     if (!newTime.datetime) {
       newTime.datetime = DateTime.now({ zone: 'Europe/Ljubljana' }).toISO();
@@ -177,6 +251,34 @@ function Plan() {
             onChange={handleDepartureTimeChange} />
         </ListItem>
         <ListItem>
+          <Divider sx={{ width: '100%' }} />
+        </ListItem>
+        <ListItem>
+          <Typography variant="h6">{t('Points of interest')}</Typography>
+        </ListItem>
+        <ListItem sx={{ width: '100%', overflowX: 'auto' }}>
+          <Stack direction="row" spacing={1}>
+            {pois.map((poi, index) => (
+              <Chip key={index} label={poi.name} icon={poi.icon} onClick={() => {
+                if (poi.type === 'addPoi') {
+                  navigate({
+                    to: '/plan/poi'
+                  });
+                } else if (poi.type === 'poi') {
+                  // get current location of user
+                  navigator.geolocation.getCurrentPosition((position) => {
+                    let coords = position.coords;
+                    console.log('coords', coords, 'poi', poi);
+                    navigate({
+                      to: `/plan/TRANSIT,WALK/${coords.longitude},${coords.latitude};${poi.data.lon},${poi.data.lat}/${departureTime.datetime}/${departureTime.type}/null`
+                    });
+                  });            
+                } else {
+                  console.log(poi)
+                }
+              }} />
+            ))}
+          </Stack>
         </ListItem>
       </List>
     </BottomSheetPadded>

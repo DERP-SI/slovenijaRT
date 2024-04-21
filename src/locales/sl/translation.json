@@ -51,5 +51,19 @@
     "Filter options": "Izbira slojev",
     "Public transport": "Javni prevoz",
     "Micromobility": "Mikromobilnost",
-    "Parking": "Parkirišča"
+    "Parking": "Parkirišča",
+    "Points of interest": "Shranjene lokacije",
+    "Add home": "Dodaj dom",
+    "Add work": "Dodaj delo",
+    "Add other location": "Dodaj drugo lokacijo",
+    "Add POI": "Dodaj shranjeno lokacijo",
+    "Home": "Dom",
+    "Work": "Delo",
+    "Other": "Drugo",
+    "Workout": "Fitnes",
+    "School": "Šola",
+    "Add point of interest": "Dodaj shranjeno lokacijo",
+    "Enter the name of the location": "Vnesi ime lokacije",
+    "Select icon": "Izberi ikono",
+    "Confirm selected location": "Potrdi izbrano lokacijo"
 }
