@@ -49,8 +49,9 @@ const MicromobilityLayer: React.FC = () => {
 
         const sources = style?.sources;
 
-        if (sources) {
+        if (sources && data) {
             const micromobilitySources = Object.keys(sources).filter((source) => source.startsWith("micromobilities-"));
+
             // update sources
             micromobilitySources.forEach((source) => {
                 const network = source.split("-")[1];

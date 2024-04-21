@@ -43,6 +43,7 @@ function FilterComponent() {
     // set visibility for each layer
     filteredLayers.forEach(layer => {
       map?.current?.setLayoutProperty(layer.id, 'visibility', isOn ? 'visible' : 'none');
+      map?.current?.redraw();
     });
   };
 

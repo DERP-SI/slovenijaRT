@@ -71,7 +71,7 @@ const Map: React.FC = () => {
                 // key is the part of layer name, value is the visibility
                 for (let layer of map.current.getStyle().layers) {
                     for (let key in filterOptions) {
-                        if (layer.id.includes(key)) {
+                        if (layer.id.includes(key.toLowerCase())) {
                             // console.log('setting visibility for layer', layer.id, filterOptions[key]);
                             map.current.setLayoutProperty(layer.id, 'visibility', filterOptions[key] ? 'visible' : 'none');
                         }
