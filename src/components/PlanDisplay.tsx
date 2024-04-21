@@ -39,7 +39,7 @@ function PlanEntry({ leg, planLength, legCount }: { leg: Leg, planLength: number
     let text = null as any;
     let backgroundColor = '';
     let textColor = '';
-    if (leg.mode === 'WALK' && toMinutes(leg.end_time - leg.start_time) < 5 && legCount > 4) {
+    if (leg.mode === 'WALK' && toMinutes(leg.end_time - leg.start_time) < 5 && legCount > 5) {
         return (
             <></>
         )
