@@ -38,6 +38,15 @@ const ParkingLayer: React.FC = () => {
         }
     }, [data]);
 
+    // refetch once every 1 minute
+    useEffect(() => {
+        const interval = setInterval(() => {
+            refetch();
+        }, 60000);
+
+        return () => clearInterval(interval);
+    }, [refetch]);
+
     useEffect(() => {
         loadImages(map.current);
         if (!map || !map.current || !mapRef || !mapRef.current) {

@@ -39,6 +39,15 @@ const MicromobilityLayer: React.FC = () => {
         }
     }, [data]);
 
+    // refetch once every 1 minute
+    useEffect(() => {
+        const interval = setInterval(() => {
+            refetch();
+        }, 60000);
+
+        return () => clearInterval(interval);
+    }, [refetch]);
+
     useEffect(() => {
         if (!map || !map.current || !mapRef || !mapRef.current) {
             console.error("Map or mapRef not available");
