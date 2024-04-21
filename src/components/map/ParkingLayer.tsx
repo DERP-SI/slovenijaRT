@@ -27,7 +27,7 @@ const ParkingLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);
     const [parkings, setParkings] = useState<Parking[]>([]);
 
-    const { data } = useParkingServiceGetParkingParkingGet();
+    const { data, refetch } = useParkingServiceGetParkingParkingGet();
 
     useEffect(() => {
         if (data) {
@@ -129,6 +129,7 @@ const ParkingLayer: React.FC = () => {
                                 "text-allow-overlap": true
                             }
                         });
+                        refetch();
                     }
                     //console.log("parkings layer added", map.current.getLayer("parkings"), map.current.getSource("parkings"));
                 } else {

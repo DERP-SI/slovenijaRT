@@ -30,7 +30,7 @@ const MicromobilityLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);
     const navigate = useNavigate();
 
-    const { data } = useMicromobilityServiceGetMicromobilityMicromobilityGet();
+    const { data, refetch } = useMicromobilityServiceGetMicromobilityMicromobilityGet();
     const [micromobilities, setMicromobilities] = useState<Micromobility[]>([]);
 
     useEffect(() => {
@@ -201,6 +201,8 @@ const MicromobilityLayer: React.FC = () => {
                         const id = e.features[0].properties.id;
                         navigate({ to: `/micromobility/${id}` });
                     });*/
+
+                    refetch();
                 }
             });
         });
