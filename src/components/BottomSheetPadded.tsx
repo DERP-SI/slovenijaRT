@@ -105,7 +105,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   
     //console.log('closestHeight', closestHeight, 'thresholds', thresholds, 'drawerHeight', drawerHeight, 'window.innerHeight', window.innerHeight, 'newHeight', newHeight);
     if (closestHeight >= window.innerHeight) {
-      setDrawerHeight('calc(100vh - 40px)');
+      setDrawerHeight('calc(100vh - 60px)');
       adjustMapAndView(0);
     } else if (closestHeight <= minThreshold) {
       setDrawerHeight('0');
