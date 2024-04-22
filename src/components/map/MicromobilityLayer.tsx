@@ -211,10 +211,9 @@ const MicromobilityLayer: React.FC = () => {
                         const id = e.features[0].properties.id;
                         navigate({ to: `/micromobility/${id}` });
                     });*/
-
-                    refetch();
                 }
             });
+            refetch();
         });
 
         }

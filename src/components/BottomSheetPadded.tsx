@@ -165,6 +165,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       onClose={() => {
         // set map height to 100vh
         //console.log('setting map height to 100vh')
+        console.log('Going back')
         adjustMapAndView(0);
         setOpen(false)
         // navigate to /
