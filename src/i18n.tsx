@@ -16,7 +16,8 @@ const resources = {
 
 i18n.use(initReactI18next).init({
     resources,
-    lng: "sl",
+    // load from localStorage if present or default to 'sl'
+    lng: localStorage.getItem('language') || 'sl',
     
     keySeparator: false,
     

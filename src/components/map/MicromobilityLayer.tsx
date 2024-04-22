@@ -166,7 +166,7 @@ const MicromobilityLayer: React.FC = () => {
                             // 0.05 for all zoom levels up to 11
                             // 0.15 for zoom levels 11 - 15.5
                             // 0 for zoom levels 15.5 - 20
-                            "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.125, 15, 0],
+                            "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.14, 15, 0],
                             "icon-allow-overlap": true,
                             "icon-anchor": "left"
                         },
@@ -179,7 +179,7 @@ const MicromobilityLayer: React.FC = () => {
                         layout: {
                             "icon-image": ["get", "detail_icon"],
                             // 0.15 for all zoom levels above 15.5
-                            "icon-size": ["step", ["zoom"], 0, 15, 0.125],
+                            "icon-size": ["step", ["zoom"], 0, 15, 0.14],
                             "text-field": ["format",
                                 ["get", "available"],
                                 { "text-color": ["case", ["==", ["get", "available"], "0"], "red", ["==", ["get", "available"], 0], "red", "green"] },
@@ -189,7 +189,7 @@ const MicromobilityLayer: React.FC = () => {
                                 { "text-color": "black" }
                             ],
                             "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-                            "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 10]],
+                            "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 11]],
                             // float text to right of icon
                             "text-offset": [3.5, 0],
                             "icon-allow-overlap": true,

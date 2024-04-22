@@ -52,8 +52,6 @@ const Navbar: React.FC = () => {
             <BottomNavigationAction
                 label={t("Settings")}
                 value="/settings"
-                disabled
-                style={{ opacity: 0.5 }}
                 icon={<MenuIcon />}
             />
         </BottomNavigation>

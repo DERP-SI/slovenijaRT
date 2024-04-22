@@ -90,7 +90,7 @@ const StopLayer: React.FC = () => {
                             paint: {
                                 "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 1, 10, 2, 13, 3],
                                 "circle-color": ["get", "background_color"],
-                                "circle-opacity": ["step", ["zoom"], 0, 7, 0.125, 7.5, 0.25, 7.75, 0.5, 8, 1, 14, 0],
+                                "circle-opacity": ["step", ["zoom"], 0, 7, 0.14, 7.5, 0.25, 7.75, 0.5, 8, 1, 14, 0],
                             },
                             minzoom: 1,
                             maxzoom: 13,
@@ -104,7 +104,7 @@ const StopLayer: React.FC = () => {
                             source: circleLayerId,
                             layout: {
                                 "icon-image": ["get", "icon"],
-                                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.125],
+                                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.14],
                                 "icon-allow-overlap": true,
                                 "icon-anchor": "center",
                                 "text-field": "{name}",
