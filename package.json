@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "generate": "npm run generate:bindings:baapi",
+    "generate": "npm run generate:bindings:baapi && ./fix_generated.sh",
     "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o src/generated/brezavta"
   },
   "dependencies": {
@@ -47,6 +47,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
     "typescript": "^5.2.2",
-    "vite": "^5.1.6"
+    "vite": "^5.1.6",
+    "vite-plugin-pwa": "^0.19.8"
   }
 }

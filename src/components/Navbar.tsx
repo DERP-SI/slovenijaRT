@@ -37,15 +37,15 @@ const Navbar: React.FC = () => {
                 style={{ opacity: 0.5 }}
                 icon={<InfoIcon />}
             />
-            <BottomNavigationAction
+            {/* <BottomNavigationAction
                 label={t("Tickets")}
                 value="/tickets"
                 icon={<BookOnlineIcon />}
                 disabled
                 style={{ opacity: 0.5 }}
-            />
+            /> */}
             <BottomNavigationAction
-                label={t("Routes")}
+                label={t("Plan")}
                 value="/plan"
                 icon={<RouteIcon />}
             />
