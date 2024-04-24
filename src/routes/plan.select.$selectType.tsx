@@ -18,6 +18,8 @@ import AddLocationIcon from '@mui/icons-material/AddLocation';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 import maplibregl from 'maplibre-gl';
 
+import StarIcon from '@mui/icons-material/Star';
+
 export const Route = createFileRoute('/plan/select/$selectType')({
   component: selectType
 })
@@ -26,23 +28,10 @@ interface Result {
   id: string
   icon: React.ReactNode
   title: string
-  subtitle: string
+  subtitle: any
   location: { latitude: number | null, longitude: number | null } | null
   lambda: () => void
 }
-
-
-const MapMarker = ({ top, left }) => (
-  <div style={{
-    color: 'red',
-    position: 'absolute',
-    top: `${top}%`,
-    left: `${left}%`,
-    transform: 'translate(-50%, -50%)'
-  }}>
-    <AddLocationIcon />
-  </div>
-);
 
 function selectType() {
   const { t } = useTranslation();
@@ -61,6 +50,23 @@ function selectType() {
   const { map, mapRef } = useContext(MapRenderContext);
 
   const defaultResults: Result[] = [
+    {
+      id: 'selectPoi',
+      icon: <StarIcon />,
+      title: t('Select from POI\'s'),
+      subtitle: '',
+      location: null,
+      lambda: () => {
+        navigate({
+          to: `/plan/select/poi/${selectType}`,
+          state: {
+            originData: state?.location.state?.originData,
+            destinationData: state?.location.state?.destinationData,
+            departureTime: state?.location.state?.departureTime
+          }
+        });
+      }
+    },
     {
       id: 'mapSelect',
       icon: <MapIcon />,

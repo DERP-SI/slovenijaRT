@@ -25,6 +25,8 @@ function Settings() {
     const [poiLength, setPoiLength] = useState(0);
 
     const handleChange = (event: SelectChangeEvent) => {
+        // prevent default 
+        if (event.target.value === language) return;
         setLanguage(event.target.value as string);
         i18n.changeLanguage(event.target.value as string);
         // store it to local storage

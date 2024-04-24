@@ -36,7 +36,7 @@ const StopLayer: React.FC = () => {
 
     useEffect(() => {
         if (!map || !map.current || !mapRef || !mapRef.current) {
-            console.error("map or mapRef not available");
+            console.error("map or mapRef not a<wvailable");
             return;
         }
         loadImages(map.current); // Ensure icons are loaded
