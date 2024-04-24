@@ -57,7 +57,7 @@ const ParkingLayer: React.FC = () => {
         const source = map.current.getSource("parkings");
 
         if (!source) {
-            map.current.on("load", () => {
+            map.current.once('styledata', () => {
                 //console.log("Map has loaded");
 
                 // Create or update source and layer

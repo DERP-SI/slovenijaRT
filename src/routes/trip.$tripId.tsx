@@ -1,324 +1,293 @@
-import { createFileRoute } from '@tanstack/react-router'
-import React, { useRef, useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { DateTime } from "luxon";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
-
-import { brezavta_api__models__trips__Trip, LineStringModel, VehicleLocation } from "src/generated/brezavta/requests";
-import { useTripsServiceGetTripTripsTripIdGet, useTripsServiceGetTripGeometryTripsTripIdGeometryGet, useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet } from "src/generated/brezavta/queries";
-
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
-import Typography from "@mui/material/Typography";
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
-
+import {
+    brezavta_api__models__trips__Trip,
+    LineStringModel,
+    VehicleLocation,
+} from "src/generated/brezavta/requests";
+import {
+    useTripsServiceGetTripTripsTripIdGet,
+    useTripsServiceGetTripGeometryTripsTripIdGeometryGet,
+    useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet,
+} from "src/generated/brezavta/queries";
 import { useNavigate } from "@tanstack/react-router";
-import TripArrivals from 'src/components/TripArrivals';
-import AlertDrawer from 'src/components/AlertDrawer';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
-import { useTranslation } from 'react-i18next';
-import { Box, CircularProgress } from '@mui/material';
+import { useTranslation } from "react-i18next";
 
-export const Route = createFileRoute('/trip/$tripId')({
-  component: Trip,
-})
+import {
+    List,
+    ListItem,
+    ListItemText,
+    Divider,
+    Typography,
+    Chip,
+    Stack,
+    Box,
+    CircularProgress,
+} from "@mui/material";
+import BusAlertIcon from "@mui/icons-material/BusAlert";
 
+import BottomSheetPadded from "src/components/BottomSheetPadded";
+import TripArrivals from "src/components/TripArrivals";
+import AlertDrawer from "src/components/AlertDrawer";
 
+export const Route = createFileRoute("/trip/$tripId")({
+    component: Trip,
+});
 
 function Trip() {
-  const { map, mapRef } = useContext(MapRenderContext);
-  const navigate = useNavigate()
-  const { tripId } = Route.useParams()
+    const { map, mapRef } = useContext(MapRenderContext);
+    const navigate = useNavigate();
+    const { tripId } = Route.useParams();
 
-  const [trip, setTrip] = useState<brezavta_api__models__trips__Trip | null>(null);
+    const [trip, setTrip] = useState<brezavta_api__models__trips__Trip | null>(null);
+    const [polyline, setPolyline] = useState<LineStringModel | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [errorView, setError] = useState(false);
+    const [color, setColor] = useState("#000000");
+    const [vehicleLocations, setVehicleLocations] = useState<VehicleLocation[] | null>(null);
 
-  const [polyline, setPolyline] = useState<LineStringModel | null>(null);
+    const { t } = useTranslation();
 
-  const [loading, setLoading] = useState(true)
+    const { data, error, refetch } = useTripsServiceGetTripTripsTripIdGet({
+        tripId,
+        date: DateTime.now().toFormat("yyyyMMdd"),
+    });
 
-  const [errorView, setError] = useState(false)
+    const { data: geodata } = useTripsServiceGetTripGeometryTripsTripIdGeometryGet({ tripId });
+    const { data: vehicleLocation, refetch: refetchVehicles } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({
+        tripId,
+    });
 
-  const [color, setColor] = useState('#000000')
-
-  const [vehicleLocations, setVehicleLocations] = useState<VehicleLocation[] | null>(null);
-
-  const { t } = useTranslation();
-
-  const { data, error, refetch } = useTripsServiceGetTripTripsTripIdGet({ tripId: tripId, date: DateTime.now().toFormat('yyyyMMdd') });
-
-
-  useEffect(() => {
-    if (data) {
-      if (data!.color !== color) {
-        setColor(data!.color);
-      }
-      setTrip(data);
-      setLoading(false);
-    } else if (error) {
-      //console.error(error);
-      setLoading(false);
-      setError(true);
-    }
-  }, [data, error]);
-
-  const { data: geodata } = useTripsServiceGetTripGeometryTripsTripIdGeometryGet({ tripId: tripId });
-
-  useEffect(() => {
-    if (geodata) {
-      setPolyline(geodata);
-    }
-  }, [geodata]);
-
-
-  useEffect(() => {
-    if (!map || !map.current || !mapRef || !mapRef.current) {
-      //console.error("map or mapRef not available");
-      return;
-    }
-    if (!polyline) {
-      //console.error("polyline not available");
-      return;
-    }
-
-    //console.log(polyline);
-
-    // remove the layer if it already exists
-    if (map.current.getLayer("trip-polyline")) {
-      map.current.removeLayer("trip-polyline");
-      map.current.addLayer({
-        id: "trip-polyline",
-        type: "line",
-        source: "trip-polyline",
-        layout: {
-          "line-join": "round",
-          "line-cap": "round",
-        },
-        paint: {
-          "line-color": color,
-          "line-width": 5,
-          "line-opacity": 0.5,
-        },
-      });
-    } else {
-      map.current.addLayer({
-        id: "trip-polyline",
-        type: "line",
-        source: "trip-polyline",
-        layout: {
-          "line-join": "round",
-          "line-cap": "round",
-        },
-        paint: {
-          "line-color": color,
-          "line-width": 5,
-          "line-opacity": 0.5,
-        },
-      });
-    }
-
-
-    // remove the source if it already exists
-    if (!map.current.getSource("trip-polyline")) {
-      map.current.addSource("trip-polyline", {
-        type: "geojson",
-        data: {
-          type: "Feature",
-          geometry: {
-            type: "LineString",
-            coordinates: polyline.coordinates,
-          },
-        },
-      });
-    } else {
-      //console.log("updating source");
-      map.current.getSource("trip-polyline").setData({
-        type: "Feature",
-        geometry: {
-          type: "LineString",
-          coordinates: polyline.coordinates,
-        },
-      });
-    }
-
-
-  }, [map, mapRef, polyline, color]);
-
-  useEffect(() => {
-    // hide all stops that are not in the trip
-    if (!map || !map.current || !mapRef || !mapRef.current) {
-      //console.error("map or mapRef not available");
-      return;
-    }
-    if (!trip) {
-      //console.error("trip not available");
-      return;
-    }
-
-
-  }, [map, mapRef, trip])
-
-
-  const { data: vehicleLocation, refetch: refetch2 } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({ tripId: tripId });
-
-  useEffect(() => {
-    if (vehicleLocation) {
-      setVehicleLocations(vehicleLocation);
-    }
-  }, [vehicleLocation]);
-
-  // refetch once every 15 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [refetch]);
-
-  // refetch once every 15 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch2();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [refetch2]);
-
-  useEffect(() => {
-    if (!map || !map.current || !mapRef || !mapRef.current) {
-      //console.error("map or mapRef not available");
-      return;
-    }
-    if (!vehicleLocations) {
-      //console.error("vehicleLocations not available");
-      return;
-    }
-
-    // center map on the first vehicle
-    if (vehicleLocations.length > 0) {
-      map.current.flyTo({
-        center: [vehicleLocations[0].lon, vehicleLocations[0].lat],
-        zoom: 15,
-      });
-    }
-    // create layer for vehicles
-    if (!map.current.getLayer("vehicles")) {
-      map.current.addLayer({
-        id: "vehicles",
-        type: "symbol",
-        source: {
-          type: "geojson",
-          data: {
-            type: "FeatureCollection",
-            features: vehicleLocations.map((vehicle) => {
-              return {
-                type: "Feature",
-                geometry: {
-                  type: "Point",
-                  coordinates: [vehicle.lon, vehicle.lat],
-                },
-                properties: {
-                  title: vehicle.vehicle!.plate,
-                  icon: "bus",
-                  color: vehicle.color
-                },
-              };
-            }),
-          },
-        },
-        // for now just make it a circle
-        layout: {
-          "icon-image": "pulsing-dot",
-          "icon-allow-overlap": true,
-        },
-        paint: {
-          "icon-color": ["get", "color"],
-          "icon-halo-color": "#fff",
-          "icon-halo-width": 1,
-
+    // Handle loading and error state
+    useEffect(() => {
+        if (data) {
+            setTrip(data);
+            if (data.color !== color) {
+                setColor(data.color); // Ensure color is updated properly
+            }
+            setLoading(false);
+        } else if (error) {
+            setError(true);
+            setLoading(false);
         }
-      });
-    } else {
-      // update the color of the vehicles
-      map.current.getSource("vehicles").setData({
-        type: "FeatureCollection",
-        features: vehicleLocations.map((vehicle) => {
-          return {
-            type: "Feature",
-            geometry: {
-              type: "Point",
-              coordinates: [vehicle.lon, vehicle.lat],
-            },
-            properties: {
-              title: vehicle.vehicle!.plate,
-              icon: "bus",
-              color: vehicle.color
-            },
-          };
-        }),
-      });
+    }, [data, error, color]);
+
+    // Update polyline when geodata changes
+    useEffect(() => {
+        if (geodata) {
+            setPolyline(geodata);
+        }
+    }, [geodata]);
+
+    // Update vehicle locations
+    useEffect(() => {
+        if (vehicleLocation) {
+            setVehicleLocations(vehicleLocation);
+        }
+    }, [vehicleLocation]);
+
+    // Handle polyline layer updates
+    useEffect(() => {
+        if (!map || !map.current || !mapRef || !mapRef.current || !polyline) {
+            return;
+        }
+
+        const updatePolylineLayer = () => {
+            const sourceData = {
+                type: "FeatureCollection",
+                features: [
+                    {
+                        type: "Feature",
+                        geometry: {
+                            type: "LineString",
+                            coordinates: polyline.coordinates,
+                        },
+                        properties: {
+                            color,
+                        },
+                    },
+                ],
+            };
+
+            if (map.current.getLayer("trip-polyline")) {
+                map.current.getSource("trip-polyline").setData(sourceData);
+            } else {
+                map.current.addSource("trip-polyline", {
+                    type: "geojson",
+                    data: sourceData,
+                });
+
+                map.current.addLayer({
+                    id: "trip-polyline",
+                    type: "line",
+                    source: "trip-polyline",
+                    paint: {
+                        "line-color": ["get", "color"],
+                        "line-width": 5,
+                        "line-opacity": 0.75,
+                    },
+                });
+            }
+        };
+
+        if (map.current.isStyleLoaded()) {
+            updatePolylineLayer(); // Update the polyline if style is loaded
+        } else {
+            map.current.once("styledata", updatePolylineLayer); // Add event listener for style load
+        }
+    }, [map, mapRef, polyline, color]);
+
+    // Handle vehicle locations updates
+    useEffect(() => {
+        if (!vehicleLocations || !map || !map.current || !mapRef || !mapRef.current) {
+            return;
+        }
+
+        if (vehicleLocations.length > 0) {
+            map.current.flyTo({
+                center: [vehicleLocations[0].lon, vehicleLocations[0].lat],
+                zoom: 15,
+            });
+        }
+
+        if (color === "#000000" && vehicleLocations.length > 0) {
+            setColor(vehicleLocations[0].color || "#000000");
+        }
+
+        const updateVehiclesLayer = () => {
+            const sourceData = {
+                type: "FeatureCollection",
+                features: vehicleLocations.map((vehicle) => ({
+                    type: "Feature",
+                    geometry: {
+                        type: "Point",
+                        coordinates: [vehicle.lon, vehicle.lat],
+                    },
+                    properties: {
+                        color: vehicle.color || color
+                    },
+                })),
+            };
+
+            if (map.current.getLayer("vehicles")) {
+                map.current.getSource("vehicles").setData(sourceData);
+            } else {
+                map.current.addSource("vehicles", {
+                    type: "geojson",
+                    data: sourceData,
+                });
+
+                map.current.addLayer({
+                    id: "vehicles",
+                    type: "symbol",
+                    source: "vehicles",
+                    layout: {
+                        "icon-image": "pulsing-dot",
+                        "icon-allow-overlap": true,
+                    },
+                    paint: {
+                        "icon-color": ["get", "color"],
+                        "icon-halo-color": "#fff",
+                        "icon-halo-width": 1,
+                    },
+                });
+            }
+        };
+
+        if (map.current.isStyleLoaded()) {
+            updateVehiclesLayer(); // Update vehicle layer if style is loaded
+        } else {
+            map.current.once("styledata", updateVehiclesLayer); // Add event listener for style load
+        }
+    }, [map, mapRef, vehicleLocations, color]);
+
+    // Refetch data periodically to keep it up-to-date
+    useEffect(() => {
+        const interval = setInterval(refetchVehicles, 30000);
+        return () => clearInterval(interval);
+    }, [refetchVehicles]);
+
+    useEffect(() => {
+        const interval = setInterval(refetch, 30000);
+        return () => clearInterval(interval);
+    }, [refetch]);
+
+    // Handle rendering logic based on loading/error state
+    if (loading) {
+        return (
+            <BottomSheetPadded>
+                <Box
+                    sx={{ display: "flex", height: window.innerHeight / 2, justifyContent: "center", alignItems: "center" }}
+                >
+                    <CircularProgress />
+                </Box>
+            </BottomSheetPadded>
+        );
     }
 
-  }, [map, mapRef, vehicleLocations, color]);
-
-
-
-  if (loading) {
-    return <BottomSheetPadded>
-      <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
-        <CircularProgress />
-      </Box>
-    </BottomSheetPadded>
-  }
-
-  if (errorView) {
-    return <BottomSheetPadded>
-      <List style={{ padding: 0, width: '100%' }}>
-        <ListItem><ListItemText primary={t("Error loading trip details.")} /></ListItem>
-      </List>
-    </BottomSheetPadded>
-  }
-
-  function hasAlerts(trip: brezavta_api__models__trips__Trip) {
-    for (const stopTime of trip.stop_times) {
-      if (stopTime.alerts.length > 0) {
-        return true;
-      }
+    if (errorView) {
+        return (
+            <BottomSheetPadded>
+                <List style={{ padding: 0, width: "100%" }}>
+                    <ListItem>
+                        <ListItemText primary={t("Error loading trip details.")} />
+                    </ListItem>
+                </List>
+            </BottomSheetPadded>
+        );
     }
-    return false;
-  }
 
+    const hasAlerts = (trip) => trip.stop_times.some((stopTime) => stopTime.alerts.length > 0);
 
-  return (
-    <BottomSheetPadded>
-      <List style={{ padding: 0, width: '100%' }}>
-        <ListItem
-          sx={{
-            position: 'sticky',
-            top: 0, // stick to the top of the container
-            backgroundColor: 'background.paper', // use the theme's background color
-            zIndex: 10, // ensure it stacks above other items when scrolling
-          }}
-        >
-          <ListItemText primary={<div>
-            <Stack direction="row" spacing={1}>
-              <Chip label={<Typography component="span" variant="h6">{trip?.route_short_name}</Typography>} style={{ color: trip.text_color, backgroundColor: trip.color }} />
-              <Typography variant="h6">{trip?.trip_headsign}</Typography>
-              {hasAlerts(trip) && <BusAlertIcon sx={{ color: 'orange' }} />}
-            </Stack>
-          </div>} ></ListItemText>
-          <Divider />
-        </ListItem>
-        <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'left' }}>
-          <ListItemText primary={vehicleLocations && vehicleLocations.length > 0 ? (<Typography variant="small">{t("Vehicle: ") + " " + vehicleLocations.map(x => x.vehicle.plate || x.vehicle.id).join(', ')}</Typography>) : (<></>)} />
-          <Divider sx={{ width: '100%' }} />
-        </ListItem>
-        <ListItem sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <AlertDrawer tripData={trip} />
-          <TripArrivals tripData={trip} />
-        </ListItem>
-      </List>
-    </BottomSheetPadded>
-  )
+    return (
+        <BottomSheetPadded>
+            <List style={{ padding: 0, width: "100%" }}>
+                <ListItem
+                    sx={{
+                        position: "sticky",
+                        top: 0,
+                        backgroundColor: "background.paper",
+                        zIndex: 10,
+                    }}
+                >
+                    <Stack direction="row" spacing={1}>
+                        <Chip
+                            label={
+                                <Typography component="span" variant="h6">
+                                    {trip?.route_short_name}
+                                </Typography>
+                            }
+                            style={{ color: trip?.text_color, backgroundColor: trip?.color }}
+                        />
+                        <Typography variant="h6">{trip?.trip_headsign}</Typography>
+                        {hasAlerts(trip) && <BusAlertIcon sx={{ color: "orange" }} />}
+                    </Stack>
+                    <Divider />
+                </ListItem>
+                <ListItem sx={{ display: "flex", flexDirection: "column", alignItems: "left" }}>
+                    <ListItemText
+                        primary={
+                            vehicleLocations?.length > 0 ? (
+                                <Typography variant="small">
+                                    {t("Vehicle: ") +
+                                        vehicleLocations.map((x) => x.vehicle.plate || x.vehicle.id).join(", ")}
+                                </Typography>
+                            ) : (
+                                <></>
+                            )
+                        }
+                    />
+                    <Divider sx={{ width: "100%" }} />
+                </ListItem>
+                <ListItem sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <AlertDrawer tripData={trip} />
+                    <TripArrivals tripData={trip} />
+                </ListItem>
+            </List>
+        </BottomSheetPadded>
+    );
 }
+
+export default Trip;

@@ -7,6 +7,7 @@ import ParkingLayer from "components/map/ParkingLayer";
 import MicromobilityLayer from "components/map/MicromobilityLayer";
 import Navbar from "components/Navbar";
 import SpeedDialLookup from "components/SpeedDialLookup";
+import TripVehicleLayer from "src/components/map/TripVehicleLayer";
 
 const Root = () => {
     const style = ``
@@ -16,6 +17,7 @@ const Root = () => {
             <Outlet />
             <Navbar />
             <SpeedDialLookup />
+            <TripVehicleLayer />
             <StopLayer />
             <PlanLayer />
             <ParkingLayer />

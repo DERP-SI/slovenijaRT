@@ -70,7 +70,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
 
   const cleanUpMap = () => {
     if (!map || !map.current || !map.current.getStyle())  return;
-    let cleanable_layers = ['trip-polyline', 'vehicles']
+    let cleanable_layers = []
     map?.current.getStyle().layers.forEach((layer) => {
       //console.log('layer', layer.id);
       if (cleanable_layers.includes(layer.id)) {
@@ -80,7 +80,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         map?.current.removeSource(layer.id);
       }
     });
-    let cleanable_sources = ['planView', 'planVehicleLocations']
+    let cleanable_sources = ['planView', 'planVehicleLocations', 'trip-polyline', 'vehicles']
     cleanable_sources.forEach((source) => {
       if (map?.current.getSource(source)) {
         map?.current.getSource(source).setData({

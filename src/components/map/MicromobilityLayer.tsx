@@ -30,7 +30,6 @@ function getIconName(operator: string, icon: string, detail: boolean = false) {
     operator = operator.replace('_ljubljana', 'ljubljana').replace('_maribor', 'maribor');
     operator = operator.split('_')[0];
     let str = detail && icon != 'SINGLE'  ? `${operator}_detail_${icon}` : `${operator}_${icon}`;
-    console.log('icon', str);
     return str.toLowerCase();
 }
 
@@ -97,7 +96,7 @@ const MicromobilityLayer: React.FC = () => {
             });
         } else {
 
-        map.current.on("load", () => {
+        map.current.once('styledata', () => {
             const accepted_providers = [
                 "nextbike_cf",
                 "nextbike_cn",
