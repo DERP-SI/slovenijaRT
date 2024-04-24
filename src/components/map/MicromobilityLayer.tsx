@@ -26,6 +26,14 @@ function loadImages(map: maplibregl.Map, accepted_providers: string[]) {
     });
 }
 
+function getIconName(operator: string, icon: string, detail: boolean = false) {
+    operator = operator.replace('_ljubljana', 'ljubljana').replace('_maribor', 'maribor');
+    operator = operator.split('_')[0];
+    let str = detail && icon != 'SINGLE'  ? `${operator}_detail_${icon}` : `${operator}_${icon}`;
+    console.log('icon', str);
+    return str.toLowerCase();
+}
+
 const MicromobilityLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);
     const navigate = useNavigate();
@@ -76,8 +84,8 @@ const MicromobilityLayer: React.FC = () => {
                         },
                         properties: {
                             id: m.id,
-                            icon: `${m.network}_${m.icon.toLowerCase()}`,
-                            detail_icon: m.type === "FLOATING" ? `${m.network}_${m.icon.toLowerCase()}` : `${m.network}_detail_${m.icon.toLowerCase()}`,
+                            icon: getIconName(m.network, m.icon, false),
+                            detail_icon: getIconName(m.network, m.icon, true),
                             title: m.name,
                             capacity: m.spaces,
                             available: m.vehicles || '0',
@@ -116,7 +124,6 @@ const MicromobilityLayer: React.FC = () => {
                 "kvik",
                 "sharengo"
             ];
-            loadImages(map.current, accepted_providers); // Ensure images are loaded
 
             const uniqueNetworks = accepted_providers;
 
@@ -141,8 +148,8 @@ const MicromobilityLayer: React.FC = () => {
                             },
                             properties: {
                                 id: m.id,
-                                icon: `${m.network}_${m.icon.toLowerCase()}`,
-                                detail_icon: m.type === "FLOATING" ? `${m.network}_${m.icon.toLowerCase()}` : `${m.network}_detail_${m.icon.toLowerCase()}`,
+                                icon: getIconName(m.network, m.icon, false),
+                                detail_icon: getIconName(m.network, m.icon, true),
                                 title: m.name,
                                 capacity: m.spaces,
                                 available: m.vehicles || '0',

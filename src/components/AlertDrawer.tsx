@@ -1,97 +1,86 @@
-import React, { useEffect, useState } from 'react'; // 'React' is the default import
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import Typography from '@mui/material/Typography';
+import React, { useEffect, useState } from 'react';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Typography,
+  Chip,
+  Stack,
+  Fade,
+} from '@mui/material';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import Fade from '@mui/material/Fade';
-
 import BusAlertIcon from '@mui/icons-material/BusAlert';
-
-
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { Alert as AlertType } from 'src/generated/brezavta/requests';
 
-import { Alert } from 'src/generated/brezavta/requests'
-
-import { Chip, Stack } from "@mui/material";
-
-function extractAlerts({ tripData }) {
-    // iterate over stopTimes, check if there are any alerts, if we don't have that ID and language in the list, add it
-    // return the list of alerts
-    // TODO: language filtering
-    let alerts: Alert[] = [];
-    tripData.stop_times.forEach(stopTime => {
-        if (!stopTime.alerts || stopTime.alerts.length == 0) return;
-        stopTime.alerts.forEach(alert => {
-            if (alerts.find(a => a.id === alert.id && a.language === alert.language) === undefined) {
-                alerts.push(alert);
-            }
-        });
+function extractUniqueAlerts(tripData, lang) {
+  const alerts = [];
+  
+  tripData.stop_times.forEach((stopTime) => {
+    if (!stopTime.alerts) return;
+    
+    stopTime.alerts.forEach((alert) => {
+      if (alert.language === lang && !alerts.find((a) => a.id === alert.id)) {
+        alerts.push(alert);
+      }
     });
-    return alerts;
+  });
+
+  return alerts;
 }
 
-const Alert = ({ alert }) => {
-    const navigate = useNavigate();
-    return (
-        <div>
-            <Typography variant="h6">
-                {alert.header}
-            </Typography>
-            <Typography>
-                {alert.description}
-            </Typography>
-        </div>
-    );
+function Alert({ alert }) {
+  return (
+    <div>
+      <Typography variant="h6">{alert.header}</Typography>
+      <Typography>{alert.description}</Typography>
+    </div>
+  );
 }
 
-const AlertDrawer = (tripData) => {
-    const alerts = extractAlerts(tripData);
+function AlertDrawer({ tripData }) {
+  const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
+  const [language, setLanguage] = useState('en');
+  const { t, i18n } = useTranslation();
 
-    const [activeAlert, setActiveAlert] = React.useState<string>('')
-    const [index, setIndex] = React.useState<number>(0)
+  useEffect(() => {
+    setLanguage(i18n.language);
+  }, [i18n]);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setIndex((index + 1) % alerts.length)
-        }, 3000)
-        return () => clearInterval(interval)
-    }, [index])
+  const alerts = extractUniqueAlerts(tripData, language);
 
-    useEffect(() => {
-        if (alerts.length > 0) {
-            // smooth transition
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setCurrentAlertIndex((prevIndex) => (prevIndex + 1) % alerts.length);
+    }, 3000);
 
+    return () => clearInterval(intervalId);
+  }, [alerts]);
 
+  const currentAlert = alerts[currentAlertIndex];
 
-            setActiveAlert(alerts[index].header)
-        }
-    }, [alerts])
+  if (alerts.length === 0) {
+    return null;
+  }
 
-    if (alerts.length > 0) {
-        return (
-            <div style={{ width: '100%' }}>
-                <Accordion sx={{ width: '100%' }}>
-                    <AccordionSummary expandIcon={<ArrowDropDownIcon />}>
-                    <Stack direction="row" spacing={1}>
-                    <BusAlertIcon sx={{ color: 'orange' }} />
-                        <Typography>
-                            {activeAlert}
-                        </Typography>
-                        </Stack>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                        <Typography>
-                            {alerts.map(alert => <Alert alert={alert} />)}
-                        </Typography>
-                    </AccordionDetails>
-                </Accordion>
-            </div>
-        );
-    } else {
-        return <></>;
-    }
-
+  return (
+    <div style={{ width: '100%' }}>
+      <Accordion>
+        <AccordionSummary expandIcon={<ArrowDropDownIcon />}>
+          <Stack direction="row" spacing={1}>
+            <BusAlertIcon sx={{ color: 'orange' }} />
+            <Typography>{currentAlert?.header}</Typography>
+          </Stack>
+        </AccordionSummary>
+        <AccordionDetails>
+          {alerts.map((alert, index) => (
+            <Alert key={index} alert={alert} />
+          ))}
+        </AccordionDetails>
+      </Accordion>
+    </div>
+  );
 }
 
 export default AlertDrawer;

@@ -130,7 +130,7 @@ const ParkingLayer: React.FC = () => {
                                     { "text-color": "black" }
                                 ],
                                 "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-                                "text-size": ["step", ["zoom"], 0, 15, 10],
+                                "text-size": ["step", ["zoom"], 0, 15, 11],
                                 // float text to right of icon
                                 "text-offset": [3.5, 0],
                                 "icon-allow-overlap": true,
