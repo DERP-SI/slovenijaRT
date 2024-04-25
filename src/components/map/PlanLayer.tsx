@@ -42,12 +42,17 @@ const PlanLayer: React.FC = () => {
                 });
                 map.current.addLayer({
                     'id': 'planVehicleLocations',
-                    'type': 'circle',
+                    'type': 'symbol',
                     'source': 'planVehicleLocations',
+                    'layout': {
+                        "icon-image": "pulsing-dot",
+                        "icon-allow-overlap": true,
+                    },
                     'paint': {
-                        'circle-radius': 5,
-                        'circle-color': '#000000'
-                    }
+                        "icon-color": ["get", "color"],
+                        "icon-halo-color": "#fff",
+                        "icon-halo-width": 1,
+                    },
                 });
             });
         }

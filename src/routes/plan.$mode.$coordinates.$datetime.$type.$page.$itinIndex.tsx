@@ -5,6 +5,9 @@ import BottomSheetPadded from 'src/components/BottomSheetPadded'
 import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
 import { PlanWrapper, Plan } from 'src/generated/brezavta/requests';
 
+import { useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries';
+import { vehicleLocation } from 'src/generated/brezavta/requests';
+
 import List from "@mui/material/List";
 import Typography from "@mui/material/Typography";
 import Stack from '@mui/material/Stack';
@@ -37,6 +40,10 @@ function ShowPlanDetails() {
 
   const [lineLayer, setLineLayer] = useState(null);
 
+  const [tripIds, setTripIds] = useState<string>('');
+
+  const [vehicleLocations, setVehicleLocations] = useState<vehicleLocation>(null);
+
   const { data: planData, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
     fromLonLat: coordinates!.split(';')[0],
     toLonLat: coordinates!.split(';')[1],
@@ -44,6 +51,10 @@ function ShowPlanDetails() {
     date: datetime!.split('T')[0],
     time: datetime!.split('T')[1].substring(0, 5),
     pageCursor: page == 'null' ? '' : page
+  });
+
+  const { data: vehicleData, refetch: vehicleRefetch } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({
+    tripId: tripIds
   });
 
   useEffect(() => {
@@ -72,7 +83,7 @@ function ShowPlanDetails() {
         padding: 50
       });
     }
-  }, [map, mapRef, data, lineLayer]);
+  }, [map, mapRef, data, vehicleData, lineLayer]);
 
   function calculateBounds(legs) {
     let bounds = [[180, 90], [-180, -90]];
@@ -87,17 +98,78 @@ function ShowPlanDetails() {
     return bounds;
   }
 
+  // get the vehicle locations and show them on the map
+
+
 
   useEffect(() => {
     if (state.location.state?.plan! && !loaded) {
       setData(state.location.state.plan);
       setLoaded(true);
+      // get the trip ids
+      let tripIds = state.location.state.plan.legs.map((itinerary: any) => {
+        return itinerary.trip?.gtfs_id;
+      });
+      // clean out undefined values
+      tripIds = tripIds.filter((id) => id);
+      setTripIds(tripIds.join(','));
     } else if (!loaded) {
       setTimeout(() => {
         refetch();
       }, 5000);
     }
   }, [state]);
+
+  // refetch locations once every 15 seconds
+  useEffect(() => {
+    if (tripIds) {
+      setTimeout(() => {
+        vehicleRefetch();
+      }, 15000);
+    }
+  }, [tripIds]);
+
+  useEffect(() => {
+    if (vehicleData) {
+      // update locations
+      if (map.current.getSource('planVehicleLocations')) {
+        map.current.getSource('planVehicleLocations').setData({
+          'type': 'FeatureCollection',
+          'features': vehicleData.map((vehicle) => {
+            return {
+              'type': 'Feature',
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [vehicle.lon, vehicle.lat]
+              },
+              'properties': {
+                'color': vehicle.color
+              }
+            }
+          })
+        });
+      } else {
+        map.current.once('styledata', () => {
+          map.current.getSource('planVehicleLocations').setData({
+            'type': 'FeatureCollection',
+            'features': vehicleData.map((vehicle) => {
+              return {
+                'type': 'Feature',
+                'geometry': {
+                  'type': 'Point',
+                  'coordinates': [vehicle.lon, vehicle.lat]
+                },
+                'properties': {
+                  'color': vehicle.color
+                }
+              }
+            })
+          });
+        });
+      }
+    }
+  }, [vehicleData]);
+
 
   useEffect(() => {
     setLineLayer(map.current.getSource('planView'));

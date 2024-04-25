@@ -30,6 +30,7 @@ interface Result {
   title: string
   subtitle: any
   location: { latitude: number | null, longitude: number | null } | null
+  disabled: boolean|null
   lambda: () => void
 }
 
@@ -56,7 +57,11 @@ function selectType() {
       title: t('Select from POI\'s'),
       subtitle: '',
       location: null,
+      disabled: (localStorage.getItem('pois') == null || localStorage.getItem('pois') == '[]'),
       lambda: () => {
+        if (localStorage.getItem('pois') == null || localStorage.getItem('pois') == '[]') {
+          return
+        }
         navigate({
           to: `/plan/select/poi/${selectType}`,
           state: {
@@ -290,6 +295,11 @@ function selectType() {
               <ListItem
                 key={result.id}
                 button
+                sx={{
+                  // if disabled, make it black and white
+                  filter: result.disabled ? 'grayscale(100%)' : 'none',
+                  opacity: result.disabled ? 0.5 : 1
+                }}
                 onClick={result.lambda}>
                 <Box
                   display="flex"

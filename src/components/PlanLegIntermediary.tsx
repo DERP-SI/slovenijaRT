@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { ListItem, ListItemText, Typography, Stack, Chip } from '@mui/material';
+import { ListItem, ListItemText, Typography, Stack, Chip, Link } from '@mui/material';
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
 import { DateTime } from 'luxon';
 
@@ -8,12 +8,15 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from "@tanstack/react-router";
 
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import TrainIcon from '@mui/icons-material/Train';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CircleIcon from '@mui/icons-material/Circle';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import SensorsIcon from '@mui/icons-material/Sensors';
 
@@ -33,6 +36,7 @@ function calculateLegLength(leg) {
 
 function PlanEntry({ leg, visible }) {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const commonStyles = {
         paddingTop: '3px',
         paddingBottom: '3px',
@@ -51,6 +55,7 @@ function PlanEntry({ leg, visible }) {
     let icon = null as any;
     let text = null as any;
     let additionalText = null as any;
+    let link = null as any;
     let stopData = null as any;
     let backgroundColor = '';
     let textColor = '';
@@ -65,8 +70,18 @@ function PlanEntry({ leg, visible }) {
         text = <Typography variant="body1" sx={typographyStyles} >{leg.trip.short_name}</Typography>;
         additionalText = (
             <>
-                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.headsign}</Typography>
-                <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name} {leg.realtime ? <SensorsIcon style={{ color: 'green', animation: 'blink 2s linear infinite' }} /> : <></>}</Typography>
+                    <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.headsign}</Typography>
+                    <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{leg.trip.route_long_name} {leg.realtime ? <SensorsIcon style={{ color: 'green', animation: 'blink 2s linear infinite' }} /> : <></>}</Typography>
+            </>
+        )
+        link = (
+            <>
+                <NavigateNextIcon sx={{color: 'primary.main', marginLeft: 'auto', cursor: 'pointer', marginRight: '1rem' }}
+                    onClick={() => {
+                        navigate({
+                            to: `/trip/${leg.trip.gtfs_id}`,
+                        });
+                    }}/>
             </>
         )
         let intermediate_stops = ""
@@ -89,10 +104,23 @@ function PlanEntry({ leg, visible }) {
             <AccordionDetails sx={{ width: '100%' }}>
                 <ul style={{ listStyleType: 'none', padding: 0 }}>
                 {leg.intermediate_stops.map((stop, index) => (
-                    <li key={index}>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                        {stop.type === "BUS" ? <DirectionsBusIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.4rem', borderRadius: '1rem'}} /> : <TrainIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.4rem', borderRadius: '1rem'}} />}
-                        <Typography variant="body1" sx={{ textWrap: 'wrap' }} >{`${stop.name}`}</Typography>
+                    <li key={index} style={{paddingBottom: '.5rem'}}>
+                        <Stack direction="row" spacing={4} alignItems="center">
+                        <div style={{ marginLeft: '-3rem'}}>
+                            <CircleIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.1rem', borderRadius: '1.25rem'}} />
+                        </div>
+                        <Link onClick={() => {
+                                navigate({
+                                    to: `/stop/${stop.gtfs_id}`,
+                                });
+                            }} sx={{ textDecoration: 'none', color: 'inherit', width: '100%' }}>
+                        <div style={{ width: 'calc(100% - 2rem)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <Typography variant="body1" sx={{ textWrap: 'wrap', textAlign: 'left', verticalAlign: 'super' }} >
+                                {`${stop.name}`}
+                            </Typography>
+                            <NavigateNextIcon sx={{ fontSize: 'small', color: 'primary.main', verticalAlign: 'middle' }} />
+                        </div>
+                        </Link>
                         </Stack>
                     </li>
                 ))}
@@ -117,6 +145,7 @@ function PlanEntry({ leg, visible }) {
 
     return (
         <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
             <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
                 <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
                     {icon}
@@ -124,6 +153,8 @@ function PlanEntry({ leg, visible }) {
                 </Stack>
                 {additionalText}
             </Stack>
+            {link}
+            </div>
             <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%', marginTop: '1rem' }}>
                 {stopData}
             </Stack>
