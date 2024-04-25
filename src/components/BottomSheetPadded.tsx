@@ -37,39 +37,65 @@ interface BottomSheetPaddedProps {
   className?: string;
 }
 
+
 const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, className }) => {
   const navigate = useNavigate();
   const theme = useTheme();
   const [open, setOpen] = useState(true);
-  const [drawerHeight, setDrawerHeight] = useState(`${window.innerHeight / 2}px`);
+
   const drawerRef = useRef<HTMLDivElement>(null);
   const { map, mapRef } = useContext(MapRenderContext);
 
-  const adjustMapAndView = useCallback((newHeight: number) => {
-    const mapRefStyle = mapRef.current.style;
-    mapRefStyle.height = `calc(100vh - ${newHeight}px)`;
-    map.current.resize();
-  }, []);
+  // RESIZING SHIT
 
-  useEffect(() => {
-    //console.log('open', open);
-    if (!open) {
-      //console.log('open setting map height to 100vh')
-      adjustMapAndView(0);
-    } else {
-      //console.log('open setting map height to 50vh')
-      adjustMapAndView(parseInt(drawerHeight === '50vh' ? window.innerHeight / 2 : drawerHeight));
+  const [height, setHeight] = useState(200)
+  const [isResizing, setIsResizing] = useState(false)
+  const lastY = useRef<number | null>(null)
+
+  const enableResize = useCallback(() => {
+    setIsResizing(true)
+    document.addEventListener('mousemove', resize)
+  }, [setIsResizing])
+
+  const disableResize = useCallback(() => {
+    setIsResizing(false)
+    lastY.current = null
+    document.removeEventListener('mousemove', resize)
+  }, [setIsResizing])
+
+
+  function resize(e: MouseEvent) {
+      if (!lastY.current) {
+        console.log('setting lastY', e.clientY)
+        lastY.current = e.clientY
+        return
+      }
+
+      const delta = e.clientY - lastY.current!
+      setHeight((h) => h - delta)
+      lastY.current = e.clientY
     }
-  }, [open]);
 
-  //console.log('drawerHeight', drawerHeight);
+  // Bind events
+  useEffect(() => {
+    document.addEventListener('mousedown', enableResize);
+    document.addEventListener('mouseup', disableResize)
+    return () => {
+      document.removeEventListener('mousedown', disableResize);
+      document.removeEventListener('mouseup', disableResize)
+    }
+  }, [])
+
+
+  // When drawer opens, clean up the map
+  // TODO: move this somewhere more sensible or just manage map state properly
 
   useEffect(() => {
     cleanUpMap()
   }, []);
 
   const cleanUpMap = () => {
-    if (!map || !map.current || !map.current.getStyle())  return;
+    if (!map || !map.current || !map.current.getStyle()) return;
     let cleanable_layers = ['trip-polyline', 'vehicles']
     map?.current.getStyle().layers.forEach((layer) => {
       //console.log('layer', layer.id);
@@ -91,37 +117,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     });
   }
 
-  const updateDrawerHeight = useCallback((newHeight: number, isFinal: boolean) => {
-    if (!isFinal) {
-      //console.log('newHeight', newHeight);
-      setDrawerHeight(`${newHeight}px`);
-      adjustMapAndView(newHeight);
-      return;
-    }
-    // Define explicit thresholds with a lower minimum height
-    const minThreshold = 0.1 * window.innerHeight; // Minimum height to trigger close
-    const thresholds = [minThreshold, 0.15 * window.innerHeight, 0.5 * window.innerHeight, window.innerHeight];
-    const closestHeight = thresholds.reduce((prev, curr) => Math.abs(curr - newHeight) < Math.abs(prev - newHeight) ? curr : prev);
-  
-    //console.log('closestHeight', closestHeight, 'thresholds', thresholds, 'drawerHeight', drawerHeight, 'window.innerHeight', window.innerHeight, 'newHeight', newHeight);
-    if (closestHeight >= window.innerHeight) {
-      setDrawerHeight('calc(100vh - 60px)');
-      adjustMapAndView(0);
-    } else if (closestHeight <= minThreshold) {
-      setDrawerHeight('0');
-      adjustMapAndView(window.innerHeight);
-      setOpen(false);
-      // clean up all layers
-      cleanUpMap();
-      navigate({
-        to: '/',
-      });
-    } else {
-      setDrawerHeight(`${closestHeight}px`);
-      adjustMapAndView(closestHeight);
-    }
-  }, [adjustMapAndView]);
-  
+  // Make the map clickable behind the drawer
 
   useEffect(() => {
     const observer = new MutationObserver((mutations) => {
@@ -139,23 +135,6 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     return () => observer.disconnect();
   }, []);
 
-  const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
-    let height = startHeight;
-    const handleMove = (moveEvent) => {
-      const clientY = isTouchEvent ? moveEvent.touches[0].clientY : moveEvent.clientY;
-      const newHeight = Math.min(startHeight + (startY - clientY), window.innerHeight);
-      updateDrawerHeight(newHeight, false);
-      height = newHeight;
-    };
-    const handleEnd = () => {
-      //console.log('handleEnd', height);
-      updateDrawerHeight(height, true);
-      document.removeEventListener(isTouchEvent ? 'touchmove' : 'mousemove', handleMove);
-      document.removeEventListener(isTouchEvent ? 'touchend' : 'mouseup', handleEnd);
-    };
-    document.addEventListener(isTouchEvent ? 'touchmove' : 'mousemove', handleMove);
-    document.addEventListener(isTouchEvent ? 'touchend' : 'mouseup', handleEnd);
-  }, [updateDrawerHeight]);
 
   return (
     <Drawer
@@ -166,7 +145,6 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         // set map height to 100vh
         //console.log('setting map height to 100vh')
         console.log('Going back')
-        adjustMapAndView(0);
         setOpen(false)
         // navigate to /
         navigate({
@@ -177,15 +155,14 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
         ref: drawerRef,
         sx: {
           transition: theme.transitions.create('height'),
-          height: drawerHeight,
-          maxHeight: '100%',
+          height: height,
           overflow: 'visible',
           paddingBottom: '40px',
         }
       }}
       sx={{ display: 'flex', flexDirection: 'column' }}
     >
-      <PullerBackground onMouseDown={(e) => handleDrag(e.clientY, window.innerHeight - drawerRef.current.getBoundingClientRect().top, false)} onTouchStart={(e) => handleDrag(e.touches[0].clientY, window.innerHeight - drawerRef.current.getBoundingClientRect().top, true)}>
+      <PullerBackground>
         <Puller />
       </PullerBackground>
       <Box sx={{ width: 'auto', py: 2, overflowY: 'auto' }} className={className}>
