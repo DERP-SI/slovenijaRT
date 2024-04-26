@@ -101,7 +101,29 @@ function selectType() {
             title: t('Use selected location'),
             subtitle: '',
             location: { latitude: center.lat, longitude: center.lng },
-
+            lambda: () => {
+              // remove marker
+              marker.remove();
+              if (selectType == 'origin') {
+                navigate({
+                  to: `/plan`,
+                  state: {
+                    originData: { latitude: center.lat, longitude: center.lng, name: t('Selected location'), type: selectType },
+                    destinationData: state?.location.state?.destinationData,
+                    departureTime: state?.location.state?.departureTime
+                  }
+                });
+              } else {
+                navigate({
+                  to: `/plan`,
+                  state: {
+                    originData: state?.location.state?.originData,
+                    destinationData: { latitude: center.lat, longitude: center.lng, name: t('Selected location'), type: selectType },
+                    departureTime: state?.location.state?.departureTime
+                  }
+                });
+              }
+            }
           }
         ]);
         

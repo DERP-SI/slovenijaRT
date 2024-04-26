@@ -148,10 +148,11 @@ function SelectPoi() {
 
   return (
     <BottomSheetPadded>
-      <List style={{ padding: 0, width: '100%' }}>
+      <List style={{ padding: 0, paddingTop: '4px', width: '100%' }}>
         <ToggleButtonGroup
           value={tab}
           exclusive
+          size="small"
           onChange={toggleTab}
           fullWidth
           sx={{ justifyContent: 'center', color: 'primary.main' }}

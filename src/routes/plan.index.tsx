@@ -185,7 +185,7 @@ function Plan() {
           case 'school':
             poi.icon = <SchoolIcon />;
             break;
-          case 'fitness':
+          case 'workout':
             poi.icon = <FitnessCenterIcon />;
             break;
           case 'star':

@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import React, { useEffect, useState, useContext } from "react";
 import { DateTime } from "luxon";
 import BottomSheetPadded from "src/components/BottomSheetPadded";
-import { CircularProgress, Box, Typography, Divider, ToggleButton, ToggleButtonGroup, List, ListItem, Chip, Stack } from "@mui/material";
+import { CircularProgress, Box, Typography, Divider, ToggleButton, ToggleButtonGroup, List, ListItem, Chip, Stack, OutlinedInput } from "@mui/material";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useStopsServiceGetStopStopsStopIdGet, useStopsServiceListScheduleStopsStopIdScheduleDateGet } from "src/generated/brezavta/queries";
 import ArrivalsList from 'src/components/ArrivalsList'; // Import the new component
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
@@ -106,7 +107,7 @@ function Stop() {
     now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
     let time = seconds - now;
 
-    if (time < 0) {
+    if (time < 0 && date === scheduleDate) {
       return true;
     }
     return false;
@@ -136,6 +137,7 @@ function Stop() {
             value={tab}
             exclusive
             fullWidth
+            size="small"
             onChange={(event) => setTab(event.target.value)}
             sx={{ justifyContent: 'center', color: 'primary.main' }}
           >
@@ -155,6 +157,18 @@ function Stop() {
       </div>
       <div style={{ display: tab === 'timetable' ? 'block' : 'none' }}>
         <List>
+          <ListItem>
+          <OutlinedInput
+                type="date"
+                fullWidth
+                size="small"
+                value={scheduleDate.substring(0, 4) + '-' + scheduleDate.substring(4, 6) + '-' + scheduleDate.substring(6, 8)}
+                onChange={(e) => {
+                  setScheduleDate(e.target.value.replace(/-/g, ''));
+                  refetchSchedule();
+                }}
+              />
+          </ListItem>
           {
             schedule.schedule.map((item, index) => {
               return (
