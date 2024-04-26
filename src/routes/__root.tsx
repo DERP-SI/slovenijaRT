@@ -17,11 +17,11 @@ const Root = () => {
             <Outlet />
             <Navbar />
             <SpeedDialLookup />
-            <TripVehicleLayer />
             <StopLayer />
             <PlanLayer />
             <ParkingLayer />
             <MicromobilityLayer />
+            <TripVehicleLayer />
         </div>
     );
 };

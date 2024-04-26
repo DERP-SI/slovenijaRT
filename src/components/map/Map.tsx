@@ -81,6 +81,22 @@ const Map: React.FC = () => {
             }
         });
 
+        map.current.on('load', () => {
+            //console.log("Map loaded");
+            if (map.current!.getLayer("Other POI"))
+                map.current!.setFilter("Other POI", [
+                    "all",
+                    ["==", "$type", "Point"],
+                    ["!=", "class", "bus"],
+                    ["!=", "class", "rail"],
+                    ["!=", "class", "railway"],
+                ]);
+
+            if (map.current!.getLayer("Station")) {
+                map.current!.setLayoutProperty("Station", "visibility", "none");
+            }
+        });
+
         map.current.once('styledata', () => {
             map.current.on("styleimagemissing", async (e) => {
                 if (e.id == " ") return;
@@ -102,18 +118,6 @@ const Map: React.FC = () => {
                     }
                 }
             });
-            if (map.current!.getLayer("Other POI"))
-                map.current!.setFilter("Other POI", [
-                    "all",
-                    ["==", "$type", "Point"],
-                    ["!=", "class", "bus"],
-                    ["!=", "class", "rail"],
-                    ["!=", "class", "railway"],
-                ]);
-
-            if (map.current!.getLayer("Station")) {
-                map.current!.setLayoutProperty("Station", "visibility", "none");
-            }
 
 
         }); // hides all transit related POIs

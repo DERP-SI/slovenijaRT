@@ -149,26 +149,12 @@ function ShowPlanDetails() {
           })
         });
       } else {
-        map.current.once('styledata', () => {
-          map.current.getSource('planVehicleLocations').setData({
-            'type': 'FeatureCollection',
-            'features': vehicleData.map((vehicle) => {
-              return {
-                'type': 'Feature',
-                'geometry': {
-                  'type': 'Point',
-                  'coordinates': [vehicle.lon, vehicle.lat]
-                },
-                'properties': {
-                  'color': vehicle.color
-                }
-              }
-            })
-          });
-        });
-      }
+        setTimeout(() => {
+          // reset the vehicle locations after 5s
+          vehicleRefetch();
+      }, 5000);
     }
-  }, [vehicleData]);
+  }}, [vehicleData]);
 
 
   useEffect(() => {

@@ -1,158 +1,174 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import {
+  Box,
+  Divider,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+  Switch,
+} from '@mui/material';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import LocalParkingIcon from '@mui/icons-material/LocalParking';
-import { useContext, useEffect, useState } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
-import { useTranslation } from "react-i18next";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
-import { List, ListItem, ListItemIcon, ListItemText, Divider, Box, Checkbox, Typography } from "@mui/material";
+import { useContext, useEffect, useState } from 'react';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
+import { useTranslation } from 'react-i18next';
+import BottomSheetPadded from 'src/components/BottomSheetPadded';
 
-export const Route = createFileRoute("/filter")({
-    component: FilterComponent,
+export const Route = createFileRoute('/filter')({
+  component: FilterComponent,
 });
 
 function FilterComponent() {
-  const { map, mapRef } = useContext(MapRenderContext);
-  const navigate = useNavigate();
   const { t } = useTranslation();
+  const { map } = useContext(MapRenderContext);
 
   const localStorageKey = 'mapFilterOptions';
 
-  // Define group-specific handlers
+  const [checkedOptions, setCheckedOptions] = useState({});
+
   const publicTransportHandler = (id, isOn) => {
-    // affects layers: stops-circles, stops-underlaid-circles based on agency
     id = id.toLowerCase();
-    console.log(`Public transport (${id}) was turned ${isOn ? 'ON' : 'OFF'}`);
-    console.log(map?.current?.getLayer(`stops-circles-${id}`));
-    console.log(map?.current?.getLayer(`stops-symbol-${id}`));
     map?.current?.getLayer(`stops-circles-${id}`)?.setLayoutProperty('visibility', isOn ? 'visible' : 'none');
     map?.current?.getLayer(`stops-symbol-${id}`)?.setLayoutProperty('visibility', isOn ? 'visible' : 'none');
+    console.log(
+      'id:', id,
+      'isOn:', isOn,
+      'stops-circles:', map?.current?.getLayer(`stops-circles-${id}`),
+      'stops-symbol:', map?.current?.getLayer(`stops-symbol-${id}`)
+    )
     // force redraw
     map?.current?.redraw();
 
   };
 
   const micromobilityHandler = (id, isOn) => {
-    console.log(`Micromobility (${id}) was turned ${isOn ? 'ON' : 'OFF'}`);
-    // Implement specific logic for micromobility toggles
-    // get all layers
-    const layers = map?.current?.getStyle().layers;
-    // filter layers by id
-    const filteredLayers = layers.filter(layer => layer.id.includes(id));
-    // set visibility for each layer
-    filteredLayers.forEach(layer => {
+    const layers = map.current.getStyle().layers.filter((layer) => layer.id.includes(id));
+    layers.forEach(layer => {
       map?.current?.setLayoutProperty(layer.id, 'visibility', isOn ? 'visible' : 'none');
       map?.current?.redraw();
     });
   };
 
   const parkingHandler = (id, isOn) => {
-    console.log(`Parking (${id}) was turned ${isOn ? 'ON' : 'OFF'}`);
-    // affects: parkings-circles, parkings-details 
-    map?.current?.getLayer(`parkings-circles`)?.setLayoutProperty('visibility', isOn ? 'visible' : 'none');
-    map?.current?.getLayer(`parkings-details`)?.setLayoutProperty('visibility', isOn ? 'visible' : 'none');
-    // force redraw
-    map?.current?.redraw();
+    map.current.getLayer('parkings-circles')?.setLayoutProperty('visibility', isOn ? 'visible' : 'none');
+    map.current?.redraw();
   };
 
   const options = [
     {
       name: t('Public transport'),
       icon: <DirectionsBusIcon />,
-      options: [
-        { name: "LPP (Ljubljanski potniški promet)", id: "LPP" },
-        { name: "IJPP (Integrirani javni potniški promet)", id: "IJPP" },
-        { name: "Marprom", id: "MARPROM" },
-      ],
       handler: publicTransportHandler,
+      items: [
+        { name: 'LPP', id: 'LPP' },
+        { name: 'IJPP', id: 'IJPP' },
+        { name: 'Marprom', id: 'MARPROM' },
+      ],
     },
     {
       name: t('Micromobility'),
       icon: <DirectionsBikeIcon />,
-      options: [
-        { name: "Bicikelj", id: "jcdecaux_ljubljana" },
-        { name: "MBajk", id: "jcdecaux_maribor" },
-        { name: "Nomago Bikes", id: "nextbike" },
-        { name: "SCBikes", id: "scbikes" },
+      handler: micromobilityHandler,
+      items: [
+        { name: 'Bicikelj', id: 'jcdecaux_ljubljana' },
+        { name: 'MBajk', id: 'jcdecaux_maribor' },
+        { name: 'Nomago Bikes', id: 'nextbike' },
+        { name: 'SCBikes', id: 'scbikes' },
         { name: "Avant2Go", id: "avant2go" },
         { name: "Share'ngo", id: "sharengo" },
         { name: "GreenGo", id: "greengo" },
         { name: "Kvik", id: "kvik" },
       ],
-      handler: micromobilityHandler,
     },
     {
       name: t('Parking'),
       icon: <LocalParkingIcon />,
-      options: [{ name: "Parkirišča", id: "parking" }],
       handler: parkingHandler,
+      items: [{ name: 'Parking', id: 'parking' }],
     },
   ];
 
-  const [checkedOptions, setCheckedOptions] = useState({});
-
-  // Load state from local storage
   useEffect(() => {
     const savedState = localStorage.getItem(localStorageKey);
     if (savedState) {
       setCheckedOptions(JSON.parse(savedState));
     } else {
       const initialState = {};
-      options.forEach(group => {
-        group.options.forEach(option => {
-          initialState[option.id] = true; // All checkboxes checked by default
+      options.forEach((group) => {
+        group.items.forEach((item) => {
+          initialState[item.id] = true; // Default all to "on"
         });
       });
       setCheckedOptions(initialState);
     }
   }, []);
 
-  const handleToggle = (option, group) => {
-    const isCurrentlyChecked = !!checkedOptions[option.id]; // Determine if it's checked
-
+  const handleToggle = (group, item) => {
     setCheckedOptions((prev) => {
-      const updated = { ...prev, [option.id]: !isCurrentlyChecked }; // Toggle
-      localStorage.setItem(localStorageKey, JSON.stringify(updated)); // Persist to local storage
+      const updatedState = { ...prev, [item.id]: !prev[item.id] };
 
-      const isTurnedOn = !isCurrentlyChecked;
-
-      // Call the group-specific handler
       if (group.handler) {
-        group.handler(option.id, isTurnedOn);
+        group.handler(item.id, !prev[item.id]);
       }
 
-      return updated;
+      localStorage.setItem(localStorageKey, JSON.stringify(updatedState));
+      return updatedState;
+    });
+  };
+
+  const handleGroupToggle = (group) => {
+    const allChecked = group.items.every((item) => checkedOptions[item.id]);
+
+    setCheckedOptions((prev) => {
+      const updatedState = { ...prev };
+
+      group.items.forEach((item) => {
+        updatedState[item.id] = !allChecked;
+
+        if (group.handler) {
+          group.handler(item.id, !allChecked);
+        }
+      });
+
+      localStorage.setItem(localStorageKey, JSON.stringify(updatedState));
+      return updatedState;
     });
   };
 
   return (
     <BottomSheetPadded>
       <Box sx={{ padding: 2 }}>
-        <List disablePadding>
-          <ListItem>
-            <Typography variant="h5">{t('Filter options')}</Typography>
-          </ListItem>
-          <Divider />
+        <Typography variant="h5">{t('Filters')}</Typography>
+        <Divider />
+        <List>
           {options.map((group, groupIndex) => (
             <div key={groupIndex}>
-              <ListItem>
+              <ListItem button onClick={() => handleGroupToggle(group)}>
                 <ListItemIcon>{group.icon}</ListItemIcon>
-                <ListItemText primary={<Typography variant="h6">{group.name}</Typography>} />
+                <ListItemText primary={group.name} sx={{ fontSize: 18 }} />
+                <Switch
+                  checked={group.items.every((item) => checkedOptions[item.id])}
+                  indeterminate={
+                    group.items.some((item) => checkedOptions[item.id]) &&
+                    !group.items.every((item) => checkedOptions[item.id])
+                  }
+                />
               </ListItem>
-              {group.options.map((option, optionIndex) => (
+              {group.items.map((item) => (
                 <ListItem
-                  key={optionIndex}
+                  key={item.id}
                   button
-                  onClick={() => handleToggle(option, group)}
+                  onClick={() => handleToggle(group, item)}
                 >
-                  <Checkbox
+                  <ListItemText primary={item.name} />
+                  <Switch
                     edge="start"
-                    checked={!!checkedOptions[option.id]} // Determine checked status
-                    tabIndex={-1}
+                    checked={!!checkedOptions[item.id]}
                     disableRipple
                   />
-                  <ListItemText primary={option.name} />
                 </ListItem>
               ))}
               {groupIndex < options.length - 1 && <Divider />}
@@ -162,6 +178,4 @@ function FilterComponent() {
       </Box>
     </BottomSheetPadded>
   );
-}
-
-export default FilterComponent;
+};

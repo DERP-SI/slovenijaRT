@@ -30,8 +30,8 @@ interface Result {
   title: string
   subtitle: any
   location: { latitude: number | null, longitude: number | null } | null
-  disabled: boolean|null
-  lambda: () => void
+  disabled: boolean|null,
+  lambda?: () => void
 }
 
 function selectType() {
@@ -63,7 +63,7 @@ function selectType() {
           return
         }
         navigate({
-          to: `/plan/select/poi/${selectType}`,
+          to: `/plan/poi/${selectType}`,
           state: {
             originData: state?.location.state?.originData,
             destinationData: state?.location.state?.destinationData,
@@ -101,44 +101,7 @@ function selectType() {
             title: t('Use selected location'),
             subtitle: '',
             location: { latitude: center.lat, longitude: center.lng },
-            lambda: () => {
-              let type = selectType;
-              // remove the marker
-              marker.remove();
-              // unregister the event listeners
-              map.current.off('zoom', setNewCenter);
-              map.current.off('move', setNewCenter);
-              map.current.off('moveend', setNewCenter);
-              if (type == 'origin') {
-                navigate({
-                  to: `/plan`,
-                  state: {
-                    originData: {
-                      latitude: center.lat,
-                      longitude: center.lng,
-                      name: t('Selected location'),
-                      type: type
-                    },
-                    destinationData: state?.location.state?.destinationData,
-                    departureTime: state?.location.state?.departureTime
-                  }
-                });
-              } else {
-                navigate({
-                  to: `/plan`,
-                  state: {
-                    originData: state?.location.state?.originData,
-                    destinationData: {
-                      latitude: center.lat,
-                      longitude: center.lng,
-                      name: t('Selected location'),
-                      type: type
-                    },
-                    departureTime: state?.location.state?.departureTime
-                  }
-                })
-              }
-            }
+
           }
         ]);
         
@@ -213,19 +176,13 @@ function selectType() {
           title: result.label,
           subtitle: result.description || '',
           location: { latitude: result.lat, longitude: result.lon },
+          disabled: false,
           lambda: () => {
-            let type = selectType;
-            //console.log(state.location)
-            if (type == 'origin') {
+            if (selectType == 'origin') {
               navigate({
                 to: `/plan`,
                 state: {
-                  originData: {
-                    latitude: result.lat,
-                    longitude: result.lon,
-                    name: result.label,
-                    type: type
-                  },
+                  originData: { latitude: result.lat, longitude: result.lon, name: result.label, type: selectType },
                   destinationData: state?.location.state?.destinationData,
                   departureTime: state?.location.state?.departureTime
                 }
@@ -235,19 +192,14 @@ function selectType() {
                 to: `/plan`,
                 state: {
                   originData: state?.location.state?.originData,
-                  destinationData: {
-                    latitude: result.lat,
-                    longitude: result.lon,
-                    name: result.label,
-                    type: type
-                  },
+                  destinationData: { latitude: result.lat, longitude: result.lon, name: result.label, type: selectType },
                   departureTime: state?.location.state?.departureTime
                 }
-              })
+              });
+            }
           }
         }
-      }
-    }));
+    }))
     } else if (data && data.length == 0) {
       setResults(defaultResults);
     } else {
