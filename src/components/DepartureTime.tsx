@@ -6,6 +6,7 @@ import {
     Input,
     Stack,
     Typography,
+    OutlinedInput,
   } from "@mui/material";
   import React, { useEffect, useState } from "react";
   import ScheduleIcon from "@mui/icons-material/Schedule";
@@ -93,9 +94,10 @@ import {
               </Button>
             </Stack>
             <Stack direction="row" justifyContent="center" spacing={1}>
-              <Input
+              <OutlinedInput
                 type="datetime-local"
                 value={datetime.split(".")[0]}
+                size="small"
                 onChange={(e) => updateDatetime(e.target.value)}
               />
               <Button onClick={setToNow}>{t("Now")}</Button>
