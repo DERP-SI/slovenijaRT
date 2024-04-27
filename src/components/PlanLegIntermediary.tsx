@@ -106,17 +106,22 @@ function PlanEntry({ leg, visible }) {
                 {leg.intermediate_stops.map((stop, index) => (
                     <li key={index} style={{paddingBottom: '.5rem'}}>
                         <Stack direction="row" spacing={4} alignItems="center">
-                        <div style={{ marginLeft: '-3rem'}}>
-                            <CircleIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.1rem', borderRadius: '1.25rem'}} />
+                        <div style={{ marginLeft: '-2rem', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div style={{ marginLeft: '-3.55rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <Typography variant='caption' sx={{ textWrap: 'wrap', textAlign: 'left', verticalAlign: 'super' }} >
+                                    {`${DateTime.fromMillis(stop.departure_time).setZone('Europe/Ljubljana').toFormat('HH:mm')}`} 
+                                </Typography>
+                            </div>
+                            <CircleIcon sx={{fontSize: 'small', backgroundColor: leg.trip.color, color: leg.trip.text_color, padding: '.125rem', borderRadius: '1.5rem'}} />
                         </div>
                         <Link onClick={() => {
                                 navigate({
                                     to: `/stop/${stop.gtfs_id}`,
                                 });
-                            }} sx={{ textDecoration: 'none', color: 'inherit', width: '100%' }}>
+                            }} sx={{ textDecoration: 'none', color: 'inherit', width: '100%', cursor: 'pointer' }}>
                         <div style={{ width: 'calc(100% - 2rem)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <Typography variant="body1" sx={{ textWrap: 'wrap', textAlign: 'left', verticalAlign: 'super' }} >
-                                {`${stop.name}`}
+                                {`${stop.name}`} 
                             </Typography>
                             <NavigateNextIcon sx={{ fontSize: 'small', color: 'primary.main', verticalAlign: 'middle' }} />
                         </div>

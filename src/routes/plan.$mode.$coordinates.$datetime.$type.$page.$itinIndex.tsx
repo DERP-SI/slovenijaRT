@@ -59,20 +59,24 @@ function ShowPlanDetails() {
 
   useEffect(() => {
     if (!map || !map.current || !mapRef || !data) return;
-
-    let coordinates = data.legs.map((itinerary: any) => {
-      return {
-        'type': 'Feature',
-        'geometry': itinerary.geometry,
-        'properties': {
-          'color': getColorForMode(itinerary)
+    if (!map.current.getSource('planView')) {
+    map.current.on('styledata', () => {
+      console.log('styledata for plan');
+      let localLineLayer = map.current.getSource('planView');
+      if (!localLineLayer) return;
+      console.log('localLineLayer', localLineLayer);
+      let coordinates = data.legs.map((itinerary: any) => {
+        return {
+          'type': 'Feature',
+          'geometry': itinerary.geometry,
+          'properties': {
+            'color': getColorForMode(itinerary)
+          }
         }
-      }
-    });
-    //console.log('coordinates', coordinates);
-    //console.log('lineLayer', lineLayer);
-    if (lineLayer) {
-      lineLayer.setData({
+      });
+      //console.log('coordinates', coordinates);
+      //console.log('lineLayer', lineLayer);
+      localLineLayer.setData({
         'type': 'FeatureCollection',
         'features': coordinates
       });
@@ -82,7 +86,27 @@ function ShowPlanDetails() {
       map.current.fitBounds(bounds, {
         padding: 50
       });
-    }
+    });
+  } else {
+    let coordinates = data.legs.map((itinerary: any) => {
+      return {
+        'type': 'Feature',
+        'geometry': itinerary.geometry,
+        'properties': {
+          'color': getColorForMode(itinerary)
+        }
+      }
+    });
+    map.current.getSource('planView').setData({
+      'type': 'FeatureCollection',
+      'features': coordinates
+    });
+    // set map bounds to fit the route
+    let bounds = calculateBounds(data.legs);
+    map.current.fitBounds(bounds, {
+      padding: 50
+    });
+  }
   }, [map, mapRef, data, vehicleData, lineLayer]);
 
   function calculateBounds(legs) {
@@ -152,9 +176,10 @@ function ShowPlanDetails() {
         setTimeout(() => {
           // reset the vehicle locations after 5s
           vehicleRefetch();
-      }, 5000);
+        }, 5000);
+      }
     }
-  }}, [vehicleData]);
+  }, [vehicleData]);
 
 
   useEffect(() => {
@@ -179,7 +204,7 @@ function ShowPlanDetails() {
   if (!data) {
     return (
       <BottomSheetPadded>
-        <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
           <CircularProgress />
         </Box>
       </BottomSheetPadded>

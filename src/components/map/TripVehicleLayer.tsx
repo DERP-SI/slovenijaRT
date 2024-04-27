@@ -14,8 +14,8 @@ const TripVehicleLayer: React.FC = () => {
         // Ensure the source and layers are added once the map style is loaded
         const addLayersAndSources = () => {
             // Check and add trip polyline source/layer
-            if (!map.current.getSource("trip-polyline")) {
-                map.current.addSource("trip-polyline", {
+            if (!map.current.getSource("tripPolyline")) {
+                map.current.addSource("tripPolyline", {
                     type: "geojson",
                     data: {
                         type: "FeatureCollection",
@@ -24,9 +24,9 @@ const TripVehicleLayer: React.FC = () => {
                 });
 
                 map.current.addLayer({
-                    id: "trip-polyline",
+                    id: "tripPolyline",
                     type: "line",
-                    source: "trip-polyline",
+                    source: "tripPolyline",
                     paint: {
                         "line-color": ["get", "color"],
                         "line-width": 5,
