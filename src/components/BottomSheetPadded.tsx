@@ -116,10 +116,13 @@ const BottomSheetPadded = ({ children, className }) => {
     const cleanable_sources = ['planView', 'planVehicleLocations', 'tripPolyline', 'vehicles']
     cleanable_sources.forEach((source) => {
       if (map?.current.getSource(source)) {
+        console.log('cleaning source:', source);
         map?.current.getSource(source).setData({
           type: 'FeatureCollection',
           features: []
         });
+      } else {
+        console.log('source not found:', source);
       }
     });
   }, [map]);

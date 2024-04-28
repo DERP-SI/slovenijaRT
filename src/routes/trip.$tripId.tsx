@@ -7,9 +7,7 @@ import {
     useTripsServiceGetTripGeometryTripsTripIdGeometryGet,
     useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet,
 } from "src/generated/brezavta/queries";
-import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-
 import {
     List,
     ListItem,
@@ -41,7 +39,6 @@ const initialState = {
 };
 
 function tripReducer(state, action) {
-    console.log('action:', action, 'state:', state)
     switch (action.type) {
         case "SET_TRIP":
             return { ...state, trip: action.payload, loading: false };
@@ -60,7 +57,7 @@ function tripReducer(state, action) {
 
 function Trip() {
     const [state, dispatch] = useReducer(tripReducer, initialState);
-    const { map, mapRef } = useContext(MapRenderContext);
+    const { map } = useContext(MapRenderContext);
     const { tripId } = Route.useParams();
     const { t } = useTranslation();
 
@@ -74,7 +71,19 @@ function Trip() {
         tripId,
     });
 
-    // Handle loading and error states
+    // Periodically refetch data, but clean up the interval on unmount
+    useEffect(() => {
+        const interval = setInterval(() => {
+            refetch();
+            refetchVehicles();
+        }, 30000);
+
+        return () => {
+            clearInterval(interval); // Cleanup interval on component unmount
+        };
+    }, [refetch, refetchVehicles]);
+
+    // Handle trip data loading and error states
     useEffect(() => {
         if (data) {
             dispatch({ type: "SET_TRIP", payload: data });
@@ -84,29 +93,28 @@ function Trip() {
         }
     }, [data, error]);
 
+    // Update polyline data
     useEffect(() => {
         if (geodata) {
             dispatch({ type: "SET_POLYLINE", payload: geodata });
         }
     }, [geodata]);
 
+    // Update vehicle locations
     useEffect(() => {
         if (vehicleLocation) {
             dispatch({ type: "SET_VEHICLE_LOCATIONS", payload: vehicleLocation });
         }
     }, [vehicleLocation]);
 
-    // Periodically refetch data
-    useEffect(() => {
-        const interval = setInterval(() => {
-            refetchVehicles();
-            refetch();
-        }, 30000);
-        return () => clearInterval(interval);
-    }, [refetch, refetchVehicles]);
+    const { trip, vehicleLocations } = state; // Define trip here
 
+    const vehicleLayer = map?.current?.getLayer("vehicles");
+    const polylineLayer = map?.current?.getLayer("tripPolyline");
+
+    // Function to update the map with the new polyline data
     const updatePolylineLayer = () => {
-        if (!state.polyline || !map?.current) {
+        if (!state.polyline || map?.current === undefined) {
             return;
         }
 
@@ -143,10 +151,11 @@ function Trip() {
                 mapInstance.on("styledata", updatePolylineLayer);
             }
         }
-    }, [state.polyline, state.color, map]);
+    }, [state.polyline, state.color, map, polylineLayer]);
 
+    // Function to update vehicle location data on the map
     const updateVehiclesLayer = () => {
-        if (!state.vehicleLocations || !map?.current) {
+        if (!state.vehicleLocations || map?.current === undefined) {
             return;
         }
 
@@ -168,7 +177,6 @@ function Trip() {
             map.current.getSource("vehicles").setData(sourceData);
         }
 
-        // fly to the first vehicle
         if (state.vehicleLocations.length > 0) {
             map.current.flyTo({
                 center: [state.vehicleLocations[0].lon, state.vehicleLocations[0].lat],
@@ -187,14 +195,14 @@ function Trip() {
                 mapInstance.on("styledata", updateVehiclesLayer);
             }
         }
-    }, [state.vehicleLocations, state.color, map]);
+    }, [state.vehicleLocations, state.color, map, vehicleLayer]);
 
-    // Helper function to check for alerts in a trip
+    // Check if the trip has alerts
     const hasAlerts = (trip) => {
         return trip?.stop_times?.some((stopTime) => stopTime.alerts.length > 0);
     };
 
-    // Conditionally render content based on loading and error states
+    // Handle loading and error states
     if (state.loading) {
         return (
             <BottomSheetPadded>
@@ -217,19 +225,10 @@ function Trip() {
         );
     }
 
-    const { trip, vehicleLocations } = state;
-
     return (
         <BottomSheetPadded>
             <List style={{ padding: 0, width: "100%" }}>
-                <ListItem
-                    sx={{
-                        position: "sticky",
-                        top: 0,
-                        backgroundColor: "background.paper",
-                        zIndex: 10,
-                    }}
-                >
+                <ListItem>
                     <Stack direction="row" spacing={1}>
                         <Chip
                             label={<Typography component="span" variant="h6">{trip?.route_short_name}</Typography>}
