@@ -37,10 +37,17 @@ const Map: React.FC = () => {
         if (!map || !mapRef || !mapRef.current) return;
         if (map.current) return;
 
+        let center = [14.505751, 46.056946];
+
+        // try to get current user location
+        navigator.geolocation.getCurrentPosition((position) => {
+            center = [position.coords.longitude, position.coords.latitude];
+        });
+
         map.current = new maplibregl.Map({
             container: mapRef.current,
             style: "https://tiles.tracking.party/maps/streets-v2/style.json",
-            center: [14.505751, 46.056946],
+            center: center,
             zoom: 11,
             minZoom: 6.5,
             renderWorldCopies: false,

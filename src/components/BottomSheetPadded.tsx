@@ -53,6 +53,13 @@ const BottomSheetPadded = ({ children, className }) => {
       (prev, curr) => Math.abs(curr - height) < Math.abs(prev - height) ? curr : prev
     );
 
+    console.log(
+      'height:', height,
+      'isFinal:', isFinal,
+      'closestHeight:', closestHeight,
+      'minHeight:', minHeight
+    );
+
     if (isFinal && closestHeight <= minHeight) {
       setOpen(false);
       setDrawerHeight(0);
@@ -74,7 +81,10 @@ const BottomSheetPadded = ({ children, className }) => {
     const handleMove = (event) => {
       const clientY = isTouchEvent ? event.touches[0].clientY : event.clientY;
       height = window.innerHeight - clientY;
-      setDrawerHeight(`${height}px`);
+      console.log('height:', height,
+                  'window.innerHeight:', window.innerHeight,
+                  'clientY:', clientY);
+      setDrawerHeight(`${Math.max(height, 0)}px`);
       adjustMapHeight(height);
     };
 

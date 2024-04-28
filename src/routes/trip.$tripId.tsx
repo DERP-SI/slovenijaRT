@@ -120,7 +120,7 @@ function Trip() {
                         coordinates: state.polyline.coordinates,
                     },
                     properties: {
-                        color: state.color,
+                        color: state.polyline.properties.color || state.color,
                     },
                 },
             ],
