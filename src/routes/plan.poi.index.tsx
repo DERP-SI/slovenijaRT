@@ -149,6 +149,7 @@ function SelectPoi() {
   return (
     <BottomSheetPadded>
       <List style={{ padding: 0, paddingTop: '4px', width: '100%' }}>
+        <ListItem>
         <ToggleButtonGroup
           value={tab}
           exclusive
@@ -160,6 +161,7 @@ function SelectPoi() {
           <ToggleButton value="map">{t('Select on map')}</ToggleButton>
           <ToggleButton value="search">{t('Search')}</ToggleButton>
         </ToggleButtonGroup>
+        </ListItem>
       </List>
 
       {tab === 'map' && (
@@ -208,7 +210,7 @@ function SelectPoi() {
               ))}
             </Box>
           </ListItem>
-          <ListItem button onClick={confirmPoi}>
+          <ListItem button onClick={confirmPoi} sx={{ height: '4rem'}}>
             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
               <AddLocationIcon sx={{ color: 'primary.main' }} />
               <Typography variant="body1">{t('Confirm selected location')}</Typography>

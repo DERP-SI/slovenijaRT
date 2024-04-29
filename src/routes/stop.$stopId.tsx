@@ -186,14 +186,14 @@ function Stop() {
                   </Stack>
                 </ListItem>
                 { /* flex so it forms a box */}
-                <ListItem key={index + 's'} sx={{ display: 'flex', flexWrap: 'wrap' }}>
+                <ListItem key={index + 's'} sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
                     {
                       item.times.map((stop_time, index) => {
                         return (
                           <Chip key={index} 
                             variant="outlined" 
                             label={<span style={{animation: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'blink 2s linear infinite' : 'none'}}>{formatTime(stop_time.departure_time, stop_time.departure_time, 'absolute', t)}</span>} 
-                            sx={{ opacity: isPassed(stop_time.departure_time) ? 0.5 : 1, color: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'green' : 'black' }}
+                            sx={{ opacity: isPassed(stop_time.departure_time) ? 0.5 : 1, color: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'green' : 'black', margin: '.125rem' }}
                             onClick={() => {
                               navigate({
                                 to: `/trip/${stop_time.trip_id}`,

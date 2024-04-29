@@ -242,7 +242,7 @@ function Trip() {
                 <ListItem sx={{ display: "flex", flexDirection: "column", alignItems: "left" }}>
                     {vehicleLocations?.length > 0 ? (
                         <Typography variant="small">
-                            {t("Vehicle: ") + vehicleLocations.map((x) => x.vehicle.plate || x.vehicle.id).join(", ")}
+                            {t("Vehicle") + ": " + vehicleLocations.map((x) => x.vehicle.plate || x.vehicle.id).join(", ")}
                         </Typography>
                     ) : null}
                     <Divider sx={{ width: "100%" }} />
