@@ -59,7 +59,7 @@ const Map: React.FC = () => {
             hash: true,
             attributionControl: false,
             dragRotate: false,
-            touchZoomRotate: false,
+            touchZoomRotate: true,
         });
 
         // add attribution
