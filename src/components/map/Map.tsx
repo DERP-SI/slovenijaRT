@@ -42,7 +42,12 @@ const Map: React.FC = () => {
         // try to get current user location
         navigator.geolocation.getCurrentPosition((position) => {
             center = [position.coords.longitude, position.coords.latitude];
-        });
+            console.log('center', center);
+        },
+        (error) => {
+            console.error('Error getting location', error);
+        }
+        );
 
         map.current = new maplibregl.Map({
             container: mapRef.current,
@@ -54,7 +59,7 @@ const Map: React.FC = () => {
             hash: true,
             attributionControl: false,
             dragRotate: false,
-            touchZoomRotate: true,
+            touchZoomRotate: false,
         });
 
         // add attribution

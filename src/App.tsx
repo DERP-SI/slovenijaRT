@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import React from "react";
+import React, { useEffect } from "react";
 import { MapRenderProvider } from "./contexts/MapRenderContext";
 
 import "./App.css";
@@ -24,6 +24,42 @@ declare module "@tanstack/react-router" {
 }
 
 const App: React.FC = () => {
+    useEffect(() => {
+        async function loadGeolocation() {
+            try {
+                const { Geolocation } = await import('@capacitor/geolocation');
+                // Use Geolocation here
+                console.log("Geolocation is loaded:", Geolocation);
+                // set default navigator.geolocation
+                navigator.geolocation = {
+                    getCurrentPosition: (successCallback, errorCallback, options) => {
+                      Geolocation.getCurrentPosition(options).then(
+                        (result) => successCallback(result),
+                        (error) => errorCallback(error)
+                      );
+                    },
+                    watchPosition: (successCallback, errorCallback, options) => {
+                      const id = Geolocation.watchPosition(options, result => {
+                        successCallback(result);
+                      }, error => {
+                        errorCallback(error);
+                      });
+                      return id;
+                    },
+                    clearWatch: (id) => {
+                      Geolocation.clearWatch({ id });
+                    }
+                  };
+
+            } catch (e) {
+                console.error("Failed to load Geolocation:", e);
+                // Handle the failure accordingly
+            }
+        }
+
+        loadGeolocation();
+    }, []);
+
     return (
         <>
             <QueryClientProvider client={queryClient}>
