@@ -11,7 +11,7 @@ import TripVehicleLayer from "src/components/map/TripVehicleLayer";
 
 const Root = () => {
     const style = ``
-    console.log(window.getComputedStyle(document.documentElement))
+    console.log(window.getComputedStyle(document.documentElement).getPropertyValue("--sab"))
     return (
         <div style={{style}}>
             <Map />
