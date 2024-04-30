@@ -74,7 +74,7 @@ const BottomSheetPadded = ({ children, className }) => {
       setDrawerHeight(`${window.innerHeight - 40 - heightSafeArea}px`);
     } else {
       setDrawerHeight(`${closestHeight - heightSafeArea}px`);
-      adjustMapHeight(closestHeight - heightSafeArea);
+      adjustMapHeight(closestHeight);
     }
   }, [adjustMapHeight, navigate]);
 
