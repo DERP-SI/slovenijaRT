@@ -37,8 +37,8 @@ code {
 
 .App {
   width: 100vw;
-  height: calc(100% - --sab);
-  min-height: calc(100% - --sab);
+  height: 100%;
+  min-height: 100%;
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: hidden;
@@ -48,7 +48,8 @@ code {
 /* Ensure the bottom navbar doesn't overlap content */
 .bottom-navbar {
   position: fixed;
-  bottom: --sab;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
   width: 100%;
   /* other styles for your navbar */
 }
