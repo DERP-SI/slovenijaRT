@@ -51,7 +51,9 @@ export default function SpeedDialLookup() {
       <Backdrop open={open} />
       <SpeedDial
         ariaLabel="SpeedDial tooltip example"
-        sx={{ position: 'absolute', bottom: 16, right: 16 }}
+        sx={{ position: 'absolute', 
+        bottom: 'calc(16px + env(safe-area-inset-bottom))',
+        right: 16 }}
         icon={<SpeedDialIcon />}
         onClose={handleClose}
         onOpen={handleOpen}

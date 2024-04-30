@@ -31,13 +31,13 @@ const Navbar: React.FC = () => {
                 paddingBottom: "env(safe-area-inset-bottom)",
             }}
         >
-            <BottomNavigationAction
+            {/*<BottomNavigationAction
                 label={t("Info")}
                 value="/info"
                 disabled
                 style={{ opacity: 0.5 }}
                 icon={<InfoIcon />}
-            />
+            />*/}
             {/* <BottomNavigationAction
                 label={t("Tickets")}
                 value="/tickets"
