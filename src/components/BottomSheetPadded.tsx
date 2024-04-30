@@ -43,7 +43,7 @@ const BottomSheetPadded = ({ children, className }) => {
   const drawerRef = useRef();
 
   const adjustMapHeight = useCallback((newHeight) => {
-    mapRef.current.style.height = `calc(100vh - ${newHeight}px)`;
+    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 40px)`;
     map.current?.resize();
   }, [map, mapRef]);
 
