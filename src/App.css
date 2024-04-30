@@ -48,7 +48,7 @@ code {
 .bottom-navbar {
   position: fixed;
   bottom: 0;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: --sab;
   width: 100%;
   /* other styles for your navbar */
 }
