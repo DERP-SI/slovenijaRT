@@ -48,20 +48,7 @@ code {
 .bottom-navbar {
   position: fixed;
   bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
   width: 100%;
   /* other styles for your navbar */
-}
-
-/* Media query for devices with safe area (notch) */
-@media only screen and (device-width: 375px) and (device-height: 812px),
-       only screen and (device-width: 812px) and (device-height: 375px),
-       only screen and (device-width: 414px) and (device-height: 896px),
-       only screen and (device-width: 896px) and (device-height: 414px),
-       only screen and (device-width: 390px) and (device-height: 844px),
-       only screen and (device-width: 844px) and (device-height: 390px),
-       only screen and (device-width: 428px) and (device-height: 926px),
-       only screen and (device-width: 926px) and (device-height: 428px) {
-    .bottom-navbar {
-        padding-bottom: env(safe-area-inset-bottom, 20px); /* Add padding if safe area is present */
-    }
 }
