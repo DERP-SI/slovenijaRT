@@ -60,16 +60,21 @@ const BottomSheetPadded = ({ children, className }) => {
       'minHeight:', minHeight
     );
 
+    let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
+    console.log('heightSafeArea:', heightSafeArea);
+    // "\\d+"
+    heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
+
     if (isFinal && closestHeight <= minHeight) {
       setOpen(false);
       setDrawerHeight(0);
       cleanUpMap();
       navigate({ to: '/' });
     } else if (isFinal && closestHeight === window.innerHeight) {
-      setDrawerHeight(`${window.innerHeight - 40}px`);
+      setDrawerHeight(`${window.innerHeight - 40 - heightSafeArea}px`);
     } else {
-      setDrawerHeight(`${closestHeight}px`);
-      adjustMapHeight(closestHeight);
+      setDrawerHeight(`${closestHeight - heightSafeArea}px`);
+      adjustMapHeight(closestHeight - heightSafeArea);
     }
   }, [adjustMapHeight, navigate]);
 
