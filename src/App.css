@@ -47,8 +47,7 @@ code {
 /* Ensure the bottom navbar doesn't overlap content */
 .bottom-navbar {
   position: fixed;
-  bottom: 0;
-  padding-bottom: --sab;
+  bottom: --sab;
   width: 100%;
   /* other styles for your navbar */
 }
