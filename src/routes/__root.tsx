@@ -15,7 +15,7 @@ const Root = () => {
     for (let i = 0; i < styles.length; i++) {
         let name = styles[i]
         let value = styles.getPropertyValue(name)
-        style += `${name}:${value};`
+        console.log(`${name}:${value};`);
     }
     return (
         <div style={{style}}>
