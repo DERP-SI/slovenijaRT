@@ -37,8 +37,8 @@ code {
 
 .App {
   width: 100vw;
-  height: calc(100vh - --sab);
-  min-height: 100%;
+  height: calc(100% - --sab);
+  min-height: calc(100% - --sab);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: hidden;
