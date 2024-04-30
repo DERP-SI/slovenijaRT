@@ -10,8 +10,8 @@ function Index() {
     const { map, mapRef } = useContext(MapRenderContext);
 
     if (map && map.current) {
-        if (mapRef.current.style.height !== "100vh" || mapRef.current.style.width !== "100vw") {
-            mapRef.current.style.height = "100vh";
+        if (mapRef.current.style.height !== "calc(100vh - env(safe-area-inset-bottom))" || mapRef.current.style.width !== "100vw") {
+            mapRef.current.style.height = "calc(100vh - env(safe-area-inset-bottom))";
             mapRef.current.style.width = "100vw";
             map.current.resize();
         }
