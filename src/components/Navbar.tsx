@@ -28,6 +28,7 @@ const Navbar: React.FC = () => {
                 bottom: 0,
                 width: "100%",
                 zIndex: 1000000,
+                paddingBottom: "env(safe-area-inset-bottom)",
             }}
         >
             <BottomNavigationAction
