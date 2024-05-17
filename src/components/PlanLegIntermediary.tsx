@@ -138,9 +138,7 @@ function PlanEntry({ leg, visible }) {
         textColor = leg.trip.text_color;
     } else if (leg.mode === "BICYCLE") {
         icon = <DirectionsBikeIcon />;
-        text = <Typography variant="body1" sx={typographyStyles} >{endStartDiffToMinutes(leg.end_time, leg.start_time)}</Typography>
-        backgroundColor = 'green';
-        textColor = 'white';
+        text = <Typography variant="body1" sx={typographyStyles} >{t('Cycle for')} {calculateLegLength(leg).replace('.', ',')} {`(${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
     } else {
         icon = <Typography variant="body1" sx={typographyStyles} >{t('Unknown mode')}</Typography>;
         text = <Typography variant="body1" sx={typographyStyles} >{endStartDiffToMinutes(leg.end_time, leg.start_time)}</Typography>

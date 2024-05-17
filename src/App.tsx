@@ -4,6 +4,8 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import React, { useEffect } from "react";
 import { MapRenderProvider } from "./contexts/MapRenderContext";
 
+import { App as cApp } from '@capacitor/app';
+
 import "./App.css";
 
 import { routeTree } from "./routeTree.gen";
@@ -24,6 +26,16 @@ declare module "@tanstack/react-router" {
 }
 
 const App: React.FC = () => {
+  cApp.addListener('backButton', data => {
+    // Handle the back button
+    console.log("Back button pressed");
+    // if there is no history, exit the app
+    if (router.history.index === 0) {
+      cApp.exitApp();
+    }
+    console.log('going back', JSON.stringify(window.history));
+    window.history.go(-1)
+  });
     useEffect(() => {
         async function loadGeolocation() {
             try {
@@ -59,6 +71,7 @@ const App: React.FC = () => {
 
         loadGeolocation();
     }, []);
+    
 
     return (
         <>

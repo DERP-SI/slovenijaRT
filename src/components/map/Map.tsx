@@ -12,7 +12,7 @@ const MapContainer = styled.div`
 
     > div {
         height: calc(100vh);
-    }
+    } 
 `;
 
 function hexToRgb(hex) {
@@ -63,7 +63,9 @@ const Map: React.FC = () => {
         });
 
         // add attribution
-        map.current.addControl(new maplibregl.AttributionControl(), 'top-left');
+        map.current.addControl(new maplibregl.AttributionControl({
+            compact: true,
+        }), 'bottom-left');
 
 
         map.current.addControl(new maplibregl.GeolocateControl({
@@ -71,6 +73,13 @@ const Map: React.FC = () => {
                 enableHighAccuracy: true
             },
             trackUserLocation: true
+        }), 'top-right');
+
+        // add rotation control
+
+        map.current.addControl(new maplibregl.NavigationControl({
+            showCompass: false,
+            visualizePitch: true
         }), 'top-right');
 
         // listen for layer load event

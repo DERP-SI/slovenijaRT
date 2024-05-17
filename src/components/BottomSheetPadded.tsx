@@ -43,7 +43,7 @@ const BottomSheetPadded = ({ children, className }) => {
   const drawerRef = useRef();
 
   const adjustMapHeight = useCallback((newHeight) => {
-    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 40px)`;
+    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 56px)`;
     map.current?.resize();
   }, [map, mapRef]);
 
@@ -154,6 +154,7 @@ const BottomSheetPadded = ({ children, className }) => {
       anchor="bottom"
       open={open}
       hideBackdrop
+      
       onClose={() => {
         setOpen(false);
         cleanUpMap();
@@ -165,7 +166,7 @@ const BottomSheetPadded = ({ children, className }) => {
           transition: theme.transitions.create('height'),
           height: drawerHeight,
           overflow: 'visible',
-          paddingBottom: '40px',
+          paddingBottom: '56px',
         },
       }}
     >

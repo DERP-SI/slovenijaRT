@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">brezavta.si</string>
-    <string name="title_activity_main">brezavta.si</string>
-    <string name="package_name">org.derp.brezavta</string>
-    <string name="custom_url_scheme">org.derp.brezavta</string>
+    <string name="app_name">točen.si</string>
+    <string name="title_activity_main">točen.si</string>
+    <string name="package_name">si.ontime.ontime</string>
+    <string name="custom_url_scheme">si.ontime.ontime</string>
 </resources>

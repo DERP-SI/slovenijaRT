@@ -8,30 +8,42 @@ import MicromobilityLayer from "components/map/MicromobilityLayer";
 import Navbar from "components/Navbar";
 import SpeedDialLookup from "components/SpeedDialLookup";
 import TripVehicleLayer from "src/components/map/TripVehicleLayer";
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { useRouter, useNavigate } from "@tanstack/react-router";
+import BackButton from "src/components/BackButton";
 
 const Root = () => {
-    const style = ``
-    let styles = window.getComputedStyle(document.documentElement)
-    for (let i = 0; i < styles.length; i++) {
-        let name = styles[i]
-        let value = styles.getPropertyValue(name)
-        console.log(`${name}:${value};`);
-    }
-    return (
-        <div style={{style}}>
-            <Map />
-            <Outlet />
-            <Navbar />
-            <SpeedDialLookup />
-            <StopLayer />
-            <PlanLayer />
-            <ParkingLayer />
-            <MicromobilityLayer />
-            <TripVehicleLayer />
-        </div>
-    );
+  const router = useRouter()
+  console.log('router', router)
+  const style = ``
+  const theme = createTheme({
+    palette: {
+      primary: {
+        main: '#2d8e93',
+      },
+      secondary: {
+        main: '#BAE97B',
+      }
+    },
+  });
+  return (
+    <ThemeProvider theme={theme}>
+      <div style={{ style }}>
+        {/* Hacky way to make Appler users happy */}
+        <BackButton />
+        <Map />
+        <Outlet />
+        <Navbar />
+        <StopLayer />
+        <PlanLayer />
+        <ParkingLayer />
+        <MicromobilityLayer />
+        <TripVehicleLayer />
+      </div>
+    </ThemeProvider>
+  );
 };
 
 export const Route = createRootRoute({
-    component: Root,
+  component: Root,
 });

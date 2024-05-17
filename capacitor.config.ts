@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'org.derp.brezavta',
-  appName: 'brezavta.si',
+  appId: 'si.ontime.ontime',
+  appName: 'točen.si',
   webDir: 'dist'
 };
 
