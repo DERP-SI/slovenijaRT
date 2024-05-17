@@ -68,12 +68,12 @@ const Map: React.FC = () => {
         }), 'bottom-left');
 
 
-        map.current.addControl(new maplibregl.GeolocateControl({
-            positionOptions: {
-                enableHighAccuracy: true
-            },
-            trackUserLocation: true
-        }), 'top-right');
+        // disable map rotation using right click + drag
+        map.current.dragRotate.disable();
+
+        // disable map rotation using touch rotation gesture
+        map.current.touchZoomRotate.disableRotation();
+
 
         // add rotation control
 

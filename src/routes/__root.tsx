@@ -14,7 +14,6 @@ import BackButton from "src/components/BackButton";
 
 const Root = () => {
   const router = useRouter()
-  console.log('router', router)
   const style = ``
   const theme = createTheme({
     palette: {
