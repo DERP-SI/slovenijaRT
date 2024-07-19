@@ -46,7 +46,7 @@ function Settings() {
             <Box sx={{ padding: 2 }}>
                 <List disablePadding>
                     <ListItem>
-                        <ListItemText primary={<Typography>{t("točen.si (beta!)")}</Typography>} />
+                        <ListItemText primary={<Typography>{t("brezavta.si (beta!)")}</Typography>} />
                     </ListItem>
                     <Divider />
                     <ListItem>
