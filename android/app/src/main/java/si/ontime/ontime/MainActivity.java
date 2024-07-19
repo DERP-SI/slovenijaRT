@@ -1,4 +1,4 @@
-package org.derp.brezavta;
+package si.ontime.ontime;
 
 import com.getcapacitor.BridgeActivity;
 

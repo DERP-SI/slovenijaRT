@@ -43,13 +43,17 @@ const BottomSheetPadded = ({ children, className }) => {
   const drawerRef = useRef();
 
   const adjustMapHeight = useCallback((newHeight) => {
-    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 40px)`;
+    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 56px)`;
     map.current?.resize();
   }, [map, mapRef]);
 
   const updateDrawerHeight = useCallback((height, isFinal) => {
     const minHeight = 0.1 * window.innerHeight;
-    const closestHeight = [minHeight, 0.2 * window.innerHeight, 0.5 * window.innerHeight, window.innerHeight].reduce(
+    let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
+
+    // "\\d+"
+    heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
+    const closestHeight = [minHeight, 0.2 * window.innerHeight, 0.5 * window.innerHeight, (window.innerHeight - heightSafeArea)].reduce(
       (prev, curr) => Math.abs(curr - height) < Math.abs(prev - height) ? curr : prev
     );
 
@@ -59,11 +63,7 @@ const BottomSheetPadded = ({ children, className }) => {
       'closestHeight:', closestHeight,
       'minHeight:', minHeight
     );
-
-    let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
     console.log('heightSafeArea:', heightSafeArea);
-    // "\\d+"
-    heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
 
     if (isFinal && closestHeight <= minHeight) {
       setOpen(false);
@@ -71,7 +71,7 @@ const BottomSheetPadded = ({ children, className }) => {
       cleanUpMap();
       navigate({ to: '/' });
     } else if (isFinal && closestHeight === window.innerHeight) {
-      setDrawerHeight(`${window.innerHeight - 40 - heightSafeArea}px`);
+      setDrawerHeight(`${window.innerHeight - 56 - heightSafeArea}px`);
     } else {
       setDrawerHeight(`${closestHeight - heightSafeArea}px`);
       adjustMapHeight(closestHeight);
@@ -154,6 +154,7 @@ const BottomSheetPadded = ({ children, className }) => {
       anchor="bottom"
       open={open}
       hideBackdrop
+      
       onClose={() => {
         setOpen(false);
         cleanUpMap();
@@ -165,7 +166,7 @@ const BottomSheetPadded = ({ children, className }) => {
           transition: theme.transitions.create('height'),
           height: drawerHeight,
           overflow: 'visible',
-          paddingBottom: '40px',
+          paddingBottom: '56px',
         },
       }}
     >

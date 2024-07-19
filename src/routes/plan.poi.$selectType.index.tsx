@@ -62,6 +62,7 @@ function SelectPOI() {
       originData: state?.location.state?.originData,
       destinationData: state?.location.state?.destinationData,
       departureTime: state?.location.state?.departureTime,
+      modes: state?.location.state?.modes,
     };
 
     if (selectType === 'origin') {

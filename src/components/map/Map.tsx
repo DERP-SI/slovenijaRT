@@ -12,7 +12,7 @@ const MapContainer = styled.div`
 
     > div {
         height: calc(100vh);
-    }
+    } 
 `;
 
 function hexToRgb(hex) {
@@ -63,14 +63,23 @@ const Map: React.FC = () => {
         });
 
         // add attribution
-        map.current.addControl(new maplibregl.AttributionControl(), 'top-left');
+        map.current.addControl(new maplibregl.AttributionControl({
+            compact: true,
+        }), 'bottom-left');
 
 
-        map.current.addControl(new maplibregl.GeolocateControl({
-            positionOptions: {
-                enableHighAccuracy: true
-            },
-            trackUserLocation: true
+        // disable map rotation using right click + drag
+        map.current.dragRotate.disable();
+
+        // disable map rotation using touch rotation gesture
+        map.current.touchZoomRotate.disableRotation();
+
+
+        // add rotation control
+
+        map.current.addControl(new maplibregl.NavigationControl({
+            showCompass: false,
+            visualizePitch: true
         }), 'top-right');
 
         // listen for layer load event

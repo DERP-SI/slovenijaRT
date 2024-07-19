@@ -67,7 +67,8 @@ function selectType() {
           state: {
             originData: state?.location.state?.originData,
             destinationData: state?.location.state?.destinationData,
-            departureTime: state?.location.state?.departureTime
+            departureTime: state?.location.state?.departureTime,
+            modes: state?.location.state?.modes
           }
         });
       }
@@ -110,7 +111,8 @@ function selectType() {
                   state: {
                     originData: { latitude: center.lat, longitude: center.lng, name: t('Selected location'), type: selectType },
                     destinationData: state?.location.state?.destinationData,
-                    departureTime: state?.location.state?.departureTime
+                    departureTime: state?.location.state?.departureTime,
+                    modes: state?.location.state?.modes
                   }
                 });
               } else {
@@ -119,7 +121,8 @@ function selectType() {
                   state: {
                     originData: state?.location.state?.originData,
                     destinationData: { latitude: center.lat, longitude: center.lng, name: t('Selected location'), type: selectType },
-                    departureTime: state?.location.state?.departureTime
+                    departureTime: state?.location.state?.departureTime,
+                    modes: state?.location.state?.modes
                   }
                 });
               }
@@ -159,7 +162,8 @@ function selectType() {
               state: {
                 originData: location,
                 destinationData: state?.location.state?.destinationData,
-                departureTime: state?.location.state?.departureTime
+                departureTime: state?.location.state?.departureTime,
+                modes: state?.location.state?.modes
               }
             });
           } else {
@@ -168,7 +172,8 @@ function selectType() {
               state: {
                 originData: state?.location.state?.originData,
                 destinationData: location,
-                departureTime: state?.location.state?.departureTime
+                departureTime: state?.location.state?.departureTime,
+                modes: state?.location.state?.modes
               }
             });
           }
@@ -206,7 +211,8 @@ function selectType() {
                 state: {
                   originData: { latitude: result.lat, longitude: result.lon, name: result.label, type: selectType },
                   destinationData: state?.location.state?.destinationData,
-                  departureTime: state?.location.state?.departureTime
+                  departureTime: state?.location.state?.departureTime,
+                  modes: state?.location.state?.modes
                 }
               });
             } else {
@@ -215,7 +221,8 @@ function selectType() {
                 state: {
                   originData: state?.location.state?.originData,
                   destinationData: { latitude: result.lat, longitude: result.lon, name: result.label, type: selectType },
-                  departureTime: state?.location.state?.departureTime
+                  departureTime: state?.location.state?.departureTime,
+                  modes: state?.location.state?.modes
                 }
               });
             }

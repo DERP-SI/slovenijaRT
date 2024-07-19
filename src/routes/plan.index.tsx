@@ -26,6 +26,10 @@ import AlertDrawer from 'src/components/AlertDrawer';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
 
 import HomeIcon from '@mui/icons-material/Home';
@@ -36,6 +40,10 @@ import StarIcon from '@mui/icons-material/Star';
 
 import { useTranslation } from 'react-i18next';
 import DepartureTime from 'src/components/DepartureTime';
+import { IconButton, Tooltip } from '@mui/material';
+
+import { useTheme } from '@mui/material/styles';
+
 
 interface PlanProps {
   mode: string
@@ -87,6 +95,10 @@ function Plan() {
     type: 'DEPART'
   });
 
+  const theme = useTheme();
+
+  const [modes, setModes] = useState<string[]>(['TRANSIT', 'WALK']);
+
   console.debug('passed context:', state?.location?.state)
 
   const [pois, setPois] = useState<Poi[]>([
@@ -121,6 +133,7 @@ function Plan() {
         originData: origin,
         destinationData: destination,
         departureTime: departureTime,
+        modes: modes
       }
     });
   }
@@ -155,6 +168,10 @@ function Plan() {
         type: 'DEPART'
       });
     }
+
+    if (state?.location.state?.modes) {
+      setModes(state.location.state.modes);
+    }
   }, [state]);
 
   useEffect(() => {
@@ -162,7 +179,7 @@ function Plan() {
       setRedirected(true);
       //console.log('redirecting', origin, destination, departureTime);
       navigate({
-        to: `/plan/TRANSIT,WALK/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.type}/null` // this is a very bad hack, forgive me
+        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.type}/null` // this is a very bad hack, forgive me
       });
     }
   }
@@ -215,6 +232,14 @@ function Plan() {
     setDepartureTime(newTime);
   }
 
+  const handleModeToggle = (mode) => {
+    if (modes.includes(mode)) {
+      setModes(modes.filter((m) => m !== mode));
+    } else {
+      setModes([...modes, mode]);
+    }
+    console.log('modes', modes);
+  };
 
   return (
     <BottomSheetPadded>
@@ -249,6 +274,67 @@ function Plan() {
           />
         </ListItem>
         <ListItem>
+          {/* icons for modes - transit, walk, rented car, rented bike */}
+          <Stack direction="row" spacing={3} sx={{ width: '100%', justifyContent: 'center' }}>
+          <Tooltip title={t('Transit')}>
+          <IconButton
+            onClick={() => handleModeToggle('TRANSIT')}
+            sx={{
+              backgroundColor: modes.includes('TRANSIT') ? theme.palette.primary.main : 'default',
+              color: modes.includes('TRANSIT') ? '#fff' : theme.palette.text.primary,
+              '&:hover': {
+                backgroundColor: modes.includes('TRANSIT') ? theme.palette.primary.dark : theme.palette.action.hover,
+              },
+            }}
+          >
+            <DirectionsBusIcon />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={t('Walk')}>
+          <IconButton
+            onClick={() => handleModeToggle('WALK')}
+            sx={{
+              backgroundColor: modes.includes('WALK') ? theme.palette.primary.main : 'default',
+              color: modes.includes('WALK') ? '#fff' : theme.palette.text.primary,
+              '&:hover': {
+                backgroundColor: modes.includes('WALK') ? theme.palette.primary.dark : theme.palette.action.hover,
+              },
+            }}
+          >
+            <DirectionsWalkIcon />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={t('Bike')}>
+          <IconButton
+            onClick={() => handleModeToggle('BICYCLE')}
+            sx={{
+              backgroundColor: modes.includes('BICYCLE') ? theme.palette.primary.main : 'default',
+              color: modes.includes('BICYCLE') ? '#fff' : theme.palette.text.primary,
+              '&:hover': {
+                backgroundColor: modes.includes('BICYCLE') ? theme.palette.primary.dark : theme.palette.action.hover,
+              },
+            }}
+          >
+            <DirectionsBikeIcon />
+          </IconButton>
+        </Tooltip>
+        {/*<Tooltip title={t('Car')}>
+          <IconButton
+            onClick={() => handleModeToggle('CAR')}
+            sx={{
+              backgroundColor: modes.includes('CAR') ? theme.palette.primary.main : 'default',
+              color: modes.includes('CAR') ? '#fff' : theme.palette.text.primary,
+              '&:hover': {
+                backgroundColor: modes.includes('CAR') ? theme.palette.primary.dark : theme.palette.action.hover,
+              },
+            }}
+          >
+            <DirectionsCarIcon />
+          </IconButton>
+          </Tooltip>*/}
+      </Stack>
+        </ListItem>
+        <ListItem>
           <DepartureTime value={departureTime}
             onChange={handleDepartureTimeChange} />
         </ListItem>
@@ -272,7 +358,7 @@ function Plan() {
                     let coords = position.coords;
                     console.log('coords', coords, 'poi', poi);
                     navigate({
-                      to: `/plan/TRANSIT,WALK/${coords.longitude},${coords.latitude};${poi.data.lon},${poi.data.lat}/${departureTime.datetime}/${departureTime.type}/null`
+                      to: `/plan/${modes.join(',')}/${coords.longitude},${coords.latitude};${poi.data.lon},${poi.data.lat}/${departureTime.datetime}/${departureTime.type}/null`
                     });
                   });            
                 } else {
