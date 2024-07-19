@@ -2,12 +2,11 @@ import React, { useEffect, useState, useContext } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useStopsServiceListStopsStopsGet } from "src/generated/brezavta/queries";
 import { useNavigate } from "@tanstack/react-router";
-import { Stop } from "src/generated/brezavta/requests";
 import maplibregl from "maplibre-gl";
 
 // Load required images
 function loadImages(map) {
-    const images = ["ijpp_rail", "ijpp_bus", "lpp_bus", "marprom_bus"];
+    const images = ["ijpp_rail", "ijpp_bus", "lpp_bus", "marprom_bus", "celebus_bus"];
     images.forEach(async (iconName) => {
         if (!map.hasImage(iconName)) {
             const url = `/icons/${iconName}.png`;
@@ -95,17 +94,25 @@ const setData = (map, stops, agency, navigate) => {
         });
     }
 
+    // Function to add random error to coordinates
+    const addRandomError = (coord) => {
+        const randomFactor = 0.00007; // Adjust this value to set the amount of error
+        return coord + (Math.random() - 0.5) * randomFactor;
+    };
+
     // Set the GeoJSON data for the source
     map.getSource(circleLayerId).setData({
         type: "FeatureCollection",
         features: stops.map((stop) => {
             // Explicitly define all properties to avoid undefined errors
             const { lat, lon, name, gtfs_id, type, background_color, icon_color } = stop;
+            const adjustedLat = agency === "CELEBUS" ? addRandomError(lat) : lat;
+            const adjustedLon = agency === "CELEBUS" ? addRandomError(lon) : lon;
             return {
                 type: "Feature",
                 geometry: {
                     type: "Point",
-                    coordinates: [lon, lat],
+                    coordinates: [adjustedLon, adjustedLat],
                 },
                 properties: {
                     name,
@@ -154,7 +161,7 @@ const StopLayer = () => {
 
         loadImages(map.current); // Ensure icons are loaded
 
-        const uniqueAgencyIDs = ["LPP", "IJPP", "MARPROM"];
+        const uniqueAgencyIDs = ["LPP", "IJPP", "MARPROM", "CELEBUS"];
 
         if (map.current.isStyleLoaded()) {
             console.log("Map style is loaded.");
