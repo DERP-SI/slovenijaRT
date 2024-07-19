@@ -23,8 +23,8 @@ const BackButton = () => {
   const styles = {
     backButton: {
       position: 'fixed',
-      top: '10px',
-      left: '10px',
+      top: 'calc(env(safe-area-inset-top) + 10px)',
+      left: 'calc(env(safe-area-inset-left) + 10px)',
       zIndex: 1000,
       backgroundColor: theme.palette.primary.main,
       color: '#fff',
