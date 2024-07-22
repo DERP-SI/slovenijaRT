@@ -51,9 +51,9 @@ function formatTime(seconds_arrival, seconds_departure, format, t) {
 
         var dt = `${minutes} min`;
     } else if (format === 'delay') {
-      if (Math.abs(seconds_arrival) <= 59) {
+      if (Math.abs(seconds_arrival) <= 29) {
         return '';
-      } else if (seconds_arrival >= 60) {
+      } else if (seconds_arrival >= 30) {
         return `+${Math.ceil(seconds_arrival / 60)} min`;
       } else {
         return `-${Math.ceil(Math.abs(seconds_arrival) / 60)} min`;
