@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'si.ontime.ontime',
-  appName: 'brezavta.si',
+  appName: 'točen.si',
   webDir: 'dist'
 };
 
