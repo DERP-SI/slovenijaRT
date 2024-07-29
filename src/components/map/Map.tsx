@@ -39,16 +39,6 @@ const Map: React.FC = () => {
 
         let center = [14.505751, 46.056946];
 
-        // try to get current user location
-        navigator.geolocation.getCurrentPosition((position) => {
-            center = [position.coords.longitude, position.coords.latitude];
-            console.log('center', center);
-        },
-        (error) => {
-            console.error('Error getting location', error);
-        }
-        );
-
         map.current = new maplibregl.Map({
             container: mapRef.current,
             style: "https://tiles.tracking.party/maps/streets-v2/style.json",
@@ -61,6 +51,8 @@ const Map: React.FC = () => {
             dragRotate: false,
             touchZoomRotate: true,
         });
+
+
 
         // add attribution
         map.current.addControl(new maplibregl.AttributionControl({
@@ -79,8 +71,29 @@ const Map: React.FC = () => {
 
         map.current.addControl(new maplibregl.NavigationControl({
             showCompass: false,
-            visualizePitch: true
+            visualizePitch: true,
         }), 'top-right');
+
+        map.current.addControl(new maplibregl.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: true
+            },
+            trackUserLocation: true
+        })
+            , 'top-right')
+
+        // try to get current user location
+        navigator.geolocation.getCurrentPosition((position) => {
+            center = [position.coords.longitude, position.coords.latitude];
+            console.log('center', center);
+            map.current.setCenter(center);
+        },
+            (error) => {
+                console.error('Error getting location', error);
+
+            }
+        );
+
 
         // listen for layer load event
         map.current.on("styledata", (e) => {
@@ -142,57 +155,57 @@ const Map: React.FC = () => {
 
 
         }); // hides all transit related POIs
-    const createPulsingDot = () => {
-        const size = 250;
-        return {
-            width: size,
-            height: size,
-            data: new Uint8Array(size * size * 4),
-            onAdd: function () {
-                const canvas = document.createElement('canvas');
-                canvas.width = this.width;
-                canvas.height = this.height;
-                this.context = canvas.getContext('2d');
-            },
-            render: function () {
-                const duration = 1000;
-                const t = (performance.now() % duration) / duration;
-                const radius = (size / 2) * 0.3;
-                const outerRadius = (size / 2) * 0.7 * t + radius;
-                const context = this.context;
+        const createPulsingDot = () => {
+            const size = 250;
+            return {
+                width: size,
+                height: size,
+                data: new Uint8Array(size * size * 4),
+                onAdd: function () {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = this.width;
+                    canvas.height = this.height;
+                    this.context = canvas.getContext('2d');
+                },
+                render: function () {
+                    const duration = 1000;
+                    const t = (performance.now() % duration) / duration;
+                    const radius = (size / 2) * 0.3;
+                    const outerRadius = (size / 2) * 0.7 * t + radius;
+                    const context = this.context;
 
-                context.clearRect(0, 0, this.width, this.height);
-                context.beginPath();
-                context.arc(this.width / 2, this.height / 2, outerRadius, 0, Math.PI * 2);
-                context.fillStyle = `rgba(255, 200, 200, ${1 - t})`; // Default light red color
-                context.fill();
+                    context.clearRect(0, 0, this.width, this.height);
+                    context.beginPath();
+                    context.arc(this.width / 2, this.height / 2, outerRadius, 0, Math.PI * 2);
+                    context.fillStyle = `rgba(255, 200, 200, ${1 - t})`; // Default light red color
+                    context.fill();
 
-                context.beginPath();
-                context.arc(this.width / 2, this.height / 2, radius, 0, Math.PI * 2);
-                context.fillStyle = 'white'; // Default darker red color
-                context.strokeStyle = 'white';
-                context.lineWidth = 2 + 4 * (1 - t);
-                context.fill();
-                context.stroke();
+                    context.beginPath();
+                    context.arc(this.width / 2, this.height / 2, radius, 0, Math.PI * 2);
+                    context.fillStyle = 'white'; // Default darker red color
+                    context.strokeStyle = 'white';
+                    context.lineWidth = 2 + 4 * (1 - t);
+                    context.fill();
+                    context.stroke();
 
-                this.data = context.getImageData(0, 0, this.width, this.height).data;
-                map.current.triggerRepaint();
-                return true;
-            }
+                    this.data = context.getImageData(0, 0, this.width, this.height).data;
+                    map.current.triggerRepaint();
+                    return true;
+                }
+            };
         };
-    };
 
-    map.current.addImage('pulsing-dot', createPulsingDot(), { pixelRatio: 5, sdf: true });
+        map.current.addImage('pulsing-dot', createPulsingDot(), { pixelRatio: 5, sdf: true });
 
-});
+    });
 
-return (
-    <>
-        <MapContainer>
-            <div ref={mapRef} className="map-container" />
-        </MapContainer>
-    </>
-);
+    return (
+        <>
+            <MapContainer>
+                <div ref={mapRef} className="map-container" />
+            </MapContainer>
+        </>
+    );
 };
 
 export default Map;
