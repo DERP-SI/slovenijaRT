@@ -40,17 +40,47 @@ interface BottomSheetPaddedProps {
 
 const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, className }) => {
   const navigate = useNavigate();
-  const theme = useTheme();
-  const [open, setOpen] = useState(true);
 
-  const drawerRef = useRef<HTMLDivElement>(null);
   const { map, mapRef } = useContext(MapRenderContext);
+  const bottomSheetRef = useRef<Element>();
 
   // RESIZING SHIT
 
-  const [height, setHeight] = useState(200)
-  const [isResizing, setIsResizing] = useState(false)
+  const [height, setHeight] = useState(50)
   const lastY = useRef<number | null>(null)
+
+  function resize(e: MouseEvent) {
+    if (!lastY.current) {
+      lastY.current = e.clientY
+      return
+    }
+
+    const delta = e.clientY - lastY.current!
+    lastY.current = e.clientY
+
+    // Set new height based on the current height
+    setHeight((h) =>{
+      let nh = h - (delta / window.innerHeight)*100;
+      // When under 10 %, snap to 0
+      if (nh < 10)
+        nh = 0;
+      return Math.min(100, nh)
+    })
+  }
+
+  // TODO: WHY DOESN'T THIS RUN?????
+  useEffect(() => {
+    console.debug("height", height)
+    if (height == 0) {
+      navigate({
+        to: '/',
+      });
+    }
+  }, [setHeight])
+
+  // Bind events
+
+  const [isResizing, setIsResizing] = useState(false)
 
   const enableResize = useCallback(() => {
     setIsResizing(true)
@@ -63,25 +93,11 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     document.removeEventListener('mousemove', resize)
   }, [setIsResizing])
 
-
-  function resize(e: MouseEvent) {
-      if (!lastY.current) {
-        console.log('setting lastY', e.clientY)
-        lastY.current = e.clientY
-        return
-      }
-
-      const delta = e.clientY - lastY.current!
-      setHeight((h) => h - delta)
-      lastY.current = e.clientY
-    }
-
-  // Bind events
   useEffect(() => {
-    document.addEventListener('mousedown', enableResize);
+    bottomSheetRef.current?.addEventListener('mousedown', enableResize);
     document.addEventListener('mouseup', disableResize)
     return () => {
-      document.removeEventListener('mousedown', disableResize);
+      bottomSheetRef.current?.removeEventListener('mousedown', disableResize);
       document.removeEventListener('mouseup', disableResize)
     }
   }, [])
@@ -101,15 +117,15 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       //console.log('layer', layer.id);
       if (cleanable_layers.includes(layer.id)) {
         //console.log('removing layer', layer.id);
-        map?.current.removeLayer(layer.id);
+        map?.current!.removeLayer(layer.id);
         // remove source with the same id
-        map?.current.removeSource(layer.id);
+        map?.current!.removeSource(layer.id);
       }
     });
     let cleanable_sources = ['planView', 'planVehicleLocations']
     cleanable_sources.forEach((source) => {
-      if (map?.current.getSource(source)) {
-        map?.current.getSource(source).setData({
+      if (map?.current!.getSource(source)) {
+        map.current.getSource(source).setData({
           type: 'FeatureCollection',
           features: []
         });
@@ -117,50 +133,16 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
     });
   }
 
-  // Make the map clickable behind the drawer
-
-  useEffect(() => {
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.addedNodes.length) {
-          document.querySelectorAll('div[role="presentation"]').forEach(backdrop => {
-            // if it has the id 'speedDialLookup' then don't set the position to unset
-            if (backdrop.id === 'speedDialLookup') return;
-            backdrop.style.position = 'unset';
-          });
-        }
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
-
-
   return (
-    <Drawer
-      anchor="bottom"
-      open={open}
-      hideBackdrop
-      onClose={() => {
-        // set map height to 100vh
-        //console.log('setting map height to 100vh')
-        console.log('Going back')
-        setOpen(false)
-        // navigate to /
-        navigate({
-          to: '/',
-        });
+    <div
+      ref={bottomSheetRef}
+      style={{
+        position: 'absolute',
+        bottom: 0,
+        width: '100%',
+        height: height + '%',
+        background: 'white',
       }}
-      PaperProps={{
-        ref: drawerRef,
-        sx: {
-          transition: theme.transitions.create('height'),
-          height: height,
-          overflow: 'visible',
-          paddingBottom: '40px',
-        }
-      }}
-      sx={{ display: 'flex', flexDirection: 'column' }}
     >
       <PullerBackground>
         <Puller />
@@ -168,7 +150,7 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       <Box sx={{ width: 'auto', py: 2, overflowY: 'auto' }} className={className}>
         {children}
       </Box>
-    </Drawer>
+    </div>
   );
 };
 
