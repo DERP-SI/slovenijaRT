@@ -150,6 +150,8 @@ const BottomSheetPadded = ({ children, className }) => {
     setIsResizing(true)
     document.addEventListener('mousemove', resize)
     document.addEventListener('touchmove', resize)
+    // Disabling mouse events on the map makes the resize lag less
+    mapRef!.current!.style.pointerEvents = 'none'
   }, [setIsResizing])
 
   const disableResize = useCallback(() => {
@@ -157,6 +159,7 @@ const BottomSheetPadded = ({ children, className }) => {
     lastY.current = null
     document.removeEventListener('mousemove', resize)
     document.removeEventListener('touchmove', resize)
+    mapRef!.current!.style.pointerEvents = ''
   }, [setIsResizing])
 
   useEffect(() => {
