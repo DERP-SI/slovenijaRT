@@ -18,10 +18,10 @@ const Root = () => {
   const theme = createTheme({
     palette: {
       primary: {
-        main: '#2d8e93',
+        main: import.meta.env.VITE_THEME_COLOR_PRIMARY,
       },
       secondary: {
-        main: '#BAE97B',
+        main: import.meta.env.VITE_THEME_COLOR_SECONDARY,
       }
     },
   });

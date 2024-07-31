@@ -99,7 +99,7 @@ function Plan() {
 
   const [modes, setModes] = useState<string[]>(['TRANSIT', 'WALK']);
 
-  console.debug('passed context:', state?.location?.state)
+  // console.debug('passed context:', state?.location?.state)
 
   const [pois, setPois] = useState<Poi[]>([
     {
