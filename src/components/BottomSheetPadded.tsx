@@ -49,14 +49,15 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   const [height, setHeight] = useState(50)
   const lastY = useRef<number | null>(null)
 
-  function resize(e: MouseEvent) {
+  function resize(e: MouseEvent | TouchEvent) {
+    let clientY = e instanceof MouseEvent ? e.clientY : e.touches[0].clientY;
     if (!lastY.current) {
-      lastY.current = e.clientY
+      lastY.current = clientY
       return
     }
 
-    const delta = e.clientY - lastY.current!
-    lastY.current = e.clientY
+    const delta = clientY - lastY.current!
+    lastY.current = clientY
 
     // Set new height based on the current height
     setHeight((h) =>{
@@ -85,20 +86,27 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
   const enableResize = useCallback(() => {
     setIsResizing(true)
     document.addEventListener('mousemove', resize)
+    document.addEventListener('touchmove', resize)
   }, [setIsResizing])
 
   const disableResize = useCallback(() => {
     setIsResizing(false)
     lastY.current = null
     document.removeEventListener('mousemove', resize)
+    document.removeEventListener('touchmove', resize)
   }, [setIsResizing])
 
   useEffect(() => {
     bottomSheetRef.current?.addEventListener('mousedown', enableResize);
+    bottomSheetRef.current?.addEventListener('touchstart', enableResize);
     document.addEventListener('mouseup', disableResize)
+    document.addEventListener('touchend', disableResize)
     return () => {
+      disableResize() 
       bottomSheetRef.current?.removeEventListener('mousedown', disableResize);
+      bottomSheetRef.current?.removeEventListener('touchstart', disableResize);
       document.removeEventListener('mouseup', disableResize)
+      document.removeEventListener('touchend', disableResize)
     }
   }, [])
 
@@ -138,10 +146,13 @@ const BottomSheetPadded: React.FC<BottomSheetPaddedProps> = ({ children, classNa
       ref={bottomSheetRef}
       style={{
         position: 'absolute',
-        bottom: 0,
+        bottom: 56,  // Offset for bottom nav height
         width: '100%',
-        height: height + '%',
+        height: 'calc(' + height + '% - 56px)',
         background: 'white',
+        zIndex: 3,
+        display: "flex",
+        flexDirection: "column"
       }}
     >
       <PullerBackground>
