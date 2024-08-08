@@ -42,80 +42,160 @@ const BottomSheetPadded = ({ children, className }) => {
   const [drawerHeight, setDrawerHeight] = useState(`${window.innerHeight / 2}px`);
   const drawerRef = useRef();
 
-  const adjustMapHeight = useCallback((newHeight) => {
-    mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 56px)`;
-    map.current?.resize();
-  }, [map, mapRef]);
+  // const adjustMapHeight = useCallback((newHeight) => {
+  //   mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 56px)`;
+  //   map.current?.resize();
+  // }, [map, mapRef]);
 
-  const updateDrawerHeight = useCallback((height, isFinal) => {
-    const minHeight = 0.1 * window.innerHeight;
-    let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
+  // const updateDrawerHeight = useCallback((height, isFinal) => {
+  //   const minHeight = 0.1 * window.innerHeight;
+  //   let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
 
-    // "\\d+"
-    heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
-    const closestHeight = [minHeight, 0.2 * window.innerHeight, 0.5 * window.innerHeight, (window.innerHeight - heightSafeArea)].reduce(
-      (prev, curr) => Math.abs(curr - height) < Math.abs(prev - height) ? curr : prev
-    );
+  //   // "\\d+"
+  //   heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
+  //   const closestHeight = [minHeight, 0.2 * window.innerHeight, 0.5 * window.innerHeight, (window.innerHeight - heightSafeArea)].reduce(
+  //     (prev, curr) => Math.abs(curr - height) < Math.abs(prev - height) ? curr : prev
+  //   );
 
-    console.log(
-      'height:', height,
-      'isFinal:', isFinal,
-      'closestHeight:', closestHeight,
-      'minHeight:', minHeight
-    );
-    console.log('heightSafeArea:', heightSafeArea);
+  //   console.log(
+  //     'height:', height,
+  //     'isFinal:', isFinal,
+  //     'closestHeight:', closestHeight,
+  //     'minHeight:', minHeight
+  //   );
+  //   console.log('heightSafeArea:', heightSafeArea);
 
-    if (isFinal && closestHeight <= minHeight) {
-      setOpen(false);
-      setDrawerHeight(0);
-      cleanUpMap();
-      navigate({ to: '/' });
-    } else if (isFinal && closestHeight === window.innerHeight) {
-      setDrawerHeight(`${window.innerHeight - 56 - heightSafeArea}px`);
-    } else {
-      setDrawerHeight(`${closestHeight - heightSafeArea}px`);
-      adjustMapHeight(closestHeight);
+  //   if (isFinal && closestHeight <= minHeight) {
+  //     setOpen(false);
+  //     setDrawerHeight(0);
+  //     cleanUpMap();
+  //     navigate({ to: '/' });
+  //   } else if (isFinal && closestHeight === window.innerHeight) {
+  //     setDrawerHeight(`${window.innerHeight - 56 - heightSafeArea}px`);
+  //   } else {
+  //     setDrawerHeight(`${closestHeight - heightSafeArea}px`);
+  //     adjustMapHeight(closestHeight);
+  //   }
+  // }, [adjustMapHeight, navigate]);
+
+  // const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
+  //   const eventType = isTouchEvent ? 'touchmove' : 'mousemove';
+  //   const endEventType = isTouchEvent ? 'touchend' : 'mouseup';
+  //   let height = startHeight;
+
+  //   const handleMove = (event) => {
+  //     const clientY = isTouchEvent ? event.touches[0].clientY : event.clientY;
+  //     height = window.innerHeight - clientY;
+  //     console.log('height:', height,
+  //                 'window.innerHeight:', window.innerHeight,
+  //                 'clientY:', clientY);
+  //     setDrawerHeight(`${Math.max(height, 0)}px`);
+  //     adjustMapHeight(height);
+  //   };
+
+  //   const handleEnd = () => {
+  //     updateDrawerHeight(height, true);
+  //     document.removeEventListener(eventType, handleMove);
+  //     document.removeEventListener(endEventType, handleEnd);
+  //   };
+
+  //   document.addEventListener(eventType, handleMove);
+  //   document.addEventListener(endEventType, handleEnd);
+  // }, [adjustMapHeight, updateDrawerHeight]);
+
+
+  const bottomSheetRef = useRef<Element>();
+  const pullerRef = useRef<Element>();
+
+  // RESIZING SHIT
+
+  const [height, setHeight] = useState(50)
+  const lastY = useRef<number | null>(null)
+
+  function resize(e: MouseEvent | TouchEvent) {
+    let clientY = e instanceof MouseEvent ? e.clientY : e.touches[0].clientY;
+    if (!lastY.current) {
+      lastY.current = clientY
+      return
     }
-  }, [adjustMapHeight, navigate]);
 
-  const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
-    const eventType = isTouchEvent ? 'touchmove' : 'mousemove';
-    const endEventType = isTouchEvent ? 'touchend' : 'mouseup';
-    let height = startHeight;
+    const delta = clientY - lastY.current!
+    lastY.current = clientY
 
-    const handleMove = (event) => {
-      const clientY = isTouchEvent ? event.touches[0].clientY : event.clientY;
-      height = window.innerHeight - clientY;
-      console.log('height:', height,
-                  'window.innerHeight:', window.innerHeight,
-                  'clientY:', clientY);
-      setDrawerHeight(`${Math.max(height, 0)}px`);
-      adjustMapHeight(height);
-    };
+    // Set new height based on the current height
+    setHeight((h) =>{
+      let nh = h - (delta / window.innerHeight)*100;
+      // When under 10 %, snap to 0
+      if (nh < 10)
+        nh = 0;
+      return Math.min(100, nh)
+    })
+  }
 
-    const handleEnd = () => {
-      updateDrawerHeight(height, true);
-      document.removeEventListener(eventType, handleMove);
-      document.removeEventListener(endEventType, handleEnd);
-    };
+  // TODO: WHY DOESN'T THIS RUN?????
+  useEffect(() => {
+    console.debug("height", height)
+    if (height == 0) {
+      navigate({
+        to: '/',
+      });
+    }
+  }, [setHeight])
 
-    document.addEventListener(eventType, handleMove);
-    document.addEventListener(endEventType, handleEnd);
-  }, [adjustMapHeight, updateDrawerHeight]);
+  // Bind events
+
+  const [isResizing, setIsResizing] = useState(false)
+
+  const enableResize = useCallback(() => {
+    setIsResizing(true)
+    document.addEventListener('mousemove', resize)
+    document.addEventListener('touchmove', resize)
+    // Disabling mouse events on the map makes the resize lag less
+    mapRef!.current!.style.pointerEvents = 'none'
+  }, [setIsResizing])
+
+  const disableResize = useCallback(() => {
+    setIsResizing(false)
+    lastY.current = null
+    document.removeEventListener('mousemove', resize)
+    document.removeEventListener('touchmove', resize)
+    mapRef!.current!.style.pointerEvents = ''
+  }, [setIsResizing])
 
   useEffect(() => {
-    // Set drawer height on open/close
-    adjustMapHeight(parseInt(drawerHeight, 10));
-  }, [adjustMapHeight, drawerHeight]);
+    pullerRef.current?.addEventListener('mousedown', enableResize);
+    pullerRef.current?.addEventListener('touchstart', enableResize);
+    document.addEventListener('mouseup', disableResize)
+    document.addEventListener('touchend', disableResize)
+    return () => {
+      disableResize() 
+      pullerRef.current?.removeEventListener('mousedown', disableResize);
+      pullerRef.current?.removeEventListener('touchstart', disableResize);
+      document.removeEventListener('mouseup', disableResize)
+      document.removeEventListener('touchend', disableResize)
+    }
+  }, [])
 
-  const cleanUpMap = useCallback(() => {
-    if (!map.current?.getStyle()) return;
 
-    const removableLayers = [];
-    removableLayers.forEach((layer) => {
-      if (map.current.getLayer(layer)) {
-        map.current.removeLayer(layer);
-        map.current.removeSource(layer);
+  // When drawer opens, clean up the map
+  // TODO: move this somewhere more sensible or just manage map state properly
+
+  // useEffect(() => {
+  //   // Set drawer height on open/close
+  //   adjustMapHeight(parseInt(drawerHeight, 10));
+  // }, [adjustMapHeight, drawerHeight]);
+
+
+  const cleanUpMap = () => {
+    if (!map || !map.current || !map.current.getStyle()) return;
+    let cleanable_layers = ['trip-polyline', 'vehicles']
+    map?.current.getStyle().layers.forEach((layer) => {
+      //console.log('layer', layer.id);
+      if (cleanable_layers.includes(layer.id)) {
+        //console.log('removing layer', layer.id);
+        map?.current!.removeLayer(layer.id);
+        // remove source with the same id
+        map?.current!.removeSource(layer.id);
       }
     });
     const cleanable_sources = ['planView', 'planVehicleLocations', 'tripPolyline', 'vehicles']
@@ -130,56 +210,30 @@ const BottomSheetPadded = ({ children, className }) => {
         console.log('source not found:', source);
       }
     });
-  }, [map]);
+  }
 
-  useEffect(() => {
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.addedNodes.length) {
-          document.querySelectorAll('div[role="presentation"]').forEach((backdrop) => {
-            if (backdrop.id !== 'speedDialLookup') {
-              backdrop.style.position = 'unset';
-            }
-          });
-        }
-      });
-    });
-    cleanUpMap();
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <Drawer
-      anchor="bottom"
-      open={open}
-      hideBackdrop
-      
-      onClose={() => {
-        setOpen(false);
-        cleanUpMap();
-        navigate({ to: '/' });
-      }}
-      PaperProps={{
-        ref: drawerRef,
-        sx: {
-          transition: theme.transitions.create('height'),
-          height: drawerHeight,
-          overflow: 'visible',
-          paddingBottom: '56px',
-        },
+    <div
+      ref={bottomSheetRef}
+      style={{
+        position: 'absolute',
+        bottom: 56,  // Offset for bottom nav height
+        width: '100%',
+        height: 'calc(' + height + '% - 56px)',
+        background: 'white',
+        zIndex: 3,
+        display: "flex",
+        flexDirection: "column"
       }}
     >
-      <PullerBackground 
-        onMouseDown={(e) => handleDrag(e.clientY, window.innerHeight - drawerRef.current.getBoundingClientRect().top, false)} 
-        onTouchStart={(e) => handleDrag(e.touches[0].clientY, window.innerHeight - drawerRef.current.getBoundingClientRect().top, true)}
-      >
+      <PullerBackground ref={pullerRef}>
         <Puller />
       </PullerBackground>
       <Box sx={{ py: 2, overflowY: 'auto' }} className={className}>
         {children}
       </Box>
-    </Drawer>
+    </div>
   );
 };
 
