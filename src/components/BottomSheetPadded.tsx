@@ -139,6 +139,7 @@ const BottomSheetPadded = ({ children, className }) => {
   useEffect(() => {
     console.debug("height", height)
     if (height == 0) {
+      cleanUpMap();
       navigate({
         to: '/',
       });
