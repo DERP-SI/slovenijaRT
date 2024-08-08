@@ -42,10 +42,12 @@ const BottomSheetPadded = ({ children, className }) => {
   const [drawerHeight, setDrawerHeight] = useState(`${window.innerHeight / 2}px`);
   const drawerRef = useRef();
 
-  // const adjustMapHeight = useCallback((newHeight) => {
-  //   mapRef.current.style.height = `calc(100vh - ${newHeight}px - env(safe-area-inset-bottom) - 56px)`;
-  //   map.current?.resize();
-  // }, [map, mapRef]);
+  const adjustMapHeight = useCallback((newHeight) => {
+    console.log('newHeight:', newHeight);
+    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom) ${['0vh', '0px'].includes(newHeight) ? ' - 56px' : ''})`;
+    map.current?.resize();
+  }, [map, mapRef]);
+
 
   // const updateDrawerHeight = useCallback((height, isFinal) => {
   //   const minHeight = 0.1 * window.innerHeight;
@@ -128,6 +130,7 @@ const BottomSheetPadded = ({ children, className }) => {
       // When under 10 %, snap to 0
       if (nh < 10)
         nh = 0;
+      adjustMapHeight(`${Math.min(100, nh)}vh`);
       return Math.min(100, nh)
     })
   }
@@ -140,7 +143,14 @@ const BottomSheetPadded = ({ children, className }) => {
         to: '/',
       });
     }
-  }, [setHeight])
+  }, [height])
+
+  // On open set map height accordingly
+  useEffect(() => {
+    let newHeight = '50vh'
+    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom) ${['0vh', '0px'].includes(newHeight) ? ' - 56px' : ''})`;
+    map.current?.resize();
+  }, []);
 
   // Bind events
 
