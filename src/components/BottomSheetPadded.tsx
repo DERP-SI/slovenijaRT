@@ -44,7 +44,7 @@ const BottomSheetPadded = ({ children, className }) => {
 
   const adjustMapHeight = useCallback((newHeight) => {
     console.log('newHeight:', newHeight);
-    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom) ${['0vh', '0px'].includes(newHeight) ? ' - 56px' : ''})`;
+    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom))`;
     map.current?.resize();
   }, [map, mapRef]);
 
@@ -129,16 +129,15 @@ const BottomSheetPadded = ({ children, className }) => {
       let nh = h - (delta / window.innerHeight)*100;
       // When under 10 %, snap to 0
       if (nh < 10)
-        nh = 0;
+        nh = 0
       adjustMapHeight(`${Math.min(100, nh)}vh`);
       return Math.min(100, nh)
     })
   }
 
-  // TODO: WHY DOESN'T THIS RUN?????
   useEffect(() => {
-    console.debug("height", height)
     if (height == 0) {
+      adjustMapHeight('56px')
       cleanUpMap();
       navigate({
         to: '/',
@@ -149,7 +148,7 @@ const BottomSheetPadded = ({ children, className }) => {
   // On open set map height accordingly
   useEffect(() => {
     let newHeight = '50vh'
-    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom) ${['0vh', '0px'].includes(newHeight) ? ' - 56px' : ''})`;
+    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom))`;
     map.current?.resize();
   }, []);
 

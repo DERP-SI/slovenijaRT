@@ -19,4 +19,8 @@ export default defineConfig({
             generated: "/src/generated",
         },
     },
+    server: {
+        host: true, // This will enable LAN access, by allowing the server to listen on all addresses, including LAN.
+        port: 5173, // You can specify the port you want the server to run on.
+    },
 });

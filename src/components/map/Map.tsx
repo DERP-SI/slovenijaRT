@@ -8,10 +8,10 @@ import styled from "@emotion/styled";
 const MapContainer = styled.div`
     position: absolute;
     width: 100%;
-    height: calc(100vh);
+    height: calc(100vh - 56px);
 
     > div {
-        height: calc(100vh);
+        height: calc(100vh - 56px);
     } 
 `;
 
@@ -81,6 +81,16 @@ const Map: React.FC = () => {
             showCompass: false,
             visualizePitch: true
         }), 'top-right');
+
+
+        // add geolocate control
+        map.current.addControl(new maplibregl.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: true
+            },
+            trackUserLocation: true,
+            showUserLocation: true
+        }));
 
         // listen for layer load event
         map.current.on("styledata", (e) => {
