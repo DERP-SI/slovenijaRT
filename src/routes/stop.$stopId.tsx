@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useEffect, useState, useContext } from "react";
 import { DateTime } from "luxon";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
+import AutomaticSheet from "src/components/AutomaticSheet";
 import { CircularProgress, Box, Typography, Divider, ToggleButton, ToggleButtonGroup, List, ListItem, Chip, Stack, OutlinedInput } from "@mui/material";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
@@ -117,16 +117,16 @@ function Stop() {
 
   if (loading) {
     return (
-      <BottomSheetPadded>
+      <AutomaticSheet>
         <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
           <CircularProgress />
         </Box>
-      </BottomSheetPadded>
+      </AutomaticSheet>
     );
   }
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List>
         <ListItem>
           <Typography variant="h6">{arrivals.name}</Typography>
@@ -211,7 +211,7 @@ function Stop() {
           }
         </List>
       </div>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   );
 }
 

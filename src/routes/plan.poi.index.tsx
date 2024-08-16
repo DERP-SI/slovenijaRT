@@ -15,7 +15,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import BottomSheetPadded from 'src/components/BottomSheetPadded';
+import AutomaticSheet from 'src/components/AutomaticSheet';
 import React, { useEffect, useState, useCallback, useContext } from 'react';
 import HomeIcon from '@mui/icons-material/Home';
 import WorkIcon from '@mui/icons-material/Work';
@@ -147,7 +147,7 @@ function SelectPoi() {
   };
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List style={{ padding: 0, paddingTop: '4px', width: '100%' }}>
         <ListItem>
         <ToggleButtonGroup
@@ -270,7 +270,7 @@ function SelectPoi() {
             : null}
         </List>
       )}
-    </BottomSheetPadded>
+    </AutomaticSheet>
   );
 };
 

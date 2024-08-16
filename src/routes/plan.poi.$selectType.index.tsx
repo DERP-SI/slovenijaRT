@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-ro
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import BottomSheetPadded from 'src/components/BottomSheetPadded';
+import AutomaticSheet from 'src/components/AutomaticSheet';
 
 import HomeIcon from '@mui/icons-material/Home';
 import WorkIcon from '@mui/icons-material/Work';
@@ -85,7 +85,7 @@ function SelectPOI() {
   };
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List>
         {pois.map((poi) => (
           <ListItem
@@ -116,7 +116,7 @@ function SelectPOI() {
           </ListItem>
         ))}
       </List>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   );
 }
 

@@ -1,7 +1,7 @@
 import { createFileRoute, useRouterState } from '@tanstack/react-router'
 import React, { useRef, useEffect, useState, useContext } from "react";
 import { DateTime } from "luxon";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
+import AutomaticSheet from "src/components/AutomaticSheet";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 
 import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
@@ -68,11 +68,11 @@ function Plan() {
 
   if (!plans) {
     return (
-      <BottomSheetPadded>
+      <AutomaticSheet>
         <Box sx={{ display: 'flex', height: window.innerHeight / 2 , justifyContent: 'center', alignItems: 'center' }}>
           <CircularProgress />
         </Box>
-      </BottomSheetPadded>
+      </AutomaticSheet>
     )
   }
 
@@ -86,7 +86,7 @@ function Plan() {
   }
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List>
         <ListItem
           button
@@ -165,7 +165,7 @@ function Plan() {
           />
         </ListItem>
       </List>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   )
 }
 

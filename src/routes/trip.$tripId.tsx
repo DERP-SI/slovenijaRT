@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 import BusAlertIcon from "@mui/icons-material/BusAlert";
 
-import BottomSheetPadded from "src/components/BottomSheetPadded";
+import AutomaticSheet from "src/components/AutomaticSheet";
 import TripArrivals from "src/components/TripArrivals";
 import AlertDrawer from "src/components/AlertDrawer";
 
@@ -205,28 +205,28 @@ function Trip() {
     // Handle loading and error states
     if (state.loading) {
         return (
-            <BottomSheetPadded>
+            <AutomaticSheet>
                 <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: window.innerHeight / 2 }}>
                     <CircularProgress />
                 </Box>
-            </BottomSheetPadded>
+            </AutomaticSheet>
         );
     }
 
     if (state.error) {
         return (
-            <BottomSheetPadded>
+            <AutomaticSheet>
                 <List style={{ padding: 0, width: "100%" }}>
                     <ListItem>
                         <ListItemText primary={t("Error loading trip details.")} />
                     </ListItem>
                 </List>
-            </BottomSheetPadded>
+            </AutomaticSheet>
         );
     }
 
     return (
-        <BottomSheetPadded>
+        <AutomaticSheet>
             <List style={{ padding: 0, width: "100%" }}>
                 <ListItem>
                     <Stack direction="row" spacing={1}>
@@ -252,7 +252,7 @@ function Trip() {
                     <TripArrivals tripData={trip} />
                 </ListItem>
             </List>
-        </BottomSheetPadded>
+        </AutomaticSheet>
     );
 }
 

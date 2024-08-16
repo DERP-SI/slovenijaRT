@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import React, { useRef, useEffect, useState, useContext } from "react";
 import { DateTime } from "luxon";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
+import AutomaticSheet from "src/components/AutomaticSheet";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 
 import { brezavta_api__models__trips__Trip, LineStringModel, VehicleLocation } from "src/generated/brezavta/requests";
@@ -242,7 +242,7 @@ function Plan() {
   };
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List style={{ padding: 0, width: '100%' }}>
         <ListItem>
           <Typography variant="h6">{t('Where to?')}</Typography>
@@ -369,6 +369,6 @@ function Plan() {
           </Stack>
         </ListItem>
       </List>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   )
 }

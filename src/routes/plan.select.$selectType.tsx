@@ -1,7 +1,7 @@
 import { Box, List, ListItem, TextField, Typography } from '@mui/material';
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next';
-import BottomSheetPadded from 'src/components/BottomSheetPadded'
+import AutomaticSheet from 'src/components/AutomaticSheet'
 import React, { useEffect, useState, useCallback, useContext } from 'react';
 
 import { debounce } from 'lodash';
@@ -254,7 +254,7 @@ function selectType() {
   }
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List style={{ padding: 0, width: '100%' }}>
         <ListItem>
           <TextField
@@ -308,6 +308,6 @@ function selectType() {
           })
         }
       </List>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   )
 }

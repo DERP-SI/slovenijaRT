@@ -15,7 +15,7 @@ import LocalParkingIcon from '@mui/icons-material/LocalParking';
 import { useContext, useEffect, useState } from 'react';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 import { useTranslation } from 'react-i18next';
-import BottomSheetPadded from 'src/components/BottomSheetPadded';
+import AutomaticSheet from 'src/components/AutomaticSheet';
 
 export const Route = createFileRoute('/filter')({
   component: FilterComponent,
@@ -140,7 +140,7 @@ function FilterComponent() {
   };
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <Box sx={{ padding: 2 }}>
         <Typography variant="h5">{t('Filters')}</Typography>
         <Divider />
@@ -177,6 +177,6 @@ function FilterComponent() {
           ))}
         </List>
       </Box>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   );
 };

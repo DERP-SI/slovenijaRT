@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import BottomSheetPadded from 'src/components/BottomSheetPadded'
+import AutomaticSheet from 'src/components/AutomaticSheet'
 
 import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
 import { PlanWrapper, Plan } from 'src/generated/brezavta/requests';
@@ -203,17 +203,17 @@ function ShowPlanDetails() {
 
   if (!data) {
     return (
-      <BottomSheetPadded>
+      <AutomaticSheet>
         <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
           <CircularProgress />
         </Box>
-      </BottomSheetPadded>
+      </AutomaticSheet>
     )
   }
 
 
   return (
-    <BottomSheetPadded>
+    <AutomaticSheet>
       <List sx={{ width: '100%', overflowX: 'hidden' }}>
         {
           data.legs.map((itinerary: any, index: number) => {
@@ -226,6 +226,6 @@ function ShowPlanDetails() {
           })
         }
       </List>
-    </BottomSheetPadded>
+    </AutomaticSheet>
   )
 }

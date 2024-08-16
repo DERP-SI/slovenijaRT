@@ -5,7 +5,7 @@ import LayersIcon from '@mui/icons-material/Layers';
 import { useContext, useEffect, useState } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useTranslation } from "react-i18next";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
+import AutomaticSheet from "src/components/AutomaticSheet";
 import { List, ListItem, ListItemIcon, ListItemText, Divider, Box, Checkbox, Typography, Button } from "@mui/material";
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -42,7 +42,7 @@ function Settings() {
     }, []);
 
     return (
-        <BottomSheetPadded>
+        <AutomaticSheet>
             <Box sx={{ padding: 2 }}>
                 <List disablePadding>
                     <ListItem>
@@ -86,6 +86,6 @@ function Settings() {
                     </ListItem>
                 </List>
             </Box>
-        </BottomSheetPadded>
+        </AutomaticSheet>
     );
 }

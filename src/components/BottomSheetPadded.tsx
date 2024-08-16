@@ -34,13 +34,8 @@ const PullerBackground = createStyledBox((theme) => ({
 }));
 
 const BottomSheetPadded = ({ children, className }) => {
-  const theme = useTheme();
   const navigate = useNavigate();
   const { map, mapRef } = useContext(MapRenderContext);
-
-  const [open, setOpen] = useState(true);
-  const [drawerHeight, setDrawerHeight] = useState(`${window.innerHeight / 2}px`);
-  const drawerRef = useRef();
 
   const adjustMapHeight = useCallback((newHeight) => {
     console.log('newHeight:', newHeight);
@@ -148,8 +143,12 @@ const BottomSheetPadded = ({ children, className }) => {
   // On open set map height accordingly
   useEffect(() => {
     let newHeight = '50vh'
-    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom))`;
+    adjustMapHeight(newHeight);
     map.current?.resize();
+    return () => {
+      adjustMapHeight('56px');
+      map.current?.resize();
+    }
   }, []);
 
   // Bind events
