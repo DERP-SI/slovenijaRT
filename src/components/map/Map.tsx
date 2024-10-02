@@ -3,17 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import React, { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
-import styled from "@emotion/styled";
 
-const MapContainer = styled.div`
-    position: absolute;
-    width: 100%;
-    height: calc(100vh - 56px);
-
-    > div {
-        height: calc(100vh - 56px);
-    } 
-`;
 
 function hexToRgb(hex) {
     const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
@@ -198,9 +188,7 @@ const Map: React.FC = () => {
 
 return (
     <>
-        <MapContainer>
-            <div ref={mapRef} className="map-container" />
-        </MapContainer>
+        <div id="map-container" ref={mapRef} style={{height: "100%", width: "100%"}} />
     </>
 );
 };

@@ -8,6 +8,8 @@
 html, body {
   /* Prevent pull-to-refresh */
   overscroll-behavior: contain;
+  height: 100%;
+  margin: 0;
 }
 
 body {
@@ -39,22 +41,6 @@ code {
   }
 }
 
-
-.App {
-  width: 100vw;
+#root {
   height: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  overflow-y: hidden;
-}
-
-
-/* Ensure the bottom navbar doesn't overlap content */
-.bottom-navbar {
-  position: fixed;
-  bottom: 0;
-  padding-bottom: 34px !important;
-  width: 100%;
-  /* other styles for your navbar */
 }

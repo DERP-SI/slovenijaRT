@@ -11,10 +11,10 @@ import TripVehicleLayer from "src/components/map/TripVehicleLayer";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { useRouter, useNavigate } from "@tanstack/react-router";
 import BackButton from "src/components/BackButton";
+import { useRef } from "react";
 
 const Root = () => {
   const router = useRouter()
-  const style = ``
   const theme = createTheme({
     palette: {
       primary: {
@@ -27,17 +27,20 @@ const Root = () => {
   });
   return (
     <ThemeProvider theme={theme}>
-      <div style={{ style }}>
-        {/* Hacky way to make Appler users happy */}
-        <BackButton />
-        <Map />
-        <Outlet />
+      <div style={{ display: 'flex', flexDirection: 'column', height: "100%" }}>
+        <div style={{ flex: 1 }} id="app-inner">
+          {/* Hacky way to make Appler users happy */}
+          <BackButton />
+
+          <Map />
+          <Outlet />
+          <StopLayer />
+          <PlanLayer />
+          <ParkingLayer />
+          <MicromobilityLayer />
+          <TripVehicleLayer />
+        </div>
         <Navbar />
-        <StopLayer />
-        <PlanLayer />
-        <ParkingLayer />
-        <MicromobilityLayer />
-        <TripVehicleLayer />
       </div>
     </ThemeProvider>
   );

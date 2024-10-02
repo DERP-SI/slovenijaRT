@@ -24,10 +24,6 @@ const Navbar: React.FC = () => {
             value={router.location.pathname}
             onChange={handleNavigationChange}
             style={{
-                position: "fixed",
-                bottom: 0,
-                width: "100%",
-                zIndex: 1000000,
                 paddingBottom: "env(safe-area-inset-bottom)",
             }}
         >

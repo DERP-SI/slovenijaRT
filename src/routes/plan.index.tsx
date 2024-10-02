@@ -41,9 +41,9 @@ import StarIcon from '@mui/icons-material/Star';
 import { useTranslation } from 'react-i18next';
 import DepartureTime from 'src/components/DepartureTime';
 import { IconButton, Tooltip } from '@mui/material';
+import type {DepartureTimeDef} from 'src/components/DepartureTime';
 
 import { useTheme } from '@mui/material/styles';
-
 
 interface PlanProps {
   mode: string
@@ -56,17 +56,13 @@ interface ResultProps {
   name: string
 }
 
-interface Time {
-  datetime: string | null
-  type: string | null
-}
 
 interface Poi {
   type: string
   name: string
   icon: any
   id: string
-  data: any
+  data?: any
 }
 
 export const Route = createFileRoute('/plan/')({
@@ -75,10 +71,8 @@ export const Route = createFileRoute('/plan/')({
 
 function Plan() {
   const { t } = useTranslation();
-  const { map, mapRef } = useContext(MapRenderContext);
   const navigate = useNavigate();
   const state = useRouterState();
-  const { mode, coordinates } = Route.useParams()
 
   const [origin, setOrigin] = useState<ResultProps>({
     latitude: null,
@@ -90,16 +84,14 @@ function Plan() {
     longitude: null,
     name: t('Select destination')
   })
-  const [departureTime, setDepartureTime] = useState<Time>({
-    datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
-    type: 'DEPART'
+  const [departureTime, setDepartureTime] = useState<DepartureTimeDef>({
+    datetime: DateTime.local({ zone: 'Europe/Ljubljana' }).toISO(),
+    departureOrArrival: 'DEPART'
   });
 
   const theme = useTheme();
 
   const [modes, setModes] = useState<string[]>(['TRANSIT', 'WALK']);
-
-  console.debug('passed context:', state?.location?.state)
 
   const [pois, setPois] = useState<Poi[]>([
     {
