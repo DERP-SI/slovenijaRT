@@ -1,75 +1,40 @@
-import React, { useEffect, useState, useRef } from 'react';
+import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
+import { Box } from '@mui/material';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
-import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { DateTime } from 'luxon';
-import { Box } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
 
-import SensorsIcon from '@mui/icons-material/Sensors';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import SensorsIcon from '@mui/icons-material/Sensors';
 
 import { useNavigate } from "@tanstack/react-router";
 
 import { useTranslation } from 'react-i18next';
 
-// Helper function to convert seconds to HH:MM format
-function formatTime(seconds_arrival, seconds_departure, format, t) {
-    if (format === 'relative') {
-        let seconds = seconds_arrival;
-        let now = DateTime.now({ zone: 'Europe/Ljubljana' });
-        now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-        let time = seconds - now;
+import type { FormatType } from 'src/lib/util';
+import { formatTime } from 'src/lib/util';
 
-        if (time < 0) {
-            // compare to departure time
-            seconds = seconds_departure;
-            time = seconds - now;
-            if (time < 0)
-                return t('Departed');
-            else
-                return t('In') + ' ' + Math.ceil(time / 60) + ' ' + t('min');
-        }
-
-        if (time < 60) {
-            let dt = t('1 min');
-            return dt;
-        }
-
-        if (time > 3600) {
-            return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-        }
-
-        let minutes = Math.ceil(time / 60);
-
-        var dt = `${minutes} min`;
-    } else if (format === 'delay') {
-      if (Math.abs(seconds_arrival) <= 29) {
-        return '';
-      } else if (seconds_arrival >= 30) {
-        return `+${Math.ceil(seconds_arrival / 60)} min`;
-      } else {
-        return `-${Math.ceil(Math.abs(seconds_arrival) / 60)} min`;
-      }
-    } else {
-      let seconds = seconds_arrival;
-      let now = DateTime.now({ zone: 'Europe/Ljubljana' });
-        var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds_arrival }).toFormat('HH:mm');
-    }
-    return dt;
+function formatDelay(seconds_arrival: number) {
+  if (Math.abs(seconds_arrival) <= 29) {
+    return '';
+  } else if (seconds_arrival >= 30) {
+    return `+${Math.ceil(seconds_arrival / 60)} min`;
+  } else {
+    return `-${Math.ceil(Math.abs(seconds_arrival) / 60)} min`;
+  }
 }
+
 
 const BusStop = ({
   stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId, delay
 }) => {
-  const [timeFormat, setTimeFormat] = useState('relative'); // State to manage time format
+  const [timeFormat, setTimeFormat] = useState<FormatType>('relative'); // State to manage time format
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -154,7 +119,7 @@ const BusStop = ({
                 </span>
             </>
           )}
-          secondary={formatTime(delay || 0, delay || 0, 'delay', t)}
+          secondary={formatDelay(delay || 0)}
         />
       </ListItem>
     </Box>

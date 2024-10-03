@@ -20,54 +20,38 @@ function Stop() {
   const { t } = useTranslation();
   const { map, mapRef } = useContext(MapRenderContext);
 
-  const [arrivals, setArrivals] = useState(undefined);
   const [tab, setTab] = useState('arrivals');
-  const [loading, setLoading] = useState(true);
   const [centered, setCentered] = useState(false);
-  const [schedule, setSchedule] = useState([]);
-  const [scheduleDate, setScheduleDate] = useState(DateTime.now().setZone('Europe/Ljubljana').toFormat('yyyyMMdd'));
 
-  const date = DateTime.now().setZone('Europe/Ljubljana').toFormat('yyyyMMdd');
+  const todayStr = DateTime.local({zone:'Europe/Ljubljana'}).toFormat('yyyyMMdd');
+  const [scheduleDate, setScheduleDate] = useState(todayStr);
 
-  const { data, refetch } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, date: date, current: true });
-
-  const { data: scheduleData, refetch: refetchSchedule } = useStopsServiceListScheduleStopsStopIdScheduleDateGet({ stopId: stopId, date: scheduleDate });
-
-  useEffect(() => {
-    if (data) {
-      setArrivals(data);
-      setLoading(false);
-    }
-  }, [data]);
-
-  useEffect(() => {
-    if (scheduleData) {
-      setSchedule(scheduleData);
-    }
-  }, [scheduleData]);
+  const { data: arrivalsData, isLoading: isArrivalsLoading} = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, date: todayStr, current: true });
+  const { data: scheduleData, isLoading: isScheduleLoading, refetch: refetchSchedule } = useStopsServiceListScheduleStopsStopIdScheduleDateGet({ stopId: stopId, date: scheduleDate });
 
   // Center map on stop location
   useEffect(() => {
-    if (map && mapRef && arrivals && !centered) {
+    if (map && mapRef && arrivalsData && !centered) {
       map.current.flyTo({
-        center: [arrivals.lon, arrivals.lat],
+        center: [arrivalsData.lon, arrivalsData.lat],
         zoom: 15,
       });
       setCentered(true);
     }
-  }, [map, mapRef, arrivals, centered]);
+  }, [map, mapRef, arrivalsData, centered]);
 
-  function formatTime(seconds_arrival, seconds_departure, format, t) {
+  function formatTime(seconds_arrival, seconds_departure, format: "relative" | "absolute", t) {
+    const now = DateTime.now({ zone: 'Europe/Ljubljana' });
+
     if (format === 'relative') {
       let seconds = seconds_arrival;
-      let now = DateTime.now({ zone: 'Europe/Ljubljana' });
-      now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-      let time = seconds - now;
+      let nowSec = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
+      let time = seconds - nowSec;
 
       if (time < 0) {
         // compare to departure time
         seconds = seconds_departure;
-        time = seconds - now;
+        time = seconds - nowSec;
         if (time < 0)
           return t('Departed');
         else
@@ -80,14 +64,14 @@ function Stop() {
       }
 
       if (time > 3600) {
-        return DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
+        return now.set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
       }
 
       let minutes = Math.ceil(time / 60);
 
       var dt = `${minutes} min`;
     } else {
-      var dt = DateTime.now().setZone('Europe/Ljubljana').set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds_arrival }).toFormat('HH:mm');
+      var dt = now.set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds_arrival }).toFormat('HH:mm');
     }
     return dt;
   }
@@ -107,7 +91,7 @@ function Stop() {
     now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
     let time = seconds - now;
 
-    if (time < 0 && date === scheduleDate) {
+    if (time < 0 && todayStr === scheduleDate) {
       return true;
     }
     return false;
@@ -115,7 +99,7 @@ function Stop() {
 
 
 
-  if (loading) {
+  if (isArrivalsLoading) {
     return (
       <AutomaticSheet>
         <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
@@ -129,7 +113,7 @@ function Stop() {
     <AutomaticSheet>
       <List>
         <ListItem>
-          <Typography variant="h6">{arrivals.name}</Typography>
+          <Typography variant="h6">{arrivalsData.name}</Typography>
           <Divider />
         </ListItem>
         <ListItem>
@@ -149,7 +133,7 @@ function Stop() {
       </List>
       <div style={{ display: tab === 'arrivals' ? 'block' : 'none' }}>
       <ArrivalsList
-        arrivals={arrivals.arrivals}
+        arrivals={arrivalsData.arrivals}
         formatTime={formatTime}
         getNextTime={getNextTime}
         t={t}
@@ -170,7 +154,7 @@ function Stop() {
               />
           </ListItem>
           {
-            schedule.schedule.map((item, index) => {
+            scheduleData.schedule.map((item, index) => {
               return (
                 <>
                 <ListItem key={index + 'l'}>
