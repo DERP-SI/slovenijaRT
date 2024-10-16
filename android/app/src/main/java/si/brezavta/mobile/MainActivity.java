@@ -1,4 +1,4 @@
-package si.ontime.ontime;
+package si.brezavta.mobile;
 
 import com.getcapacitor.BridgeActivity;
 

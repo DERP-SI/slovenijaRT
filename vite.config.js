@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
                     enabled: true
                 },
                 pwaAssets: {
-                    image: 'icons/favicon.svg',
+                    image: 'assets/' + env.VITE_ASSETS_FOLDER + '/logo.svg',
                     injectThemeColor: true,
                 },
                 includeAssets: ['assets/favicon.png', 'assets/apple-touch-icon.png', 'assets/mask-icon.svg'],

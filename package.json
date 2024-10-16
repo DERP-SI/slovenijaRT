@@ -8,8 +8,9 @@
     "build": "vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "generate": "npm run generate:bindings:baapi",
-    "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o src/generated/brezavta"
+    "generate": "npm run generate:bindings:baapi && npm run generate:assets:capacitor",
+    "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c fetch -o src/generated/brezavta",
+    "generate:assets:capacitor": "npx capacitor-assets generate --android --ios --assetPath assets/brezavta"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
