@@ -1,0 +1,39 @@
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import TrainIcon from '@mui/icons-material/Train';
+import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import { Typography } from '@mui/material';
+
+
+export function getColorForMode(leg) {
+    switch (leg.mode) {
+        case "WALK":
+            return 'darkgrey';
+        case "BUS":
+            return leg.trip.color;
+        case "RAIL":
+            return leg.trip.color;
+        case "BICYCLE":
+            return 'green';
+        default:
+            return 'red';
+    }
+}
+
+
+export function getIconForMode(leg) {
+    switch (leg.mode) {
+        case "WALK":
+            return <DirectionsWalkIcon />;
+        case "BUS":
+            return <DirectionsBusIcon />;
+        case "RAIL":
+            return <TrainIcon />;
+        case "BICYCLE":
+            return <DirectionsBikeIcon />;
+        default:
+            return <Typography variant="body1" sx={{
+                overflow: 'hidden',
+            }} > ? </Typography>;
+    }
+}

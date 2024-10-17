@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
 import { Box, CircularProgress, LinearProgress } from '@mui/material';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
+import { getColorForMode } from 'src/lib/modes';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/$itinIndex')({
   component: () => <ShowPlanDetails />
@@ -185,21 +186,6 @@ function ShowPlanDetails() {
   useEffect(() => {
     setLineLayer(map.current.getSource('planView'));
   }, [planData, map]);
-
-  function getColorForMode(leg) {
-    switch (leg.mode) {
-      case "WALK":
-        return 'darkgrey';
-      case "BUS":
-        return leg.trip.color;
-      case "RAIL":
-        return leg.trip.color;
-      case "BICYCLE":
-        return 'green';
-      default:
-        return 'red';
-    }
-  }
 
   if (!data) {
     return (

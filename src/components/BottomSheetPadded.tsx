@@ -38,9 +38,10 @@ const BottomSheetPadded = ({ children, className }) => {
   const { map, mapRef } = useContext(MapRenderContext);
 
   const adjustMapHeight = useCallback((newHeight) => {
+    if (!mapRef || !mapRef.current) return
     console.log('newHeight:', newHeight);
     mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom))`;
-    map.current?.resize();
+    map.current.resize();
   }, [map, mapRef]);
 
 
@@ -168,7 +169,8 @@ const BottomSheetPadded = ({ children, className }) => {
     lastY.current = null
     document.removeEventListener('mousemove', resize)
     document.removeEventListener('touchmove', resize)
-    mapRef!.current!.style.pointerEvents = ''
+    if (mapRef && mapRef.current)
+      mapRef.current.style.pointerEvents = ''
   }, [setIsResizing])
 
   useEffect(() => {

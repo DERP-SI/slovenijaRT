@@ -48,7 +48,7 @@ const Map: React.FC = () => {
             renderWorldCopies: false,
             hash: true,
             attributionControl: false,
-            dragRotate: false,
+            // dragRotate: false,
             touchZoomRotate: true,
         });
 
@@ -68,7 +68,8 @@ const Map: React.FC = () => {
         // add rotation control
 
         map.current.addControl(new maplibregl.NavigationControl({
-            showCompass: false,
+            showZoom: false,
+            showCompass: true,
             visualizePitch: true
         }), 'top-right');
 

@@ -9,10 +9,14 @@ import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useStopsServiceGetStopStopsStopIdGet, useStopsServiceListScheduleStopsStopIdScheduleDateGet } from "src/generated/brezavta/queries";
 import ArrivalsList from 'src/components/ArrivalsList'; // Import the new component
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import { formatTime } from "src/lib/util";
 
 export const Route = createFileRoute("/stop/$stopId")({
   component: Stop,
 });
+
 
 function Stop() {
   const navigate = useNavigate();
@@ -23,10 +27,10 @@ function Stop() {
   const [tab, setTab] = useState('arrivals');
   const [centered, setCentered] = useState(false);
 
-  const todayStr = DateTime.local({zone:'Europe/Ljubljana'}).toFormat('yyyyMMdd');
+  const todayStr = DateTime.local({ zone: 'Europe/Ljubljana' }).toFormat('yyyyMMdd');
   const [scheduleDate, setScheduleDate] = useState(todayStr);
 
-  const { data: arrivalsData, isLoading: isArrivalsLoading} = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, date: todayStr, current: true });
+  const { data: arrivalsData, isLoading: isArrivalsLoading } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, date: todayStr, current: true });
   const { data: scheduleData, isLoading: isScheduleLoading, refetch: refetchSchedule } = useStopsServiceListScheduleStopsStopIdScheduleDateGet({ stopId: stopId, date: scheduleDate });
 
   // Center map on stop location
@@ -40,41 +44,6 @@ function Stop() {
     }
   }, [map, mapRef, arrivalsData, centered]);
 
-  function formatTime(seconds_arrival, seconds_departure, format: "relative" | "absolute", t) {
-    const now = DateTime.now({ zone: 'Europe/Ljubljana' });
-
-    if (format === 'relative') {
-      let seconds = seconds_arrival;
-      let nowSec = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-      let time = seconds - nowSec;
-
-      if (time < 0) {
-        // compare to departure time
-        seconds = seconds_departure;
-        time = seconds - nowSec;
-        if (time < 0)
-          return t('Departed');
-        else
-          return t('In') + ' ' + Math.ceil(time / 60) + ' ' + t('min');
-      }
-
-      if (time < 60) {
-        let dt = t('1 min');
-        return dt;
-      }
-
-      if (time > 3600) {
-        return now.set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds }).toFormat('HH:mm');
-      }
-
-      let minutes = Math.ceil(time / 60);
-
-      var dt = `${minutes} min`;
-    } else {
-      var dt = now.set({ hour: 0, minute: 0, second: 0 }).plus({ seconds: seconds_arrival }).toFormat('HH:mm');
-    }
-    return dt;
-  }
 
   function getNextTime(arrival, arrivals, index, format, t) {
     // find next arrival which has the same route id and headsign
