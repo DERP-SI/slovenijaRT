@@ -56,7 +56,6 @@ const Map: React.FC = () => {
         }), 'bottom-left');
 
         // add rotation control
-
         map.current.addControl(new maplibregl.NavigationControl({
             showZoom: false,
             showCompass: true,

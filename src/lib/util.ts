@@ -95,3 +95,18 @@ export function useSimpleCache<T>(data: T, localStorageKey: string, default_val:
     }, [data]);
     return stops
 }
+
+/**
+ * Mouse pointer
+ * @param map Maplibre instance
+ * @param layerId Layer ID
+ */
+export function bindCursorPointer(map, layerId) {
+    map.current.on("mouseenter", layerId, () => {
+        map.current.getCanvas().style.cursor = "pointer";
+    });
+
+    map.current.on("mouseleave", layerId, () => {
+        map.current.getCanvas().style.cursor = "";
+    });
+}

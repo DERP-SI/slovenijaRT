@@ -192,7 +192,7 @@ function Trip() {
         } else {
             setMenuItems([])
         }
-    }, [menuItems, setMenuItems, state.vehicleLocations, isFollowing, setIsFollowing])
+    }, [setMenuItems, state.vehicleLocations, isFollowing, setIsFollowing])
 
 
     // Handle loading and error states

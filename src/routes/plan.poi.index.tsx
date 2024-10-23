@@ -12,6 +12,7 @@ import {
   IconButton,
   List,
   ListItem,
+  ListItemButton,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -210,13 +211,13 @@ function SelectPoi() {
               ))}
             </Box>
           </ListItem>
-          <ListItem button onClick={confirmPoi} sx={{ height: '4rem'}}>
+          <ListItemButton onClick={confirmPoi} sx={{ height: '4rem'}}>
             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
               <AddLocationIcon sx={{ color: 'primary.main' }} />
               <Typography variant="body1">{t('Confirm selected location')}</Typography>
               <NavigateNextIcon sx={{ color: 'primary.main', marginLeft: 'auto' }} />
             </Box>
-          </ListItem>
+          </ListItemButton>
         </List>
       )}
 

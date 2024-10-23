@@ -1,5 +1,5 @@
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import { Box, List, ListItem, Typography } from '@mui/material';
+import { Box, List, ListItemButton, Typography } from '@mui/material';
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,9 +88,8 @@ function SelectPOI() {
     <AutomaticSheet>
       <List>
         {pois.map((poi) => (
-          <ListItem
+          <ListItemButton
             key={poi.id}
-            button
             onClick={() => handleSelectPOI(poi)}
           >
             <Box
@@ -113,7 +112,7 @@ function SelectPOI() {
                 <NavigateNextIcon sx={{ color: 'primary.main' }} />
               </Box>
             </Box>
-          </ListItem>
+          </ListItemButton>
         ))}
       </List>
     </AutomaticSheet>

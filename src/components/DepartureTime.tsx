@@ -5,7 +5,9 @@ import {
   AccordionDetails,
   AccordionSummary,
   Button,
+  MenuItem,
   OutlinedInput,
+  Select,
   Stack,
   Typography
 } from "@mui/material";
@@ -13,8 +15,6 @@ import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 
 export type DepartureTimeDef = {
@@ -38,7 +38,7 @@ const DepartureTime = ({ value, onChange }: DepartureTimeProps) => {
     // If the initial value changes, update the state
     if (value.departureOrArrival !== departureOrArrival) setdepartureOrArrival(value.departureOrArrival);
     if (value.datetime !== datetimeStr) setDatetimeStr(value.datetime);
-  }, [value, departureOrArrival, datetimeStr]);
+  }, [value, setdepartureOrArrival, setDatetimeStr]);
 
   const toggleOpen = () => {
     setIsOpen((prev) => !prev);
@@ -51,20 +51,11 @@ const DepartureTime = ({ value, onChange }: DepartureTimeProps) => {
     onChange({ departureOrArrival, datetime: now });
   };
 
-  const updateTimedepartureOrArrival = (newdepartureOrArrival) => {
-    setdepartureOrArrival(newdepartureOrArrival);
-    onChange({ departureOrArrival: newdepartureOrArrival, datetime: datetimeStr });
-  };
-
-  const updateDatetime = (newDatetime) => {
-    setDatetimeStr(newDatetime);
-    onChange({ departureOrArrival, datetime: newDatetime });
-  };
 
   const localDate = DateTime.fromISO(datetimeStr).setZone("Europe/Ljubljana");
 
   return (
-    <Accordion expanded={isOpen} sx={{ width: "100%", boxShadow: 'none'}}>
+    <Accordion expanded={isOpen} sx={{ width: "100%", boxShadow: 'none' }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />} onClick={toggleOpen} sx={{ padding: 0, color: 'primary.main' }}>
         <Stack direction="row" spacing={1}>
           <ScheduleIcon />
@@ -72,39 +63,31 @@ const DepartureTime = ({ value, onChange }: DepartureTimeProps) => {
         </Stack>
       </AccordionSummary>
       <AccordionDetails>
-        <Stack direction="column" spacing={1}>
-
-          <ToggleButtonGroup
+        <Stack direction="row" justifyContent="center" spacing={1}>
+          <Select
             size="small"
-            color="primary"
-            exclusive
             value={departureOrArrival}
-            onChange={(_event, value) => updateTimedepartureOrArrival(value)}
-            aria-label="Arrival or departure"
-            style={{
-              display: "flex",
+            onChange={(event) => {
+              setdepartureOrArrival(event.target.value)
+              onChange({departureOrArrival, datetime: datetimeStr})
             }}
           >
-            <ToggleButton value="DEPART" style={{flex: 1}}>
-              {t("Departure")}
-            </ToggleButton>
-            <ToggleButton value="ARRIVE" style={{flex: 1}}>
-              {t("Arrival")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-
-          <Stack direction="row" justifyContent="center" spacing={1}>
-            <OutlinedInput
-              type="datetime-local"
-              value={localDate.toISO()}
-              size="small"
-              onChange={(e) => updateDatetime(e.target.value)}
-            />
-            <Button variant="outlined" onClick={setToNow}>{t("Now")}</Button>
-          </Stack>
+            <MenuItem value="DEPART">{t("Departure")}</MenuItem>
+            <MenuItem value="ARRIVE">{t("Arrival")}</MenuItem>
+          </Select>
+          <OutlinedInput
+            type="datetime-local"
+            value={localDate.toISO()}
+            size="small"
+            onChange={(e) => {
+              setDatetimeStr(e.target.value)
+              onChange({departureOrArrival, datetime: datetimeStr})
+            }}
+          />
+          <Button variant="outlined" onClick={setToNow}>{t("Now")}</Button>
         </Stack>
       </AccordionDetails>
-    </Accordion>
+    </Accordion >
   );
 };
 
