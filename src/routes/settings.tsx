@@ -1,18 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import LayersIcon from '@mui/icons-material/Layers';
+import LocationCityIcon from '@mui/icons-material/LocationCity';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import TranslateIcon from '@mui/icons-material/Translate';
-import LayersIcon from '@mui/icons-material/Layers';
-import { useContext, useEffect, useState } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { Box, Button, Divider, List, ListItem, ListItemText, Typography } from "@mui/material";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import AutomaticSheet from "src/components/AutomaticSheet";
-import { List, ListItem, ListItemIcon, ListItemText, Divider, Box, Checkbox, Typography, Button } from "@mui/material";
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import LocationCityIcon from '@mui/icons-material/LocationCity';
-import Select, { SelectChangeEvent } from '@mui/material/Select';
-import React from "react";
+import AutomaticSheet from "src/components/sheet/AutomaticSheet";
 
 export const Route = createFileRoute("/settings")({
     component: Settings,

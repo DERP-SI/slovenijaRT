@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useContext } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useNavigate } from "@tanstack/react-router";
+import React, { useContext, useEffect } from "react";
+import { MapRenderContext } from "src/contexts/MapRenderContext";
 
 const PlanLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);

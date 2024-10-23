@@ -1,6 +1,7 @@
 import { TFunction } from "i18next";
 import { DateTime } from "luxon";
 import { LngLatBounds } from "maplibre-gl";
+import { useEffect, useState } from "react";
 import { LineStringModel } from "src/generated/brezavta/requests/models/LineStringModel";
 
 export type FormatType = 'absolute' | 'relative';
@@ -67,4 +68,30 @@ export function pluralify(t, str: string, count: number): string {
     } else {
         return t(str + 's5-inf')
     }
+}
+
+// Function to add random error to coordinates
+export function addRandomError(coord) {
+    const randomFactor = 0.00007; // Adjust this value to set the amount of error
+    return coord + (Math.random() - 0.5) * randomFactor;
+}
+
+
+export function useSimpleCache<T>(data: T, localStorageKey: string, default_val: T): T {
+    const [stops, setStops] = useState(default_val);
+
+    useEffect(() => {
+        const storedStops = localStorage.getItem(localStorageKey);
+        if (storedStops) {
+            setStops(JSON.parse(storedStops));
+        }
+    }, []);
+
+    useEffect(() => {
+        if (data) {
+            setStops(data);
+            localStorage.setItem(localStorageKey, JSON.stringify(data));
+        }
+    }, [data]);
+    return stops
 }

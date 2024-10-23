@@ -19,15 +19,16 @@ export default defineConfig(({ mode }) => {
                     enabled: true
                 },
                 pwaAssets: {
-                    image: 'assets/' + env.VITE_ASSETS_FOLDER + '/logo.svg',
+                    image: 'public/logo.svg',
                     injectThemeColor: true,
+                    overrideManifestIcons: true,
                 },
-                includeAssets: ['assets/favicon.png', 'assets/apple-touch-icon.png', 'assets/mask-icon.svg'],
+                // includeAssets: ['assets/favicon.png', 'assets/apple-touch-icon.png', 'assets/mask-icon.svg'],
                 manifest: {
-                name: env.VITE_APP_NAME,
-                short_name: env.VITE_APP_NAME_SHORT,
-                theme_color: env.VITE_THEME_COLOR_PRIMARY,
-                description: env.VITE_APP_DESCRIPTION,
+                    name: env.VITE_APP_NAME,
+                    short_name: env.VITE_APP_NAME_SHORT,
+                    theme_color: env.VITE_THEME_COLOR_PRIMARY,
+                    description: env.VITE_APP_DESCRIPTION,
                 }
             }),
         ],

@@ -1,21 +1,17 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { ListItem, ListItemText, Typography, Stack, Chip, Link } from '@mui/material';
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
+import { Link, ListItem, ListItemText, Stack, Typography } from '@mui/material';
 import { DateTime } from 'luxon';
+import { useEffect, useRef, useState } from 'react';
 
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from 'react-i18next';
 
-import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import TrainIcon from '@mui/icons-material/Train';
-import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CircleIcon from '@mui/icons-material/Circle';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import SensorsIcon from '@mui/icons-material/Sensors';

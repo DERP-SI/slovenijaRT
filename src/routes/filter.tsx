@@ -1,21 +1,21 @@
-import {
-  Box,
-  Divider,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-  Switch,
-} from '@mui/material';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import LocalParkingIcon from '@mui/icons-material/LocalParking';
+import {
+    Box,
+    Divider,
+    List,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Switch,
+    Typography
+} from '@mui/material';
+import { createFileRoute } from '@tanstack/react-router';
 import { useContext, useEffect, useState } from 'react';
-import { MapRenderContext } from 'src/contexts/MapRenderContext';
 import { useTranslation } from 'react-i18next';
-import AutomaticSheet from 'src/components/AutomaticSheet';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 export const Route = createFileRoute('/filter')({
   component: FilterComponent,
@@ -147,7 +147,7 @@ function FilterComponent() {
         <List>
           {options.map((group, groupIndex) => (
             <div key={groupIndex}>
-              <ListItem button onClick={() => handleGroupToggle(group)}>
+              <ListItemButton onClick={() => handleGroupToggle(group)}>
                 <ListItemIcon>{group.icon}</ListItemIcon>
                 <ListItemText primary={group.name} sx={{ fontSize: 18 }} />
                 <Switch
@@ -157,11 +157,10 @@ function FilterComponent() {
                     !group.items.every((item) => checkedOptions[item.id])
                   }
                 />
-              </ListItem>
+              </ListItemButton>
               {group.items.map((item) => (
-                <ListItem
+                <ListItemButton
                   key={item.id}
-                  button
                   onClick={() => handleToggle(group, item)}
                 >
                   <ListItemText primary={item.name} />
@@ -170,7 +169,7 @@ function FilterComponent() {
                     checked={!!checkedOptions[item.id]}
                     disableRipple
                   />
-                </ListItem>
+                </ListItemButton>
               ))}
               {groupIndex < options.length - 1 && <Divider />}
             </div>
@@ -179,4 +178,4 @@ function FilterComponent() {
       </Box>
     </AutomaticSheet>
   );
-};
+}

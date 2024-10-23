@@ -1,15 +1,15 @@
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { Box, List, ListItem, Typography } from '@mui/material';
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import React, { useState, useEffect } from 'react';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import AutomaticSheet from 'src/components/AutomaticSheet';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
 
-import HomeIcon from '@mui/icons-material/Home';
-import WorkIcon from '@mui/icons-material/Work';
-import SchoolIcon from '@mui/icons-material/School';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
+import HomeIcon from '@mui/icons-material/Home';
+import SchoolIcon from '@mui/icons-material/School';
 import StarIcon from '@mui/icons-material/Star';
+import WorkIcon from '@mui/icons-material/Work';
 
 const iconList = [
   { name: "home", component: <HomeIcon sx={{color: 'primary.main'}} /> },

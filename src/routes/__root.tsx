@@ -1,17 +1,13 @@
-import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
-import Map from "components/map/Map";
-import StopLayer from "components/map/StopLayer";
-import PlanLayer from "components/map/PlanLayer";
-import ParkingLayer from "components/map/ParkingLayer";
-import MicromobilityLayer from "components/map/MicromobilityLayer";
-import Navbar from "components/Navbar";
-import SpeedDialLookup from "components/SpeedDialLookup";
-import TripVehicleLayer from "src/components/map/TripVehicleLayer";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { useRouter, useNavigate } from "@tanstack/react-router";
+import { createRootRoute, Outlet, useRouter } from "@tanstack/react-router";
+import Map from "components/map/Map";
+import MicromobilityLayer from "components/map/MicromobilityLayer";
+import ParkingLayer from "components/map/ParkingLayer";
+import PlanLayer from "components/map/PlanLayer";
+import StopLayer from "components/map/StopLayer";
+import Navbar from "components/Navbar";
 import BackButton from "src/components/BackButton";
-import { useRef } from "react";
+import TripVehicleLayer from "src/components/map/TripVehicleLayer";
 
 const Root = () => {
   const router = useRouter()

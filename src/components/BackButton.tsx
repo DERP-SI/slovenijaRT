@@ -1,6 +1,5 @@
-import React from 'react';
-import { IconButton } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { IconButton } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 
 const isIOS = () => {

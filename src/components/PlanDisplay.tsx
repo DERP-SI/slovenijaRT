@@ -1,7 +1,7 @@
 import { Stack, Typography } from "@mui/material";
 import { useTranslation } from 'react-i18next';
-import { Plan } from "src/generated/brezavta/requests/models/Plan";
 import { Leg } from "src/generated/brezavta/requests/models/Leg";
+import { Plan } from "src/generated/brezavta/requests/models/Plan";
 
 import { getIconForMode } from "src/lib/modes";
 

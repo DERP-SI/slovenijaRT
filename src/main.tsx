@@ -1,11 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import { client } from "./generated/brezavta/requests/services.gen";
 import './i18n';
 
-import { OpenAPI as OpenAPIConfig } from 'src/generated/brezavta/requests/core/OpenAPI';
-
-OpenAPIConfig.BASE = 'https://api.beta.brezavta.si';
+client.setConfig({
+    baseUrl: 'https://api.beta.brezavta.si',
+    throwOnError: true, // If you want to handle errors on `onError` callback of `useQuery` and `useMutation`, set this to `true`
+});
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>

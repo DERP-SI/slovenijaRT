@@ -1,19 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import BusAlertIcon from '@mui/icons-material/BusAlert';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
-    Typography,
-    Chip,
     Stack,
-    Fade,
+    Typography
 } from '@mui/material';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
-import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert as AlertType } from 'src/generated/brezavta/requests';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 function extractUniqueAlerts(tripData, lang) {
     const alerts = [];
@@ -41,10 +37,10 @@ function Alert({ alert }) {
                 </Stack>
                 {
                     alert.url && (
-                        <OpenInNewIcon sx={{ color: 'primary.main', cursor: 'pointer'}} onClick={() => window.open(alert.url)} />
+                        <OpenInNewIcon sx={{ color: 'primary.main', cursor: 'pointer' }} onClick={() => window.open(alert.url)} />
                     )
                 }
-                
+
             </Stack>
         </div>
     );

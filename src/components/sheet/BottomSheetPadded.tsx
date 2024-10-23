@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback, useContext } from 'react';
-import { Drawer, Box, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import { styled } from '@mui/system';
 import { useNavigate } from '@tanstack/react-router';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 // Styled component creation function
@@ -33,14 +33,14 @@ const PullerBackground = createStyledBox((theme) => ({
   backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 1)' : 'rgba(0, 0, 0, 1)',
 }));
 
-const BottomSheetPadded = ({ children, className }) => {
+const BottomSheetPadded = ({ children }) => {
   const navigate = useNavigate();
   const { map, mapRef } = useContext(MapRenderContext);
 
   const adjustMapHeight = useCallback((newHeight) => {
     if (!mapRef || !mapRef.current) return
-    console.log('newHeight:', newHeight);
-    mapRef.current.style.height = `calc(100vh - ${newHeight} - env(safe-area-inset-bottom))`;
+    // console.log('newHeight:', newHeight);
+    mapRef.current.style.height = `calc(100% - ${newHeight})`;
     map.current.resize();
   }, [map, mapRef]);
 
@@ -121,19 +121,20 @@ const BottomSheetPadded = ({ children, className }) => {
     lastY.current = clientY
 
     // Set new height based on the current height
-    setHeight((h) =>{
-      let nh = h - (delta / window.innerHeight)*100;
+    setHeight((h) => {
+      let nh = h - (delta / window.innerHeight) * 100;
       // When under 10 %, snap to 0
       if (nh < 10)
         nh = 0
       adjustMapHeight(`${Math.min(100, nh)}vh`);
-      return Math.min(100, nh)
+      const maxHeight = (window.innerHeight - 56) / window.innerHeight * 100
+      return Math.min(maxHeight, nh)
     })
   }
 
   useEffect(() => {
     if (height == 0) {
-      adjustMapHeight('56px')
+      adjustMapHeight(0)
       cleanUpMap();
       navigate({
         to: '/',
@@ -147,7 +148,7 @@ const BottomSheetPadded = ({ children, className }) => {
     adjustMapHeight(newHeight);
     map.current?.resize();
     return () => {
-      adjustMapHeight('56px');
+      adjustMapHeight(0);
       map.current?.resize();
     }
   }, []);
@@ -179,7 +180,7 @@ const BottomSheetPadded = ({ children, className }) => {
     document.addEventListener('mouseup', disableResize)
     document.addEventListener('touchend', disableResize)
     return () => {
-      disableResize() 
+      disableResize()
       pullerRef.current?.removeEventListener('mousedown', disableResize);
       pullerRef.current?.removeEventListener('touchstart', disableResize);
       document.removeEventListener('mouseup', disableResize)
@@ -229,9 +230,9 @@ const BottomSheetPadded = ({ children, className }) => {
       ref={bottomSheetRef}
       style={{
         position: 'absolute',
-        bottom: 56,  // Offset for bottom nav height
+        // bottom: 56,  // Offset for bottom nav height
         width: '100%',
-        height: 'calc(' + height + '% - 56px)',
+        height: 'calc(' + height + '%)',
         background: 'white',
         zIndex: 3,
         display: "flex",
@@ -241,7 +242,7 @@ const BottomSheetPadded = ({ children, className }) => {
       <PullerBackground ref={pullerRef}>
         <Puller />
       </PullerBackground>
-      <Box sx={{ py: 2, overflowY: 'auto' }} className={className}>
+      <Box sx={{ py: 2, overflowY: 'auto' }}>
         {children}
       </Box>
     </div>

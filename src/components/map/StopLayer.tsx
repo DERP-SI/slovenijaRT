@@ -1,8 +1,10 @@
-import React, { useEffect, useState, useContext } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
-import { useStopsServiceListStopsStopsGet } from "src/generated/brezavta/queries";
 import { useNavigate } from "@tanstack/react-router";
 import maplibregl from "maplibre-gl";
+import { useContext, useEffect } from "react";
+import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { useListStopsStopsGet } from "src/generated/brezavta/queries";
+import { Stop } from "src/generated/brezavta/requests/types.gen";
+import { addRandomError, useSimpleCache } from "src/lib/util";
 
 // Load required images
 function loadImages(map) {
@@ -19,7 +21,7 @@ function loadImages(map) {
 }
 
 // Function to set data for a specific agency
-const setData = (map, stops, agency, navigate) => {
+const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) => {
     const circleLayerId = `stops-circles-${agency.toLowerCase()}`;
     const symbolLayerId = `stops-symbol-${agency.toLowerCase()}`;
 
@@ -94,12 +96,6 @@ const setData = (map, stops, agency, navigate) => {
         });
     }
 
-    // Function to add random error to coordinates
-    const addRandomError = (coord) => {
-        const randomFactor = 0.00007; // Adjust this value to set the amount of error
-        return coord + (Math.random() - 0.5) * randomFactor;
-    };
-
     // Set the GeoJSON data for the source
     map.getSource(circleLayerId).setData({
         type: "FeatureCollection",
@@ -129,63 +125,28 @@ const setData = (map, stops, agency, navigate) => {
 };
 
 const StopLayer = () => {
-    const { map, mapRef } = useContext(MapRenderContext);
-    const [stops, setStops] = useState([]);
+    const { map, mapLoaded } = useContext(MapRenderContext);
     const navigate = useNavigate();
 
-    const localStorageKey = "stops";
-
-    const { data, refetch } = useStopsServiceListStopsStopsGet();
-
-    useEffect(() => {
-        const storedStops = localStorage.getItem(localStorageKey);
-        if (storedStops) {
-            setStops(JSON.parse(storedStops));
-        }
-    }, []);
+    const { data } = useListStopsStopsGet();
+    const stops = useSimpleCache(data, "stops", [])
 
     useEffect(() => {
-        if (data) {
-            setStops(data);
-            localStorage.setItem(localStorageKey, JSON.stringify(data));
-        }
-    }, [data]);
+        if (!map || !map.current || !mapLoaded) return;
 
-    useEffect(() => {
-        if (!map || !map.current || !mapRef || !stops.length) {
-            console.error("Map or reference is not available.");
-            return;
-        } else {
-            console.log("Map and reference are available.");
-        }
-
-        loadImages(map.current); // Ensure icons are loaded
+        loadImages(map.current);
 
         const uniqueAgencyIDs = ["LPP", "IJPP", "MARPROM", "CELEBUS"];
 
-        if (map.current.isStyleLoaded()) {
-            console.log("Map style is loaded.");
-            uniqueAgencyIDs.forEach((agency) => {
-                console.log("Setting data for agency:", agency);
-                const agencyStops = stops.filter(
-                    (stop) => stop.gtfs_id.split(":")[0].toUpperCase() === agency
-                );
-                setData(map.current, agencyStops, agency, navigate);
-            });
-        } else {
-            console.log("Map style is not loaded.");
-            map.current.once('styledata', () => {
-                console.log("Map has loaded.");
-                uniqueAgencyIDs.forEach((agency) => {
-                    console.log("Setting data for agency:", agency);
-                    const agencyStops = stops.filter(
-                        (stop) => stop.gtfs_id.split(":")[0].toUpperCase() === agency
-                    );
-                    setData(map.current, agencyStops, agency, navigate);
-                });
-            });
+        for (const agency of uniqueAgencyIDs) {
+            console.log("Setting data for agency:", agency);
+            const agencyStops = stops.filter(
+                (stop) => stop.gtfs_id.split(":")[0].toUpperCase() === agency
+            );
+            setData(map.current, agencyStops, agency, navigate);
         }
-    }, [stops, map, mapRef, navigate]);
+
+    }, [map, mapLoaded, stops, navigate]);
 
     return null;
 };

@@ -1,24 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import List from '@mui/material/List';
+import { Stack } from '@mui/material';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
-import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { DateTime } from 'luxon';
-import { Box, Stack } from '@mui/material';
-
-import SensorsIcon from '@mui/icons-material/Sensors';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
-
-import { useNavigate } from "@tanstack/react-router";
-
-import { useTranslation } from 'react-i18next';
 
 
 function PlanLegPoint({

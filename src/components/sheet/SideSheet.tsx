@@ -1,8 +1,17 @@
 import { Box, } from '@mui/material';
-import { useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
-const SideSheet = ({ children, className }) => {
+const SideSheet = ({ children }) => {
     const bottomSheetRef = useRef();
+
+    const { map, mapRef } = useContext(MapRenderContext);
+
+    // If we just switched from portrait or if the BottomSheet was loaded for whatever reason, force the map to full height
+    useEffect(() => {
+        mapRef!.current!.style.height = "100%";
+        map!.current!.resize()
+    }, [map, mapRef])
 
     return (
         <div
@@ -19,7 +28,7 @@ const SideSheet = ({ children, className }) => {
                 flexDirection: "column"
             }}
         >
-            <Box sx={{ overflowY: 'auto' }} className={className}>
+            <Box sx={{ overflowY: 'auto' }}>
                 {children}
             </Box>
         </div>

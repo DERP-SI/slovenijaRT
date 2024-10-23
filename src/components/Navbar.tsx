@@ -1,5 +1,3 @@
-import BookOnlineIcon from "@mui/icons-material/BookOnline";
-import InfoIcon from "@mui/icons-material/Info";
 import MenuIcon from "@mui/icons-material/Menu";
 import RouteIcon from "@mui/icons-material/Route";
 import BottomNavigation from "@mui/material/BottomNavigation";

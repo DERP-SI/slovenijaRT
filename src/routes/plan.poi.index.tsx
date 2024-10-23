@@ -1,36 +1,34 @@
+import AddLocationIcon from '@mui/icons-material/AddLocation';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
+import HomeIcon from '@mui/icons-material/Home';
+import MapIcon from '@mui/icons-material/Map';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import SchoolIcon from '@mui/icons-material/School';
+import StarIcon from '@mui/icons-material/Star';
+import WorkIcon from '@mui/icons-material/Work';
 import {
   Box,
+  IconButton,
   List,
   ListItem,
   TextField,
-  Typography,
   ToggleButton,
   ToggleButtonGroup,
-  IconButton,
-  Divider,
+  Typography
 } from '@mui/material';
 import {
   createFileRoute,
   useNavigate,
   useRouterState,
 } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
-import AutomaticSheet from 'src/components/AutomaticSheet';
-import React, { useEffect, useState, useCallback, useContext } from 'react';
-import HomeIcon from '@mui/icons-material/Home';
-import WorkIcon from '@mui/icons-material/Work';
-import SchoolIcon from '@mui/icons-material/School';
-import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
-import StarIcon from '@mui/icons-material/Star';
-import AddLocationIcon from '@mui/icons-material/AddLocation';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import MapIcon from '@mui/icons-material/Map';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import { MapRenderContext } from 'src/contexts/MapRenderContext';
-import { SearchResult } from 'src/generated/brezavta/requests';
-import { useGeocodingServiceSearchGeocodingSearchGet } from 'src/generated/brezavta/queries';
-import maplibregl from 'maplibre-gl';
 import { debounce } from 'lodash';
+import maplibregl from 'maplibre-gl';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
+import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries';
 
 export const Route = createFileRoute('/plan/poi/')({
   component: SelectPoi,
@@ -57,8 +55,10 @@ function SelectPoi() {
     { name: 'star', component: <StarIcon />, defaultName: t('Other') },
   ];
 
-  const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({
-    string: query,
+  const { data, refetch } = useSearchGeocodingSearchGet({
+    query: {
+      string: query,
+    }
   });
 
   useEffect(() => {
@@ -234,9 +234,8 @@ function SelectPoi() {
           {results.length > 0
             ? results.map((result) => {
               return (
-                <ListItem
+                <ListItemButton
                   key={result.id}
-                  button
                   sx={{
                     filter: result.disabled ? 'grayscale(100%)' : 'none',
                     opacity: result.disabled ? 0.5 : 1,
@@ -264,7 +263,7 @@ function SelectPoi() {
                     </div>
                   </Box>
                   <NavigateNextIcon sx={{ color: 'primary.main', marginLeft: 'auto' }} />
-                </ListItem>
+                </ListItemButton>
               )
             })
             : null}
@@ -272,5 +271,5 @@ function SelectPoi() {
       )}
     </AutomaticSheet>
   );
-};
+}
 

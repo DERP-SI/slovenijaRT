@@ -1,21 +1,19 @@
-import React, { useState, useEffect, useContext } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
-import AutomaticSheet from 'src/components/AutomaticSheet'
+import { createFileRoute } from '@tanstack/react-router';
+import { useContext, useEffect, useState } from 'react';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
 
-import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
-import { PlanWrapper, Plan } from 'src/generated/brezavta/requests';
+import { useGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
+import { Plan } from 'src/generated/brezavta/requests';
 
-import { useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries';
+import { useGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries';
 import { vehicleLocation } from 'src/generated/brezavta/requests';
 
 import List from "@mui/material/List";
-import Typography from "@mui/material/Typography";
-import Stack from '@mui/material/Stack';
 
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { Box, CircularProgress } from '@mui/material';
+import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
 import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
-import { Box, CircularProgress, LinearProgress } from '@mui/material';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 import { getColorForMode } from 'src/lib/modes';
 
@@ -45,27 +43,54 @@ function ShowPlanDetails() {
 
   const [vehicleLocations, setVehicleLocations] = useState<vehicleLocation>(null);
 
-  const { data: planData, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
-    fromLonLat: coordinates!.split(';')[0],
-    toLonLat: coordinates!.split(';')[1],
-    transportModes: mode,
-    date: datetime!.split('T')[0],
-    time: datetime!.split('T')[1].substring(0, 5),
-    pageCursor: page == 'null' ? '' : page
+  const { data: planData, refetch } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
+    path: {
+      from_lon_lat: coordinates!.split(';')[0],
+      to_lon_lat: coordinates!.split(';')[1],
+      transport_modes: mode,
+    },
+    query: {
+      date: datetime!.split('T')[0],
+      time: datetime!.split('T')[1].substring(0, 5),
+      page_cursor: page == 'null' ? '' : page
+    }
   });
 
-  const { data: vehicleData, refetch: vehicleRefetch } = useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet({
-    tripId: tripIds
+  const { data: vehicleData, refetch: vehicleRefetch } = useGetVehicleLocationsTripsTripIdVehiclesGet({
+    path: { trip_id: tripIds }
   });
 
   useEffect(() => {
     if (!map || !map.current || !mapRef || !data) return;
     if (!map.current.getSource('planView')) {
-    map.current.on('styledata', () => {
-      console.log('styledata for plan');
-      let localLineLayer = map.current.getSource('planView');
-      if (!localLineLayer) return;
-      console.log('localLineLayer', localLineLayer);
+      map.current.on('styledata', () => {
+        console.log('styledata for plan');
+        let localLineLayer = map.current.getSource('planView');
+        if (!localLineLayer) return;
+        console.log('localLineLayer', localLineLayer);
+        let coordinates = data.legs.map((itinerary: any) => {
+          return {
+            'type': 'Feature',
+            'geometry': itinerary.geometry,
+            'properties': {
+              'color': getColorForMode(itinerary)
+            }
+          }
+        });
+        //console.log('coordinates', coordinates);
+        //console.log('lineLayer', lineLayer);
+        localLineLayer.setData({
+          'type': 'FeatureCollection',
+          'features': coordinates
+        });
+        // set map bounds to fit the route
+        let bounds = calculateBounds(data.legs);
+        //console.log('bounds', bounds);
+        map.current.fitBounds(bounds, {
+          padding: 50
+        });
+      });
+    } else {
       let coordinates = data.legs.map((itinerary: any) => {
         return {
           'type': 'Feature',
@@ -75,39 +100,16 @@ function ShowPlanDetails() {
           }
         }
       });
-      //console.log('coordinates', coordinates);
-      //console.log('lineLayer', lineLayer);
-      localLineLayer.setData({
+      map.current.getSource('planView').setData({
         'type': 'FeatureCollection',
         'features': coordinates
       });
       // set map bounds to fit the route
       let bounds = calculateBounds(data.legs);
-      //console.log('bounds', bounds);
       map.current.fitBounds(bounds, {
         padding: 50
       });
-    });
-  } else {
-    let coordinates = data.legs.map((itinerary: any) => {
-      return {
-        'type': 'Feature',
-        'geometry': itinerary.geometry,
-        'properties': {
-          'color': getColorForMode(itinerary)
-        }
-      }
-    });
-    map.current.getSource('planView').setData({
-      'type': 'FeatureCollection',
-      'features': coordinates
-    });
-    // set map bounds to fit the route
-    let bounds = calculateBounds(data.legs);
-    map.current.fitBounds(bounds, {
-      padding: 50
-    });
-  }
+    }
   }, [map, mapRef, data, vehicleData, lineLayer]);
 
   function calculateBounds(legs) {

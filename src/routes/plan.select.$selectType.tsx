@@ -1,22 +1,22 @@
-import { Box, List, ListItem, TextField, Typography } from '@mui/material';
-import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { Box, List, ListItem, ListItemButton, TextField, Typography } from '@mui/material';
+import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import AutomaticSheet from 'src/components/AutomaticSheet'
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
 
 import { debounce } from 'lodash';
 
+import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries';
 import { SearchResult } from 'src/generated/brezavta/requests';
-import { useGeocodingServiceSearchGeocodingSearchGet } from 'src/generated/brezavta/queries';
 
+import AddLocationIcon from '@mui/icons-material/AddLocation';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import LoopIcon from '@mui/icons-material/Loop';
 import MapIcon from '@mui/icons-material/Map';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import LoopIcon from '@mui/icons-material/Loop';
-import AddLocationIcon from '@mui/icons-material/AddLocation';
-import { MapRenderContext } from 'src/contexts/MapRenderContext';
 import maplibregl from 'maplibre-gl';
+import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 import StarIcon from '@mui/icons-material/Star';
 
@@ -46,7 +46,7 @@ function selectType() {
 
   const [query, setQuery] = useState('');
 
-  const { data, refetch } = useGeocodingServiceSearchGeocodingSearchGet({ string: query });
+  const { data, refetch } = useSearchGeocodingSearchGet({query: { string: query }});
 
   const { map, mapRef } = useContext(MapRenderContext);
 
@@ -273,9 +273,8 @@ function selectType() {
         {
           results.map((result) => {
             return (
-              <ListItem
+              <ListItemButton
                 key={result.id}
-                button
                 sx={{
                   // if disabled, make it black and white
                   filter: result.disabled ? 'grayscale(100%)' : 'none',
@@ -303,7 +302,7 @@ function selectType() {
                     <NavigateNextIcon sx={{ color: 'primary.main' }} />
                   </Box>
                 </Box>
-              </ListItem>
+              </ListItemButton>
             )
           })
         }

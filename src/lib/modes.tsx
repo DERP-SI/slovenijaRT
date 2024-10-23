@@ -1,7 +1,7 @@
-import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import TrainIcon from '@mui/icons-material/Train';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import TrainIcon from '@mui/icons-material/Train';
 import { Typography } from '@mui/material';
 
 

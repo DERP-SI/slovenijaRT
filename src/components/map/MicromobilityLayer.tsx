@@ -1,9 +1,7 @@
-import React, { useEffect, useState, useContext } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
-import { useMicromobilityServiceGetMicromobilityMicromobilityGet } from "src/generated/brezavta/queries";
-import { useNavigate } from "@tanstack/react-router";
-import { Micromobility } from "src/generated/brezavta/requests";
 import maplibregl from "maplibre-gl";
+import React, { useContext, useEffect } from "react";
+import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { useGetMicromobilityMicromobilityGet } from "src/generated/brezavta/queries";
 
 // Function to load required images
 function loadImages(map: maplibregl.Map, accepted_providers: string[]) {
@@ -35,16 +33,9 @@ function getIconName(operator: string, icon: string, detail: boolean = false) {
 
 const MicromobilityLayer: React.FC = () => {
     const { map, mapRef } = useContext(MapRenderContext);
-    const navigate = useNavigate();
 
-    const { data, refetch } = useMicromobilityServiceGetMicromobilityMicromobilityGet();
-    const [micromobilities, setMicromobilities] = useState<Micromobility[]>([]);
+    const { data: micromobilities, refetch } = useGetMicromobilityMicromobilityGet();
 
-    useEffect(() => {
-        if (data) {
-            setMicromobilities(data);
-        }
-    }, [data]);
 
     // refetch once every 1 minute
     useEffect(() => {
@@ -61,11 +52,13 @@ const MicromobilityLayer: React.FC = () => {
             return;
         }
 
+        if (!micromobilities) return;
+
         const style = map.current.getStyle();
 
         const sources = style?.sources;
 
-        if (sources && data) {
+        if (sources) {
             const micromobilitySources = Object.keys(sources).filter((source) => source.startsWith("micromobilities-"));
 
             // update sources
@@ -224,7 +217,7 @@ const MicromobilityLayer: React.FC = () => {
 
         }
 
-    }, [map, micromobilities, data]);
+    }, [map, micromobilities]);
 
     return null;
 };

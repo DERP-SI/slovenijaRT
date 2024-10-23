@@ -1,47 +1,34 @@
-import { createFileRoute } from '@tanstack/react-router'
-import React, { useRef, useEffect, useState, useContext } from "react";
+import { createFileRoute } from '@tanstack/react-router';
 import { DateTime } from "luxon";
-import AutomaticSheet from "src/components/AutomaticSheet";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { useEffect, useState } from "react";
+import AutomaticSheet from "src/components/sheet/AutomaticSheet";
 
-import { brezavta_api__models__trips__Trip, LineStringModel, VehicleLocation } from "src/generated/brezavta/requests";
-import { useTripsServiceGetTripTripsTripIdGet, useTripsServiceGetTripGeometryTripsTripIdGeometryGet, useTripsServiceGetVehicleLocationsTripsTripIdVehiclesGet } from "src/generated/brezavta/queries";
 
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
-import Typography from "@mui/material/Typography";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import Chip from '@mui/material/Chip';
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Input from '@mui/material/Input';
-import InputLabel from '@mui/material/InputLabel';
-import InputAdornment from '@mui/material/InputAdornment';
+import Typography from "@mui/material/Typography";
 
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import TripArrivals from 'src/components/TripArrivals';
-import AlertDrawer from 'src/components/AlertDrawer';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
-import ScheduleIcon from '@mui/icons-material/Schedule';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
-import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
+import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-import HomeIcon from '@mui/icons-material/Home';
-import WorkIcon from '@mui/icons-material/Work';
-import SchoolIcon from '@mui/icons-material/School';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
+import HomeIcon from '@mui/icons-material/Home';
+import SchoolIcon from '@mui/icons-material/School';
 import StarIcon from '@mui/icons-material/Star';
+import WorkIcon from '@mui/icons-material/Work';
 
-import { useTranslation } from 'react-i18next';
-import DepartureTime from 'src/components/DepartureTime';
 import { IconButton, Tooltip } from '@mui/material';
-import type {DepartureTimeDef} from 'src/components/DepartureTime';
+import { useTranslation } from 'react-i18next';
+import type { DepartureTimeDef } from 'src/components/DepartureTime';
+import DepartureTime from 'src/components/DepartureTime';
 
 import { useTheme } from '@mui/material/styles';
 

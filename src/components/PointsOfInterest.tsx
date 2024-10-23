@@ -1,7 +1,6 @@
-import { Stack, Typography } from "@mui/material";
-import React from "react";
-import ScheduleIcon from '@mui/icons-material/Schedule';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import { Stack, Typography } from "@mui/material";
 import { useTranslation } from 'react-i18next';
 
 function PointsOfInterest(pois: any) {

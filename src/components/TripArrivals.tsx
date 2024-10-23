@@ -1,8 +1,7 @@
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined';
-import { Box } from '@mui/material';
+import { Box, ListItemButton } from '@mui/material';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
@@ -85,7 +84,7 @@ const BusStop = ({
         {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
         {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
       </ListItemIcon>
-      <ListItem
+      <ListItemButton
         sx={{
           width: '100%',
           display: 'flex',
@@ -95,7 +94,6 @@ const BusStop = ({
           paddingTop: 0,
           paddingBottom: 0,
         }}
-        button
         onClick={() => clickHandler(gtfsId)}
       >
         <ListItemText
@@ -121,7 +119,7 @@ const BusStop = ({
           )}
           secondary={formatDelay(delay || 0)}
         />
-      </ListItem>
+      </ListItemButton>
     </Box>
   );
 };

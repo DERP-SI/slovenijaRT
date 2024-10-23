@@ -8,8 +8,8 @@ import { App as capacitorApp } from '@capacitor/app';
 
 import "./App.css";
 
+import { setupCapacitorNavigation } from "./lib/capacitorStuff";
 import { routeTree } from "./routeTree.gen";
-import { loadCapacitorGeolocation, setupCapacitorNavigation } from "./lib/capacitorStuff";
 
 const queryClient = new QueryClient();
 const router = createRouter({
@@ -31,7 +31,7 @@ const App: React.FC = () => {
   // Capacitor-specific stuff
   useEffect(() => {
     setupCapacitorNavigation(capacitorApp, router);
-    loadCapacitorGeolocation();
+    // loadCapacitorGeolocation();
   }, []);
 
   return (

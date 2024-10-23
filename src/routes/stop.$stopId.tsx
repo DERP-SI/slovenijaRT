@@ -1,16 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import React, { useEffect, useState, useContext } from "react";
+import { Box, Chip, CircularProgress, List, ListItem, OutlinedInput, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DateTime } from "luxon";
-import AutomaticSheet from "src/components/AutomaticSheet";
-import { CircularProgress, Box, Typography, Divider, ToggleButton, ToggleButtonGroup, List, ListItem, Chip, Stack, OutlinedInput } from "@mui/material";
-import { useNavigate } from "@tanstack/react-router";
+import { useContext, useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
-import { MapRenderContext } from "src/contexts/MapRenderContext";
-import { useStopsServiceGetStopStopsStopIdGet, useStopsServiceListScheduleStopsStopIdScheduleDateGet } from "src/generated/brezavta/queries";
 import ArrivalsList from 'src/components/ArrivalsList'; // Import the new component
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
+import { LineChip } from "src/components/LineChip";
+import AutomaticSheet from "src/components/sheet/AutomaticSheet";
+import SheetHeader from "src/components/sheet/SheetHeader";
+import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { useGetStopStopsStopIdGet, useListScheduleStopsStopIdScheduleDateGet } from "src/generated/brezavta/queries";
+
 import { formatTime } from "src/lib/util";
 
 export const Route = createFileRoute("/stop/$stopId")({
@@ -30,13 +29,13 @@ function Stop() {
   const todayStr = DateTime.local({ zone: 'Europe/Ljubljana' }).toFormat('yyyyMMdd');
   const [scheduleDate, setScheduleDate] = useState(todayStr);
 
-  const { data: arrivalsData, isLoading: isArrivalsLoading } = useStopsServiceGetStopStopsStopIdGet({ stopId: stopId, date: todayStr, current: true });
-  const { data: scheduleData, isLoading: isScheduleLoading, refetch: refetchSchedule } = useStopsServiceListScheduleStopsStopIdScheduleDateGet({ stopId: stopId, date: scheduleDate });
+  const { data: arrivalsData, isLoading: isArrivalsLoading } = useGetStopStopsStopIdGet({ path: { stop_id: stopId, }, query: { date: todayStr, current: true } });
+  const { data: scheduleData, isLoading: isScheduleLoading, refetch: refetchSchedule } = useListScheduleStopsStopIdScheduleDateGet({ path: { stop_id: stopId, date: scheduleDate } });
 
   // Center map on stop location
   useEffect(() => {
     if (map && mapRef && arrivalsData && !centered) {
-      map.current.flyTo({
+      map.current!.flyTo({
         center: [arrivalsData.lon, arrivalsData.lat],
         zoom: 15,
       });
@@ -56,9 +55,9 @@ function Stop() {
   }
 
   function isPassed(seconds) {
-    let now = DateTime.now({ zone: 'Europe/Ljubljana' });
+    let now = DateTime.local({ zone: 'Europe/Ljubljana' });
     now = parseInt(now.toFormat('HH')) * 60 * 60 + parseInt(now.toFormat('mm')) * 60 + parseInt(now.toFormat('ss'));
-    let time = seconds - now;
+    const time = seconds - now;
 
     if (time < 0 && todayStr === scheduleDate) {
       return true;
@@ -80,12 +79,11 @@ function Stop() {
 
   return (
     <AutomaticSheet>
-      <List>
-        <ListItem>
-          <Typography variant="h6">{arrivalsData.name}</Typography>
-          <Divider />
-        </ListItem>
-        <ListItem>
+      <SheetHeader
+        heading={arrivalsData.name}
+      />
+      <Stack sx={{ paddingX: 2, paddingBottom: 2 }}>
+        <Box>
           <ToggleButtonGroup
             value={tab}
             exclusive
@@ -98,54 +96,57 @@ function Stop() {
             <ToggleButton value="timetable">{t('Timetable')}</ToggleButton>
           </ToggleButtonGroup>
 
-        </ListItem>
-      </List>
+        </Box>
+      </Stack>
       <div style={{ display: tab === 'arrivals' ? 'block' : 'none' }}>
-      <ArrivalsList
-        arrivals={arrivalsData.arrivals}
-        formatTime={formatTime}
-        getNextTime={getNextTime}
-        t={t}
-      />
+        <ArrivalsList
+          arrivals={arrivalsData?.arrivals}
+          formatTime={formatTime}
+          getNextTime={getNextTime}
+          t={t}
+        />
       </div>
       <div style={{ display: tab === 'timetable' ? 'block' : 'none' }}>
-        <List>
-          <ListItem>
+        <Box
+          sx={{
+            marginX: 2
+          }}>
+
           <OutlinedInput
-                type="date"
-                fullWidth
-                size="small"
-                value={scheduleDate.substring(0, 4) + '-' + scheduleDate.substring(4, 6) + '-' + scheduleDate.substring(6, 8)}
-                onChange={(e) => {
-                  setScheduleDate(e.target.value.replace(/-/g, ''));
-                  refetchSchedule();
-                }}
-              />
-          </ListItem>
+            type="date"
+            fullWidth
+            size="small"
+            value={scheduleDate.substring(0, 4) + '-' + scheduleDate.substring(4, 6) + '-' + scheduleDate.substring(6, 8)}
+            onChange={(e) => {
+              setScheduleDate(e.target.value.replace(/-/g, ''));
+              refetchSchedule();
+            }}
+          />
+        </Box>
+
+        <List>
           {
-            scheduleData.schedule.map((item, index) => {
+            (scheduleData?.schedule || []).map((item, index) => {
               return (
                 <>
-                <ListItem key={index + 'l'}>
-                  <Stack direction="row" spacing={1} sx={{ width: '100%', verticalAlign: 'center' }}>
-                  <Chip
-                    label={<Typography component="span" variant="h6">{item.route_short_name}</Typography>}
-                    style={{
-                      color: item.route_color_text,
-                      backgroundColor: item.route_color_background,
-                    }}
-                  />
-                  <Typography component="span" variant="body2">{item.trip_headsign.toUpperCase()}</Typography>
-                  </Stack>
-                </ListItem>
-                { /* flex so it forms a box */}
-                <ListItem key={index + 's'} sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <ListItem key={index + 'l'}>
+                    <Stack direction="row" spacing={1} sx={{ width: '100%', verticalAlign: 'center' }}>
+                      <LineChip
+                        text={item.route_short_name}
+                        color={item.route_color_background}
+                        textColor={item.route_color_text}
+                      />
+                      <Typography component="span" variant="body2">{item.trip_headsign.toUpperCase()}</Typography>
+                    </Stack>
+                  </ListItem>
+                  { /* flex so it forms a box */}
+                  <ListItem key={index + 's'} sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
                     {
                       item.times.map((stop_time, index) => {
                         return (
-                          <Chip key={index} 
-                            variant="outlined" 
-                            label={<span style={{animation: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'blink 2s linear infinite' : 'none'}}>{formatTime(stop_time.departure_time, stop_time.departure_time, 'absolute', t)}</span>} 
+                          <Chip key={index}
+                            variant="outlined"
+                            label={<span style={{ animation: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'blink 2s linear infinite' : 'none' }}>{formatTime(stop_time.departure_time, stop_time.departure_time, 'absolute', t)}</span>}
                             sx={{ opacity: isPassed(stop_time.departure_time) ? 0.5 : 1, color: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'green' : 'black', margin: '.125rem' }}
                             onClick={() => {
                               navigate({
@@ -155,9 +156,9 @@ function Stop() {
                           />
                         )
                       })
-                    
+
                     }
-                </ListItem>
+                  </ListItem>
                 </>
               )
             })

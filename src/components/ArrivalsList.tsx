@@ -1,10 +1,10 @@
-import React from 'react';
-import { List, ListItem, ListItemText, Chip, Stack, Typography } from '@mui/material';
-import SensorsIcon from '@mui/icons-material/Sensors';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
 import BusAlertIcon from '@mui/icons-material/BusAlert';
+import DepartureBoardIcon from '@mui/icons-material/DepartureBoard';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import SensorsIcon from '@mui/icons-material/Sensors';
+import { List, ListItem, ListItemButton, ListItemText, Stack } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
+import { LineChip } from './LineChip';
 
 const ArrivalsList = ({ arrivals, formatTime, getNextTime, t }) => {
   const navigate = useNavigate();
@@ -19,16 +19,14 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime, t }) => {
     <List style={{ padding: 0, width: '100%' }}>
       {arrivals && arrivals.length > 0 ? (
         arrivals.map((arrival, index) => (
-          <ListItem key={index} button onClick={() => clickHandler(arrival.trip_id)}>
+          <ListItemButton key={index} onClick={() => clickHandler(arrival.trip_id)}>
             <ListItemText
               primary={
                 <Stack direction="row" spacing={1}>
-                  <Chip
-                    label={<Typography component="span" variant="h6">{arrival.route_short_name}</Typography>}
-                    style={{
-                      color: arrival.route_color_text,
-                      backgroundColor: arrival.route_color_background,
-                    }}
+                  <LineChip
+                    text={arrival.route_short_name}
+                    textColor={arrival.route_color_text}
+                    color={arrival.route_color_background}
                   />
                   {arrival.alerts.length > 0 ? (
                     <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} />
@@ -41,37 +39,36 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime, t }) => {
               style={{ textAlign: 'left' }}
             />
             <ListItemText
-            primary={
+              primary={
                 <Stack
-                direction="row"
-                justifyContent="flex-end" // Ensures alignment to the right
-                // vertically center the icon and text
-                verticalAlign="center"
-                alignItems="center"
-                sx={{ width: '100%' }} // Full-width container to align text properly
+                  direction="row"
+                  justifyContent="flex-end" // Ensures alignment to the right
+                  // vertically center the icon and text
+                  alignItems="center"
+                  sx={{ width: '100%' }} // Full-width container to align text properly
                 >
-                {arrival.realtime_status === 'CANCELED' ? (
+                  {arrival.realtime_status === 'CANCELED' ? (
                     <ErrorOutlineIcon style={{ color: 'red', fontSize: '1rem', marginRight: '5px' }} />
-                ) : arrival.realtime_status === 'UPDATED' ? (
+                  ) : arrival.realtime_status === 'UPDATED' ? (
                     <SensorsIcon style={{ fontSize: '1rem', animation: 'blink 2s linear infinite', marginRight: '5px' }} />
-                ) : (
+                  ) : (
                     <DepartureBoardIcon style={{ fontSize: '1rem', marginRight: '5px' }} />
-                )}
-                {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', t)}
+                  )}
+                  {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', t)}
                 </Stack>
-            }
-            secondary={getNextTime(arrival, arrivals, index, 'relative', t)}
-            sx={{
+              }
+              secondary={getNextTime(arrival, arrivals, index, 'relative', t)}
+              sx={{
                 textAlign: 'right', // Ensures text alignment to the right
                 color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black',
                 minWidth: '8rem', // Maintain the minimum width for consistent alignment
-            }}
+              }}
             />
-          </ListItem>
+          </ListItemButton>
         ))
       ) : (
-        <ListItem>
-          <ListItemText primary={t("No more arrivals are planned for today.")} />
+        <ListItem key="none">
+          <ListItemText primary={t("No more arrivals are planned for today.")} key="0" />
         </ListItem>
       )}
     </List>

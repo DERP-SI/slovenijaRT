@@ -21,7 +21,7 @@ function hexToRgb(hex) {
 
 
 const Map: React.FC = () => {
-    const { map, mapRef } = useContext(MapRenderContext);
+    const { map, mapRef, setMapLoaded } = useContext(MapRenderContext);
 
     useEffect(() => {
         if (!map || !mapRef || !mapRef.current) return;
@@ -48,22 +48,12 @@ const Map: React.FC = () => {
             renderWorldCopies: false,
             hash: true,
             attributionControl: false,
-            // dragRotate: false,
-            touchZoomRotate: true,
         });
 
         // add attribution
         map.current.addControl(new maplibregl.AttributionControl({
             compact: true,
         }), 'bottom-left');
-
-
-        // disable map rotation using right click + drag
-        map.current.dragRotate.disable();
-
-        // disable map rotation using touch rotation gesture
-        map.current.touchZoomRotate.disableRotation();
-
 
         // add rotation control
 
@@ -81,7 +71,7 @@ const Map: React.FC = () => {
             },
             trackUserLocation: true,
             showUserLocation: true
-        }));
+        }), 'bottom-right');
 
         // listen for layer load event
         map.current.on("styledata", (e) => {
@@ -104,6 +94,7 @@ const Map: React.FC = () => {
         });
 
         map.current.on('load', () => {
+            setMapLoaded(true)
             //console.log("Map loaded");
             if (map.current!.getLayer("Other POI"))
                 map.current!.setFilter("Other POI", [

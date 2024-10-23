@@ -2,18 +2,18 @@ import { useWindowSize } from "@uidotdev/usehooks";
 import BottomSheetPadded from "./BottomSheetPadded";
 import SideSheet from "./SideSheet";
 
-const AutomaticSheet = ({ children, className }) => {
+const AutomaticSheet = ({ children }) => {
     const windowSize = useWindowSize();
 
     if (windowSize.width !== null && windowSize.width > windowSize.height!)
         return (
-            <SideSheet className={className}>
+            <SideSheet>
                 {children}
             </SideSheet>
         );
     else
         return (
-            <BottomSheetPadded className={className}>
+            <BottomSheetPadded>
                 {children}
             </BottomSheetPadded>
         )

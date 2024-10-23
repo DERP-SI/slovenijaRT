@@ -1,28 +1,22 @@
-import { createFileRoute, useRouterState } from '@tanstack/react-router'
-import React, { useRef, useEffect, useState, useContext } from "react";
+import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { DateTime } from "luxon";
-import AutomaticSheet from "src/components/AutomaticSheet";
+import { useContext } from "react";
+import AutomaticSheet from "src/components/sheet/AutomaticSheet";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 
-import { usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
-import { PlanWrapper } from 'src/generated/brezavta/requests';
+import { useGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
 
+import Chip from '@mui/material/Chip';
 import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
-import Typography from "@mui/material/Typography";
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
 
-import { useNavigate } from "@tanstack/react-router";
-import SentimentVeryDissatisfiedIcon from '@mui/icons-material/SentimentVeryDissatisfied';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Box, CircularProgress } from '@mui/material';
+import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
 import PlanDisplay from 'src/components/PlanDisplay';
-import { Box, CircularProgress } from '@mui/material';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
   component: () => <Plan />,
@@ -41,25 +35,22 @@ function Plan() {
   //console.log('type', type);
   //console.log('page', page);
 
-  const [plans, setPlans] = useState<PlanWrapper | null>(null);
-
 
   const { t } = useTranslation();
 
-  const { data, refetch } = usePlanServiceGetPlanPlanTransportModesFromLonLatToLonLatGet({
-    fromLonLat: coordinates!.split(';')[0],
-    toLonLat: coordinates!.split(';')[1],
-    transportModes: mode,
-    date: datetime!.split('T')[0],
-    time: datetime!.split('T')[1].substring(0, 5),
-    pageCursor: page == 'null' ? '' : page
-  });
 
-  useEffect(() => {
-    if (data) {
-      setPlans(data);
+  const { data: plans, refetch } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
+    path: {
+      from_lon_lat: coordinates!.split(';')[0],
+      to_lon_lat: coordinates!.split(';')[1],
+      transport_modes: mode,
+    },
+    query: {
+      date: datetime!.split('T')[0],
+      time: datetime!.split('T')[1].substring(0, 5),
+      page_cursor: page == 'null' ? '' : page
     }
-  }, [data]);
+  });
 
   const gotoPage = (page: string) => {
     navigate({
@@ -91,14 +82,9 @@ function Plan() {
   function renderPlans(plans) {
     if (plans?.plans.length == 0) {
       return (
-        <ListItem>
-          <ListItemText
-            primary={
-              <>
-                {t('No plans found')}
-              </>
-            } />
-        </ListItem>
+        <>
+          {t('No plans found')}
+        </>
       )
     }
     return plans?.plans.map((plan, index) => (
@@ -144,6 +130,7 @@ function Plan() {
     <AutomaticSheet>
       <List>
         <ListItemButton
+          key="prev"
           sx={{ width: '100%', justifyContent: 'left', alignItems: 'left', display: 'flex', flexDirection: 'column', color: 'primary.main', borderBottom: '1px solid #f0f0f0' }}
           onClick={() => {
             gotoPage(plans.previous_page);
@@ -162,7 +149,7 @@ function Plan() {
 
         {plans.next_page && (
           <ListItemButton
-            button
+            key="next"
             sx={{ width: '100%', justifyContent: 'left', alignItems: 'left', display: 'flex', flexDirection: 'column', color: 'primary.main' }}
             onClick={() => {
               gotoPage(plans.next_page);
