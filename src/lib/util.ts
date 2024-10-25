@@ -8,24 +8,38 @@ export type FormatType = 'absolute' | 'relative';
 
 
 function formatAbsoluteSeconds(seconds_today: number): string {
-    return DateTime.local({zone: 'Europe/Ljubljana'}).plus({ seconds: seconds_today }).toFormat('HH:mm');
+    return DateTime.local({zone: 'Europe/Ljubljana'}).set({hour: 0, minute: 0, second: 0}).plus({ seconds: seconds_today }).toFormat('HH:mm');
 }
 
 function getSecondsInDay(dt: DateTime): number {
     return parseInt(dt.toFormat('HH')) * 60 * 60 + parseInt(dt.toFormat('mm')) * 60 + parseInt(dt.toFormat('ss'));
 }
 
-// TODO: add comments, it's not clear what's happening here
+
+/**
+ * Formats the time based on the given parameters.
+ * 
+ * If the time is far in the future (more than an hour), the time is formatted as an absolute time.
+ * If the time is in the past, the time is formatted as 'Arrived' or 'Departed'.
+ * If the time is under a minute, the time is formatted as 'Arriving'.
+ *
+ * @param {number} seconds_arrival - The arrival time in seconds.
+ * @param {number} seconds_departure - The departure time in seconds.
+ * @param {FormatType} format - The format type, either 'absolute' or another format.
+ * @param {TFunction} t - The translation function.
+ * @param {"final" | "first"} [type] - Optional parameter to specify if the time is for the final or first event.
+ * 
+ * @returns {string} - The formatted time string.
+ */
 export function formatTime(seconds_arrival: number, seconds_departure: number, format: FormatType, t: TFunction, type?: "final"|"first") {
     if (format === 'absolute')
         return formatAbsoluteSeconds(seconds_arrival);
     
     let now = getSecondsInDay(DateTime.local({ zone: 'Europe/Ljubljana' }))
     let timeUntilArrival = seconds_arrival - now;
-
     // Times far in the future should be absolute
     if (timeUntilArrival > 3600) {
-        formatAbsoluteSeconds(seconds_arrival)
+        return formatAbsoluteSeconds(seconds_arrival)
     }
 
     // Currently in station
