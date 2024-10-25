@@ -144,7 +144,7 @@ function Plan() {
       //console.log('state no dep time');
       setDepartureTime({
         datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
-        type: 'DEPART'
+        departureOrArrival: 'DEPART'
       });
     }
 
@@ -158,7 +158,7 @@ function Plan() {
       setRedirected(true);
       //console.log('redirecting', origin, destination, departureTime);
       navigate({
-        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.type}/null` // this is a very bad hack, forgive me
+        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.departureOrArrival}/null` // this is a very bad hack, forgive me
       });
     }
   }

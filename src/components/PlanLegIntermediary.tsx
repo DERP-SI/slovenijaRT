@@ -51,7 +51,7 @@ function PlanEntry({ leg, visible }) {
     };
 
     const icon = getIconForMode(leg);
-    const backgroundColor = getColorForMode(leg);
+    const backgroundColor = getColorForMode(leg, 'pill');
 
     let text = null as any;
     let additionalText = null as any;

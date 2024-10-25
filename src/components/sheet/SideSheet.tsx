@@ -20,7 +20,7 @@ const SideSheet = ({ children }) => {
                 position: 'absolute',
                 left: 0,
                 bottom: 56,  // Offset for bottom nav height
-                width: '350px',
+                width: '400px',
                 height: 'calc(100% - 56px)',
                 background: 'white',
                 zIndex: 3,

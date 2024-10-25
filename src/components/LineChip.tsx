@@ -7,7 +7,6 @@ export const LineChip = ({ text, color, textColor, extraStyles }) => (
         style={{
             color: textColor,
             backgroundColor: color,
-            paddingTop: 3,
             paddingLeft: 1,
             ...extraStyles
         }}

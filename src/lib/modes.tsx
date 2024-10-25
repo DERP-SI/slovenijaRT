@@ -5,10 +5,10 @@ import TrainIcon from '@mui/icons-material/Train';
 import { Typography } from '@mui/material';
 
 
-export function getColorForMode(leg) {
+export function getColorForMode(leg, type) {
     switch (leg.mode) {
         case "WALK":
-            return 'darkgrey';
+            return type == 'pill' ? 'white' : 'grey';
         case "BUS":
             return leg.trip.color;
         case "RAIL":

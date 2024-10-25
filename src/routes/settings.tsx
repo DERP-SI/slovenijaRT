@@ -2,7 +2,7 @@ import LayersIcon from '@mui/icons-material/Layers';
 import LocationCityIcon from '@mui/icons-material/LocationCity';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import TranslateIcon from '@mui/icons-material/Translate';
-import { Box, Button, Divider, List, ListItem, ListItemText, Typography } from "@mui/material";
+import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Typography } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -46,7 +46,7 @@ function Settings() {
                     <ListItem>
                         <Typography variant="h6">{t('Settings')}</Typography>
                     </ListItem>
-                    <ListItem button onClick={() => navigate({ to: '/filter' })}>
+                    <ListItemButton onClick={() => navigate({ to: '/filter' })}>
                         <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
                             <LayersIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                             <Box>
@@ -55,7 +55,7 @@ function Settings() {
                             </Box>
                             <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
                         </Box>
-                    </ListItem>
+                    </ListItemButton>
                     <ListItem>
                         <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
                             <LocationCityIcon sx={{ marginRight: 1, color: 'primary.main' }} />
