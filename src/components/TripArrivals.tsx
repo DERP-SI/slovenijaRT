@@ -126,7 +126,8 @@ const BusStop = ({
 
 function figureOutIfBusHasPassed(stopTime, tripData) {
     if (stopTime.passed) return true;
-    const nowSecondsFromMidnight = DateTime.now().toSeconds() - DateTime.now().startOf('day').toSeconds();
+    const nowSecondsFromMidnight = DateTime.now().setZone('Europe/Ljubljana').toSeconds() - DateTime.now().setZone('Europe/Ljubljana').startOf('day').toSeconds();
+    console.log(nowSecondsFromMidnight, stopTime.departure_realtime);
     // iterate over all stops, check if there is a stop that has a realtime departure time, if it's only after the current stop, then the bus has passed
     if (stopTime.realtime && stopTime.departure_realtime > nowSecondsFromMidnight) {
         return false;
@@ -155,7 +156,7 @@ const BusTracker = ({ tripData }) => {
       if (scrollRef.current) {
         return;
       }
-        const firstArrivalIndex = stop_times.findIndex((stopTime) => figureOutIfBusHasPassed(stopTime, tripData) === false);
+        const firstArrivalIndex = stop_times.findIndex((stopTime) => stopTime.passed === false);
         if (firstArrivalIndex !== -1 && firstArrivalIndex !== 0) {
             arrivalRefs.current[firstArrivalIndex > 1 ? firstArrivalIndex - 2 : firstArrivalIndex > 1 ? firstArrivalIndex - 1 : firstArrivalIndex].scrollIntoView({
                 behavior: 'smooth',
@@ -187,7 +188,7 @@ const BusTracker = ({ tripData }) => {
                     color={tripData.color}
                     isFirst={index === 0}
                     isLast={index === stop_times.length - 1}
-                    isPassed={figureOutIfBusHasPassed(stopTime, tripData)}
+                    isPassed={stopTime.passed}
                     stopRef={el => arrivalRefs.current[index] = el} // Assign the ref
                 />
             ))}

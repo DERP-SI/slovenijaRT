@@ -54,7 +54,7 @@ export function formatTime(seconds_arrival: number, seconds_departure: number, f
 
     // Under a minute
     if (timeUntilArrival < 60) {
-        return type == 'first' ? `${timeUntilArrival} s` : t('Arriving');
+        return type == 'first' ? t('Departing') : t('Arriving');
     }
 
     return `${Math.floor(timeUntilArrival / 60)} min`;
