@@ -1,36 +1,31 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { DateTime } from "luxon";
+import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from "react";
 import AutomaticSheet from "src/components/sheet/AutomaticSheet";
-
 
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import Chip from '@mui/material/Chip';
 import Divider from "@mui/material/Divider";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from "@mui/material/Typography";
 
 import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
-import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
-import { useNavigate, useRouterState } from "@tanstack/react-router";
 
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import HomeIcon from '@mui/icons-material/Home';
 import SchoolIcon from '@mui/icons-material/School';
 import StarIcon from '@mui/icons-material/Star';
 import WorkIcon from '@mui/icons-material/Work';
 
-import { IconButton, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import type { DepartureTimeDef } from 'src/components/DepartureTime';
-import DepartureTime from 'src/components/DepartureTime';
+import type { DepartureTimeDef } from 'src/components/PlanTimePicker';
+import PlanTimePicker from 'src/components/PlanTimePicker';
 
-import { useTheme } from '@mui/material/styles';
+import { Box, Button } from '@mui/material';
+import { useLocalStorage } from '@uidotdev/usehooks';
+import { DateTime } from 'luxon';
+import ModePicker from 'src/components/ModePicker';
 
 interface PlanProps {
   mode: string
@@ -52,6 +47,16 @@ interface Poi {
   data?: any
 }
 
+// Register things for typesafety
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
+  interface HistoryState {
+    post?: { id: string; name: string };
+  }
+}
+
 export const Route = createFileRoute('/plan/')({
   component: () => Plan()
 })
@@ -59,7 +64,7 @@ export const Route = createFileRoute('/plan/')({
 function Plan() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const state = useRouterState();
+  // const state = useRouterState();
 
   const [origin, setOrigin] = useState<ResultProps>({
     latitude: null,
@@ -71,14 +76,13 @@ function Plan() {
     longitude: null,
     name: t('Select destination')
   })
-  const [departureTime, setDepartureTime] = useState<DepartureTimeDef>({
-    datetime: DateTime.local({ zone: 'Europe/Ljubljana' }).toISO(),
-    departureOrArrival: 'DEPART'
+  const [planTime, setPlanTime] = useState<DepartureTimeDef>({
+    departureOrArrival: 'DEPART',
+    datetime: undefined,
+    isNow: true,
   });
 
-  const theme = useTheme();
-
-  const [modes, setModes] = useState<string[]>(['TRANSIT', 'WALK']);
+  const [modes, setModes, clearModes] = useLocalStorage<string[]>('modes', ['TRANSIT'])
 
   const [pois, setPois] = useState<Poi[]>([
     {
@@ -86,23 +90,23 @@ function Plan() {
       name: t('Add home'),
       icon: <AddLocationAltIcon />,
       id: 'addPoi'
-  },
-  {
+    },
+    {
       type: 'addPoi',
       name: t('Add work'),
       icon: <AddLocationAltIcon />,
       id: 'addPoi'
-  },
-  {
+    },
+    {
       type: 'addPoi',
       name: t('Add other location'),
       icon: <AddLocationAltIcon />,
       id: 'addPoi'
-  }
+    }
   ])
 
   const [redirected, setRedirected] = useState(false);
-
+  const state = useRouterState();
 
   const getLocation = (type: 'origin' | 'destination') => {
     //console.log('gl', departureTime);
@@ -111,7 +115,7 @@ function Plan() {
       state: {
         originData: origin,
         destinationData: destination,
-        departureTime: departureTime,
+        departureTime: planTime,
         modes: modes
       }
     });
@@ -138,12 +142,11 @@ function Plan() {
     }
 
     if (state?.location.state?.departureTime) {
-      //console.log('state', state.location.state.departureTime);
-      setDepartureTime(state.location.state.departureTime);
+      setPlanTime(state.location.state.departureTime);
     } else {
       //console.log('state no dep time');
-      setDepartureTime({
-        datetime: DateTime.now({ zone: 'Europe/Ljubljana' }).toISO(),
+      setPlanTime({
+        datetime: DateTime.local({ zone: 'Europe/Ljubljana' }).toISO(),
         departureOrArrival: 'DEPART'
       });
     }
@@ -158,40 +161,16 @@ function Plan() {
       setRedirected(true);
       //console.log('redirecting', origin, destination, departureTime);
       navigate({
-        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${departureTime.datetime}/${departureTime.departureOrArrival}/null` // this is a very bad hack, forgive me
+        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${planTime.datetime}/${planTime.departureOrArrival}/null` // this is a very bad hack, forgive me
       });
     }
   }
-    , [origin, destination, departureTime]);
+    , [origin, destination, planTime]);
 
   // try to load pois from local storage
   useEffect(() => {
     if (localStorage.getItem('pois')) {
-      let pois = JSON.parse(localStorage.getItem('pois')!);
-      console.log('pois', pois);
-      // iterate over the pois and fix the icons
-      pois.forEach((poi: Poi) => {
-        switch (poi.icon) {
-          case 'home':
-            poi.icon = <HomeIcon />;
-            break;
-          case 'work':
-            poi.icon = <WorkIcon />;
-            break;
-          case 'school':
-            poi.icon = <SchoolIcon />;
-            break;
-          case 'workout':
-            poi.icon = <FitnessCenterIcon />;
-            break;
-          case 'star':
-            poi.icon = <StarIcon />;
-            break;
-          default:
-            poi.icon = <AddLocationAltIcon />;
-            break;
-        }
-      });
+      let pois = loadFavourites();
       pois.push({
         type: 'addPoi',
         name: t('Add POI'),
@@ -202,128 +181,68 @@ function Plan() {
     }
   }, []);
 
-  const handleDepartureTimeChange = (newTime) => {
-    if (!newTime.datetime) {
-      newTime.datetime = DateTime.now({ zone: 'Europe/Ljubljana' }).toISO();
-      //console.log('newTimeF', newTime);
-    }
-    //console.log('newTime', newTime);
-    setDepartureTime(newTime);
+  const doPlan = () => {
+    const points = [origin, destination]
+    navigate({
+      to: '/plan/$mode/$coordinates/$datetime/$type/$page',
+      params: {
+        mode: modes.join(","),
+        coordinates: points.map(p => p.longitude + "," + p.latitude).join(";"),
+        datetime: planTime.isNow ? DateTime.local({ zone: "Europe/Ljubljana" }).toISO() : planTime.datetime.toISO(),
+        type: planTime.departureOrArrival,
+        page: null
+      }
+    })
   }
 
-  const handleModeToggle = (mode) => {
-    if (modes.includes(mode)) {
-      setModes(modes.filter((m) => m !== mode));
-    } else {
-      setModes([...modes, mode]);
-    }
-    console.log('modes', modes);
-  };
 
   return (
     <AutomaticSheet>
-      <List style={{ padding: 0, width: '100%' }}>
-        <ListItem>
-          <Typography variant="h6">{t('Where to?')}</Typography>
-        </ListItem>
-        <ListItem>
-          <TextField
-            label={
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <LocationOnIcon />
-                {origin.name}
-              </div>
-            }
-            onClick={() => getLocation('origin')}
-            variant="outlined"
-            fullWidth
-          />
-        </ListItem>
-        <ListItem>
-          <TextField
-            label={
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <LocationOnIcon />
-                {destination.name}
-              </div>
-            }
-            onClick={() => getLocation('destination')}
-            variant="outlined"
-            fullWidth
-          />
-        </ListItem>
-        <ListItem>
-          {/* icons for modes - transit, walk, rented car, rented bike */}
-          <Stack direction="row" spacing={3} sx={{ width: '100%', justifyContent: 'center' }}>
-          <Tooltip title={t('Transit')}>
-          <IconButton
-            onClick={() => handleModeToggle('TRANSIT')}
-            sx={{
-              backgroundColor: modes.includes('TRANSIT') ? theme.palette.primary.main : 'default',
-              color: modes.includes('TRANSIT') ? '#fff' : theme.palette.text.primary,
-              '&:hover': {
-                backgroundColor: modes.includes('TRANSIT') ? theme.palette.primary.dark : theme.palette.action.hover,
-              },
-            }}
-          >
-            <DirectionsBusIcon />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={t('Walk')}>
-          <IconButton
-            onClick={() => handleModeToggle('WALK')}
-            sx={{
-              backgroundColor: modes.includes('WALK') ? theme.palette.primary.main : 'default',
-              color: modes.includes('WALK') ? '#fff' : theme.palette.text.primary,
-              '&:hover': {
-                backgroundColor: modes.includes('WALK') ? theme.palette.primary.dark : theme.palette.action.hover,
-              },
-            }}
-          >
-            <DirectionsWalkIcon />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={t('Bike')}>
-          <IconButton
-            onClick={() => handleModeToggle('BICYCLE')}
-            sx={{
-              backgroundColor: modes.includes('BICYCLE') ? theme.palette.primary.main : 'default',
-              color: modes.includes('BICYCLE') ? '#fff' : theme.palette.text.primary,
-              '&:hover': {
-                backgroundColor: modes.includes('BICYCLE') ? theme.palette.primary.dark : theme.palette.action.hover,
-              },
-            }}
-          >
-            <DirectionsBikeIcon />
-          </IconButton>
-        </Tooltip>
-        {/*<Tooltip title={t('Car')}>
-          <IconButton
-            onClick={() => handleModeToggle('CAR')}
-            sx={{
-              backgroundColor: modes.includes('CAR') ? theme.palette.primary.main : 'default',
-              color: modes.includes('CAR') ? '#fff' : theme.palette.text.primary,
-              '&:hover': {
-                backgroundColor: modes.includes('CAR') ? theme.palette.primary.dark : theme.palette.action.hover,
-              },
-            }}
-          >
-            <DirectionsCarIcon />
-          </IconButton>
-          </Tooltip>*/}
-      </Stack>
-        </ListItem>
-        <ListItem>
-          <DepartureTime value={departureTime}
-            onChange={handleDepartureTimeChange} />
-        </ListItem>
-        <ListItem>
-          <Divider sx={{ width: '100%' }} />
-        </ListItem>
-        <ListItem>
-          <Typography variant="h6">{t('Points of interest')}</Typography>
-        </ListItem>
-        <ListItem sx={{ width: '100%', overflowX: 'auto' }}>
+      <Stack spacing={2} paddingX={2}>
+
+        <Typography variant="h6">{t('Where to?')}</Typography>
+
+        <TextField
+          label={
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <LocationOnIcon />
+              {origin.name}
+            </div>
+          }
+          onClick={() => getLocation('origin')}
+          variant="outlined"
+          fullWidth
+        />
+
+        <TextField
+          label={
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <LocationOnIcon />
+              {destination.name}
+            </div>
+          }
+          onClick={() => getLocation('destination')}
+          variant="outlined"
+          fullWidth
+        />
+
+        <Stack direction="row" justifyContent="space-between">
+
+          <ModePicker onChange={(newModes) => {
+            setModes(newModes)
+            console.debug(modes, newModes)
+          }} modes={modes} />
+          <Button variant="contained" size="large" endIcon={<ChevronRightIcon />} disableElevation onClick={doPlan}>{t("Go")}</Button>
+          
+        </Stack>
+
+        <PlanTimePicker value={planTime} onChange={setPlanTime} />
+
+        <Divider sx={{ width: '100%' }} />
+
+        <Typography variant="h6">{t('Points of interest')}</Typography>
+
+        <Box sx={{ width: '100%', overflowX: 'auto' }}>
           <Stack direction="row" spacing={1}>
             {pois.map((poi, index) => (
               <Chip key={index} label={poi.name} icon={poi.icon} onClick={() => {
@@ -331,23 +250,63 @@ function Plan() {
                   navigate({
                     to: '/plan/poi'
                   });
-                } else if (poi.type === 'poi') {
+                } else {
                   // get current location of user
                   navigator.geolocation.getCurrentPosition((position) => {
                     let coords = position.coords;
                     console.log('coords', coords, 'poi', poi);
-                    navigate({
-                      to: `/plan/${modes.join(',')}/${coords.longitude},${coords.latitude};${poi.data.lon},${poi.data.lat}/${departureTime.datetime}/${departureTime.type}/null`
-                    });
-                  });            
-                } else {
-                  console.log(poi)
+                    
+                    const points = [
+                      [{coords}]
+                    ]
+                      navigate({
+                        to: '/plan/$mode/$coordinates/$datetime/$type/$page',
+                        params: {
+                          mode: modes.join(","),
+                          coordinates: points.map(p => p.longitude + "," + p.latitude).join(";"),
+                          datetime: planTime.isNow ? DateTime.local({ zone: "Europe/Ljubljana" }).toISO() : planTime.datetime.toISO(),
+                          type: planTime.departureOrArrival,
+                          page: 'null'
+                        }
+                      })
+                      // to: `/plan/${modes.join(',')}/${coords.longitude},${coords.latitude};${poi.data.lon},${poi.data.lat}/${planTime.datetime}/${planTime.departureOrArrival}/null`
+                 
+                  });
                 }
               }} />
             ))}
           </Stack>
-        </ListItem>
-      </List>
+        </Box>
+      </Stack>
     </AutomaticSheet>
   )
 }
+function loadFavourites() {
+  let pois = JSON.parse(localStorage.getItem('pois')!);
+  console.log('pois', pois);
+  // iterate over the pois and fix the icons
+  pois.forEach((poi: Poi) => {
+    switch (poi.icon) {
+      case 'home':
+        poi.icon = <HomeIcon />;
+        break;
+      case 'work':
+        poi.icon = <WorkIcon />;
+        break;
+      case 'school':
+        poi.icon = <SchoolIcon />;
+        break;
+      case 'workout':
+        poi.icon = <FitnessCenterIcon />;
+        break;
+      case 'star':
+        poi.icon = <StarIcon />;
+        break;
+      default:
+        poi.icon = <AddLocationAltIcon />;
+        break;
+    }
+  });
+  return pois;
+}
+

@@ -127,7 +127,7 @@ function addParkingLayer(map: import("maplibre-gl").Map) {
                             ["get", "capacity"],
                             { "text-color": "black" }
                         ],
-                        "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+                        "text-font": ["Noto Sans Regular"],
                         "text-size": ["step", ["zoom"], 0, 15, 11],
                         // float text to right of icon
                         "text-offset": [3.5, 0],

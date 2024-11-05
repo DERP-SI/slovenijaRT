@@ -1,3 +1,4 @@
+import { useTheme } from '@emotion/react';
 import { Box } from '@mui/material';
 import { styled } from '@mui/system';
 import { useNavigate } from '@tanstack/react-router';
@@ -7,100 +8,18 @@ import { MapRenderContext } from 'src/contexts/MapRenderContext';
 // Styled component creation function
 const createStyledBox = (styleFn) => styled(Box)(({ theme }) => styleFn(theme));
 
-// Puller and background styles
-const Puller = createStyledBox((theme) => ({
-  width: '10vw',
-  height: 6,
-  borderRadius: 3,
-  position: 'absolute',
-  top: theme.spacing(1),
-  left: 'calc(50% - 5vw)',
-  cursor: 'ns-resize',
-  zIndex: 1200,
-  backgroundColor: theme.palette.mode === 'light' ? '#ccc' : '#444',
-  '&:hover': {
-    backgroundColor: theme.palette.mode === 'light' ? '#b0b0b0' : '#555',
-  },
-}));
 
-const PullerBackground = createStyledBox((theme) => ({
-  width: '100%',
-  height: 20,
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  zIndex: 1100,
-  backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 1)' : 'rgba(0, 0, 0, 1)',
-}));
 
 const BottomSheetPadded = ({ children }) => {
   const navigate = useNavigate();
   const { map, mapRef } = useContext(MapRenderContext);
+  const theme = useTheme()
 
-  const adjustMapHeight = useCallback((newHeight) => {
+  const adjustMapHeight = useCallback((height) => {
     if (!mapRef || !mapRef.current) return
-    // console.log('newHeight:', newHeight);
-    mapRef.current.style.height = `calc(100% - ${newHeight})`;
-    map.current.resize();
+    mapRef!.current!.style.height = `calc(100% - ${height}vh)`;
+    map!.current!.resize()
   }, [map, mapRef]);
-
-
-  // const updateDrawerHeight = useCallback((height, isFinal) => {
-  //   const minHeight = 0.1 * window.innerHeight;
-  //   let heightSafeArea = window.getComputedStyle(document.documentElement).getPropertyValue("--sat");
-
-  //   // "\\d+"
-  //   heightSafeArea = parseInt(heightSafeArea.match(/\d+/));
-  //   const closestHeight = [minHeight, 0.2 * window.innerHeight, 0.5 * window.innerHeight, (window.innerHeight - heightSafeArea)].reduce(
-  //     (prev, curr) => Math.abs(curr - height) < Math.abs(prev - height) ? curr : prev
-  //   );
-
-  //   console.log(
-  //     'height:', height,
-  //     'isFinal:', isFinal,
-  //     'closestHeight:', closestHeight,
-  //     'minHeight:', minHeight
-  //   );
-  //   console.log('heightSafeArea:', heightSafeArea);
-
-  //   if (isFinal && closestHeight <= minHeight) {
-  //     setOpen(false);
-  //     setDrawerHeight(0);
-  //     cleanUpMap();
-  //     navigate({ to: '/' });
-  //   } else if (isFinal && closestHeight === window.innerHeight) {
-  //     setDrawerHeight(`${window.innerHeight - 56 - heightSafeArea}px`);
-  //   } else {
-  //     setDrawerHeight(`${closestHeight - heightSafeArea}px`);
-  //     adjustMapHeight(closestHeight);
-  //   }
-  // }, [adjustMapHeight, navigate]);
-
-  // const handleDrag = useCallback((startY, startHeight, isTouchEvent) => {
-  //   const eventType = isTouchEvent ? 'touchmove' : 'mousemove';
-  //   const endEventType = isTouchEvent ? 'touchend' : 'mouseup';
-  //   let height = startHeight;
-
-  //   const handleMove = (event) => {
-  //     const clientY = isTouchEvent ? event.touches[0].clientY : event.clientY;
-  //     height = window.innerHeight - clientY;
-  //     console.log('height:', height,
-  //                 'window.innerHeight:', window.innerHeight,
-  //                 'clientY:', clientY);
-  //     setDrawerHeight(`${Math.max(height, 0)}px`);
-  //     adjustMapHeight(height);
-  //   };
-
-  //   const handleEnd = () => {
-  //     updateDrawerHeight(height, true);
-  //     document.removeEventListener(eventType, handleMove);
-  //     document.removeEventListener(endEventType, handleEnd);
-  //   };
-
-  //   document.addEventListener(eventType, handleMove);
-  //   document.addEventListener(endEventType, handleEnd);
-  // }, [adjustMapHeight, updateDrawerHeight]);
-
 
   const bottomSheetRef = useRef<Element>();
   const pullerRef = useRef<Element>();
@@ -126,15 +45,20 @@ const BottomSheetPadded = ({ children }) => {
       // When under 10 %, snap to 0
       if (nh < 10)
         nh = 0
-      adjustMapHeight(`${Math.min(100, nh)}vh`);
+      // adjustMapHeight(`${Math.min(100, nh)}vh`);
       const maxHeight = (window.innerHeight - 56) / window.innerHeight * 100
       return Math.min(maxHeight, nh)
     })
   }
 
   useEffect(() => {
+    adjustMapHeight(height)
+  }, [map, mapRef, height]);
+
+  // Dismissed by swiping all the way down
+  useEffect(() => {
     if (height == 0) {
-      adjustMapHeight(0)
+      // adjustMapHeight(0)
       cleanUpMap();
       navigate({
         to: '/',
@@ -144,12 +68,11 @@ const BottomSheetPadded = ({ children }) => {
 
   // On open set map height accordingly
   useEffect(() => {
-    let newHeight = '50vh'
-    adjustMapHeight(newHeight);
-    map.current?.resize();
+    setHeight(50)
+    // adjustMapHeight(50);
     return () => {
+      setHeight(0)
       adjustMapHeight(0);
-      map.current?.resize();
     }
   }, []);
 
@@ -192,12 +115,6 @@ const BottomSheetPadded = ({ children }) => {
   // When drawer opens, clean up the map
   // TODO: move this somewhere more sensible or just manage map state properly
 
-  // useEffect(() => {
-  //   // Set drawer height on open/close
-  //   adjustMapHeight(parseInt(drawerHeight, 10));
-  // }, [adjustMapHeight, drawerHeight]);
-
-
   const cleanUpMap = () => {
     if (!map || !map.current || !map.current.getStyle()) return;
     let cleanable_layers = ['trip-polyline', 'vehicles']
@@ -224,13 +141,12 @@ const BottomSheetPadded = ({ children }) => {
     });
   }
 
-
   return (
     <div
       ref={bottomSheetRef}
       style={{
         position: 'absolute',
-        // bottom: 56,  // Offset for bottom nav height
+        bottom: 56,  // Offset for bottom nav height
         width: '100%',
         height: 'calc(' + height + '%)',
         background: 'white',
@@ -239,9 +155,32 @@ const BottomSheetPadded = ({ children }) => {
         flexDirection: "column"
       }}
     >
-      <PullerBackground ref={pullerRef}>
-        <Puller />
-      </PullerBackground>
+      <div ref={pullerRef} style={{
+        width: '100%',
+        boxSizing: 'border-box',
+        padding: 10,
+        zIndex: 1100,
+        backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 1)' : 'rgba(0, 0, 0, 1)',
+        '&:hover': {
+            backgroundColor: theme.palette.mode === 'light' ? '#b0b0b0' : '#555',
+          },
+      }}>
+        <div style={{
+
+          width: '10vw',
+          height: 6,
+          borderRadius: 3,
+          margin: '0 auto',
+          // position: 'absolute',
+          // top: theme.spacing(1),
+          // left: 'calc(50% - 5vw)',
+          cursor: 'ns-resize',
+          zIndex: 1200,
+          backgroundColor: theme.palette.mode === 'light' ? '#ccc' : '#444',
+          
+        }}>
+        </div>
+      </div>
       <Box sx={{ py: 2, overflowY: 'auto' }}>
         {children}
       </Box>

@@ -46,7 +46,7 @@ const Map: React.FC = () => {
             zoom: 11,
             minZoom: 6.5,
             renderWorldCopies: false,
-            hash: true,
+            hash: false,
             attributionControl: false,
         });
 

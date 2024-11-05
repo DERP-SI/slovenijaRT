@@ -1,8 +1,6 @@
 import AddLocationIcon from '@mui/icons-material/AddLocation';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import HomeIcon from '@mui/icons-material/Home';
-import MapIcon from '@mui/icons-material/Map';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import SchoolIcon from '@mui/icons-material/School';
 import StarIcon from '@mui/icons-material/Star';
@@ -23,13 +21,12 @@ import {
   useNavigate,
   useRouterState,
 } from '@tanstack/react-router';
-import { debounce } from 'lodash';
 import maplibregl from 'maplibre-gl';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SearchSelect } from 'src/components/SearchSelect';
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
-import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries';
 
 export const Route = createFileRoute('/plan/poi/')({
   component: SelectPoi,
@@ -44,7 +41,7 @@ function SelectPoi() {
 
   const [selectedIcon, setSelectedIcon] = useState('home');
   const [tab, setTab] = useState('map');
-  const [query, setQuery] = useState('');
+  const [poiName, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [marker, setMarker] = useState(null);
 
@@ -55,12 +52,6 @@ function SelectPoi() {
     { name: 'workout', component: <FitnessCenterIcon />, defaultName: t('Workout') },
     { name: 'star', component: <StarIcon />, defaultName: t('Other') },
   ];
-
-  const { data, refetch } = useSearchGeocodingSearchGet({
-    query: {
-      string: query,
-    }
-  });
 
   useEffect(() => {
     const mapCenter = map.current.getCenter();
@@ -85,61 +76,32 @@ function SelectPoi() {
 
 
   const confirmPoi = () => {
-    console.log('confirmPoi');
-    if (marker) {
-      const position = map.current.getCenter();
-      // remove marker
-      console.log(marker, map.current)
-      marker.remove();
-      map.current.removeLayer(marker);
-      
-      const poisList = JSON.parse(localStorage.getItem('pois') || '[]');
+    if (!marker) return;
+    
+    const position = map.current.getCenter();
 
-      poisList.push({
-        type: 'poi',
-        name: query,
-        icon: selectedIcon,
-        data: {
-          lat: position.lat,
-          lon: position.lng,
-        },
-      });
+    // remove marker
+    marker.remove();
+    map.current.removeLayer(marker);
 
-      localStorage.setItem('pois', JSON.stringify(poisList));
+    const poisList = JSON.parse(localStorage.getItem('pois') || '[]');
 
-      navigate({
-        to: '/plan'
-      });
-    }
+    poisList.push({
+      type: 'poi',
+      name: poiName,
+      icon: selectedIcon,
+      data: {
+        lat: position.lat,
+        lon: position.lng,
+      },
+    });
+
+    localStorage.setItem('pois', JSON.stringify(poisList));
+
+    navigate({
+      to: '/plan'
+    });
   };
-
-  const handleSearch = useCallback(
-    debounce((event) => {
-      const value = event.target.value;
-      setQuery(value);
-      if (value.length < 3) {
-        setResults([]);
-      } else {
-        refetch();
-      }
-    }, 300),
-    [refetch]
-  );
-
-  useEffect(() => {
-    if (data) {
-      setResults(
-        data.map((result) => ({
-          id: result.id,
-          title: result.label,
-          subtitle: result.description,
-          icon: result.type == 'geocode' ? <MapIcon sx={{ color: 'primary.main', marginRight: '1rem' }} /> : <DirectionsBusIcon sx={{ color: 'primary.main', marginRight: '1rem' }} />,
-          latitude: result.lat,
-          longitude: result.lon,
-        }))
-      );
-    }
-  }, [data]);
 
   const toggleTab = (event, newValue) => {
     if (newValue) {
@@ -151,17 +113,17 @@ function SelectPoi() {
     <AutomaticSheet>
       <List style={{ padding: 0, paddingTop: '4px', width: '100%' }}>
         <ListItem>
-        <ToggleButtonGroup
-          value={tab}
-          exclusive
-          size="small"
-          onChange={toggleTab}
-          fullWidth
-          sx={{ justifyContent: 'center', color: 'primary.main' }}
-        >
-          <ToggleButton value="map">{t('Select on map')}</ToggleButton>
-          <ToggleButton value="search">{t('Search')}</ToggleButton>
-        </ToggleButtonGroup>
+          <ToggleButtonGroup
+            value={tab}
+            exclusive
+            size="small"
+            onChange={toggleTab}
+            fullWidth
+            sx={{ justifyContent: 'center', color: 'primary.main' }}
+          >
+            <ToggleButton value="map">{t('Select on map')}</ToggleButton>
+            <ToggleButton value="search">{t('Search')}</ToggleButton>
+          </ToggleButtonGroup>
         </ListItem>
       </List>
 
@@ -172,7 +134,7 @@ function SelectPoi() {
               variant="outlined"
               placeholder={t('Enter the name of the location')}
               fullWidth
-              value={query}
+              value={poiName}
               onChange={(event) => setQuery(event.target.value)}
               sx={{ marginBottom: '1rem' }}
             />
@@ -187,8 +149,8 @@ function SelectPoi() {
                   key={icon.name}
                   onClick={() => {
                     if (
-                      (query === '' && query !== icon.defaultName) ||
-                      iconList.some((i) => i.defaultName === query)
+                      (poiName === '' && poiName !== icon.defaultName) ||
+                      iconList.some((i) => i.defaultName === poiName)
                     ) {
                       setQuery(icon.defaultName);
                     }
@@ -211,64 +173,26 @@ function SelectPoi() {
               ))}
             </Box>
           </ListItem>
-          <ListItemButton onClick={confirmPoi} sx={{ height: '4rem'}}>
+
+          <ListItemButton onClick={confirmPoi} sx={{ height: '4rem' }} disabled={poiName.length == 0}>
             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
               <AddLocationIcon sx={{ color: 'primary.main' }} />
               <Typography variant="body1">{t('Confirm selected location')}</Typography>
               <NavigateNextIcon sx={{ color: 'primary.main', marginLeft: 'auto' }} />
             </Box>
           </ListItemButton>
+
         </List>
       )}
 
       {tab === 'search' && (
-        <List style={{ padding: 0, width: '100%' }}>
-          <ListItem>
-            <TextField
-              variant="outlined"
-              placeholder={t('Address, place, or business name')}
-              fullWidth
-              onChange={handleSearch}
-              autoFocus
-            />
-          </ListItem>
-          {results.length > 0
-            ? results.map((result) => {
-              return (
-                <ListItemButton
-                  key={result.id}
-                  sx={{
-                    filter: result.disabled ? 'grayscale(100%)' : 'none',
-                    opacity: result.disabled ? 0.5 : 1,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}
-                  onClick={() => {
-                    console.log('clicked');
-                    // fly map to location
-                    map.current.flyTo({
-                      center: [result.longitude, result.latitude],
-                      zoom: 15,
-                    });
-                    // switch to map tab
-                    setTab('map');
-                  }}>
-                    <Box marginRight={1}>
-                      {result.icon}
-                    </Box>
-                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <Typography variant="body1">{result.title}</Typography>
-                    <Typography variant="body2" color="textSecondary">
-                      {result.subtitle}
-                    </Typography>
-                    </div>
-                  </Box>
-                  <NavigateNextIcon sx={{ color: 'primary.main', marginLeft: 'auto' }} />
-                </ListItemButton>
-              )
-            })
-            : null}
-        </List>
+        <SearchSelect onSelect={result => {
+          map?.current!.flyTo({
+            center: [result.location?.longitude, result.location?.latitude],
+            zoom: 15,
+          });
+          setTab('map');
+        }} />
       )}
     </AutomaticSheet>
   );

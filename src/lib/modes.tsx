@@ -15,6 +15,8 @@ export function getColorForMode(leg, type) {
             return leg.trip.color;
         case "BICYCLE":
             return 'green';
+        case "CAR":
+            return 'blue';
         default:
             return 'red';
     }

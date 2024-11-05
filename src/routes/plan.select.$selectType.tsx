@@ -19,25 +19,30 @@ import maplibregl from 'maplibre-gl';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
 
 import StarIcon from '@mui/icons-material/Star';
+import { Result, SearchSelect } from 'src/components/SearchSelect';
 
 export const Route = createFileRoute('/plan/select/$selectType')({
-  component: selectType
+  component: selectType,
 })
 
-interface Result {
-  id: string
-  icon: React.ReactNode
-  title: string
-  subtitle: any
-  location: { latitude: number | null, longitude: number | null } | null
-  disabled: boolean|null,
-  lambda?: () => void
-}
 
 function selectType() {
   const { t } = useTranslation();
 
-  const { selectType } = Route.useParams();
+  const selectType = Route.useParams({
+    select: (params) => params.selectType,
+  });
+
+  const onClick = useCallback((result: Result) => {
+    console.log(result)
+  }, [selectType])
+
+  return (
+    <AutomaticSheet>
+      <SearchSelect onSelect={onClick} />
+    </AutomaticSheet>
+  )
+
 
   const navigate = useNavigate()
   const state = useRouterState();
@@ -45,10 +50,18 @@ function selectType() {
   const [position, setPosition] = useState({ latitude: null, longitude: null });
 
   const [query, setQuery] = useState('');
-
-  const { data, refetch } = useSearchGeocodingSearchGet({query: { string: query }});
-
   const { map, mapRef } = useContext(MapRenderContext);
+
+  const { data, refetch } = useSearchGeocodingSearchGet({
+    query: {
+      string: query,
+      focus_lat: map?.current ? map.current.getCenter().lat : undefined,
+      focus_lon: map?.current ? map.current.getCenter().lng : undefined,
+    }
+  });
+
+
+
 
   const defaultResults: Result[] = [
     {
@@ -129,7 +142,7 @@ function selectType() {
             }
           }
         ]);
-        
+
       }
     },
     {
@@ -228,7 +241,7 @@ function selectType() {
             }
           }
         }
-    }))
+      }))
     } else if (data && data.length == 0) {
       setResults(defaultResults);
     } else {

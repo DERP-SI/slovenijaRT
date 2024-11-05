@@ -29,13 +29,13 @@ const Root = () => {
           <BackButton />
 
           <Map />
-          <Outlet />
           <StopLayer />
           <PlanLayer />
           <ParkingLayer />
           <MicromobilityLayer />
           <TripVehicleLayer />
         </div>
+        <Outlet />
         <Navbar />
       </div>
     </ThemeProvider>

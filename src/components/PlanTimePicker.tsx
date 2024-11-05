@@ -12,14 +12,18 @@ import {
   Typography
 } from "@mui/material";
 import { DateTime } from "luxon";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
 
 
 export type DepartureTimeDef = {
   departureOrArrival: "ARRIVE" | "DEPART",
-  datetime: string,
+  datetime: undefined,
+  isNow: true,
+} | {
+  departureOrArrival: "ARRIVE" | "DEPART",
+  datetime: DateTime,
+  isNow: false,
 }
 
 type DepartureTimeProps = {
@@ -27,49 +31,44 @@ type DepartureTimeProps = {
   onChange: (newValues: DepartureTimeDef) => void,
 }
 
-const DepartureTime = ({ value, onChange }: DepartureTimeProps) => {
+const PlanTimePicker = ({ value, onChange }: DepartureTimeProps) => {
   const { t } = useTranslation();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [departureOrArrival, setdepartureOrArrival] = useState(value.departureOrArrival);
-  const [datetimeStr, setDatetimeStr] = useState(value.datetime);
+  // const [departureOrArrival, setdepartureOrArrival] = useState(value.departureOrArrival);
+  // const [datetimeStr, setDatetimeStr] = useState(value.datetime);
 
-  useEffect(() => {
-    // If the initial value changes, update the state
-    if (value.departureOrArrival !== departureOrArrival) setdepartureOrArrival(value.departureOrArrival);
-    if (value.datetime !== datetimeStr) setDatetimeStr(value.datetime);
-  }, [value, setdepartureOrArrival, setDatetimeStr]);
+  // useEffect(() => {
+  //   // If the initial value changes, update the state
+  //   if (value.departureOrArrival !== departureOrArrival) setdepartureOrArrival(value.departureOrArrival);
+  //   if (value.datetime !== datetimeStr) setDatetimeStr(value.datetime);
+  // }, [value, setdepartureOrArrival, setDatetimeStr]);
 
   const toggleOpen = () => {
     setIsOpen((prev) => !prev);
   };
 
-  const setToNow = () => {
-    const now = DateTime.local({ zone: "Europe/Ljubljana" }).toISO();
-    setDatetimeStr(now);
-    setIsOpen(false);
-    onChange({ departureOrArrival, datetime: now });
-  };
-
-
-  const localDate = DateTime.fromISO(datetimeStr).setZone("Europe/Ljubljana");
+  function handleChange() {
+    value = {...value}
+    onChange(value)
+  }
 
   return (
     <Accordion expanded={isOpen} sx={{ width: "100%", boxShadow: 'none' }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />} onClick={toggleOpen} sx={{ padding: 0, color: 'primary.main' }}>
         <Stack direction="row" spacing={1}>
           <ScheduleIcon />
-          <Typography>{generateDisplayText(departureOrArrival, localDate)}</Typography>
+          <Typography>{generateDisplayText(value)}</Typography>
         </Stack>
       </AccordionSummary>
       <AccordionDetails>
         <Stack direction="row" justifyContent="center" spacing={1}>
           <Select
             size="small"
-            value={departureOrArrival}
+            value={value.departureOrArrival}
             onChange={(event) => {
-              setdepartureOrArrival(event.target.value)
-              onChange({departureOrArrival, datetime: datetimeStr})
+              value.departureOrArrival = event.target.value
+              handleChange()
             }}
           >
             <MenuItem value="DEPART">{t("Departure")}</MenuItem>
@@ -77,38 +76,46 @@ const DepartureTime = ({ value, onChange }: DepartureTimeProps) => {
           </Select>
           <OutlinedInput
             type="datetime-local"
-            value={localDate.toISO()}
+            value={value.datetime?.toISO({includeOffset: false}) || ''}
             size="small"
             onChange={(e) => {
-              setDatetimeStr(e.target.value)
-              onChange({departureOrArrival, datetime: datetimeStr})
+              value.datetime = DateTime.fromISO(e.target.value).setZone("Europe/Ljubljana", {keepLocalTime:true})
+              value.isNow = false
+              handleChange()
             }}
           />
-          <Button variant="outlined" onClick={setToNow}>{t("Now")}</Button>
+          <Button variant="outlined" onClick={e => {
+            value.isNow = true
+            value.datetime = undefined
+            handleChange()
+          }}>{t("Now")}</Button>
         </Stack>
       </AccordionDetails>
     </Accordion >
   );
 };
 
-function generateDisplayText(departureOrArrival: DepartureTimeDef["departureOrArrival"], localDate: DateTime) {
+function generateDisplayText({departureOrArrival, datetime, isNow}: DepartureTimeDef) {
   const { t } = useTranslation();
 
   const basedepartureOrArrival = departureOrArrival === "DEPART" ? t("Depart") : t("Arrive");
-
+  if (isNow) {
+    return `${basedepartureOrArrival} ${t("now")}`
+  } 
+  
   const today = DateTime.local({ zone: "Europe/Ljubljana" }).toFormat("yyyy-MM-dd");
   const tomorrow = DateTime.local({ zone: "Europe/Ljubljana" }).plus({ days: 1 }).toFormat("yyyy-MM-dd");
-
+  
   let dayText = "";
-  if (localDate.toFormat("yyyy-MM-dd") === today) {
+  if (datetime.toFormat("yyyy-MM-dd") === today) {
     dayText = t("today");
-  } else if (localDate.toFormat("yyyy-MM-dd") === tomorrow) {
+  } else if (datetime.toFormat("yyyy-MM-dd") === tomorrow) {
     dayText = t("tomorrow");
   } else {
-    dayText = localDate.toFormat("dd.MM.");
+    dayText = datetime.toFormat("dd.MM.");
   }
 
-  return `${basedepartureOrArrival} ${dayText} ${t("at")} ${localDate.toFormat("HH:mm")}`;
+  return `${basedepartureOrArrival} ${dayText} ${t("at")} ${datetime.toFormat("HH:mm")}`;
 }
 
-export default DepartureTime;
+export default PlanTimePicker;
