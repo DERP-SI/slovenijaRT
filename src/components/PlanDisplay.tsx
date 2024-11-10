@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Leg } from "src/generated/brezavta/requests/models/Leg";
 import { Plan } from "src/generated/brezavta/requests/models/Plan";
 
-import { getIconForMode } from "src/lib/modes";
+import fontColorContrast from "font-color-contrast";
+import { getColorForMode, getIconForMode } from "src/lib/modes";
 
 function toMinutes(seconds: number) {
     return Math.ceil(seconds / 60 / 1000);
@@ -12,13 +13,12 @@ function toMinutes(seconds: number) {
 function calculateWidth(planLength: number, legLength: number) {
     return (legLength / planLength) * 100 + '%';
 }
-function PlanEntry({ leg, planLength, legCount }: { leg: Leg, planLength: number, legCount: number }) {
+function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: Leg, planLength: number, legCount: number }) {
     const { t } = useTranslation();
     const commonStyles = {
         width: calculateWidth(planLength, leg.end_time - leg.start_time),
         paddingTop: '3px',
         paddingBottom: '3px',
-        borderRadius: '5px',
         textWrap: 'no-wrap',
         minWidth: '3.5rem',
     };
@@ -30,39 +30,34 @@ function PlanEntry({ leg, planLength, legCount }: { leg: Leg, planLength: number
     };
 
     let text = null as any;
-    let backgroundColor = '';
-    let textColor = '';
     if (leg.mode === 'WALK' && toMinutes(leg.end_time - leg.start_time) < 5 && legCount > 5) {
         return (
             <></>
         )
     }
-
+    
+    const backgroundColor = getColorForMode(leg);
+    const textColor = fontColorContrast(backgroundColor);
     const icon = getIconForMode(leg);
-
+    
     if (leg.mode === "WALK") {
-        text = <Typography variant="body1" sx={typographyStyles} >{toMinutes(leg.end_time - leg.start_time)}</Typography>
-        backgroundColor = 'lightgrey';
-        textColor = '#333333'
+        text = toMinutes(leg.end_time - leg.start_time)
     } else if (leg.mode === "BUS" || leg.mode === "RAIL") {
-        const trip = leg.trip!;
-        text = <Typography variant="body1" sx={typographyStyles} >{trip.short_name}</Typography>;
-        backgroundColor = trip.color;
-        textColor = trip.text_color;
+        text = leg.trip!.short_name
     } else if (leg.mode === "BICYCLE") {
-        text = <Typography variant="body1" sx={typographyStyles} >{toMinutes(leg.end_time - leg.start_time)}</Typography>
-        backgroundColor = 'green';
-        textColor = 'white';
+        text = toMinutes(leg.end_time - leg.start_time)
     } else {
-        text = <Typography variant="body1" sx={typographyStyles} >{toMinutes(leg.end_time - leg.start_time)}</Typography>
-        backgroundColor = 'red';
-        textColor = 'white';
+        text = toMinutes(leg.end_time - leg.start_time)
     }
 
+    let borderRadius = undefined;
+    if (index == 0) borderRadius= '5px 0 0 5px';
+    else if (index == legCount-1) borderRadius= '0 5px 5px 0';
+    
     return (
-        <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
+        <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, borderRadius, ...commonStyles }}>
             {icon}
-            {text}
+            <Typography variant="body1" sx={typographyStyles} >{text}</Typography>
         </Stack>
     );
 }
@@ -72,7 +67,7 @@ function PlanDisplay(plan: Plan) {
     return (
         <Stack direction="row" spacing={0} sx={{width: '100%'}} >
             {plan.plan.legs.map((leg, index) => (
-                <PlanEntry key={index} leg={leg} planLength={planLength} legCount={plan.plan.legs.length} />
+                <PlanEntry key={index} index={index} leg={leg} planLength={planLength} legCount={plan.plan.legs.length} />
             ))}
         </Stack>
     );

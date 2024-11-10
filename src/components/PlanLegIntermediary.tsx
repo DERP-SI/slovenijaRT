@@ -15,6 +15,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import SensorsIcon from '@mui/icons-material/Sensors';
+import fontColorContrast from 'font-color-contrast';
 import { getColorForMode, getIconForMode } from 'src/lib/modes';
 import { pluralify } from 'src/lib/util';
 
@@ -50,14 +51,14 @@ function PlanEntry({ leg, visible }) {
         textOverflow: 'ellipsis',
     };
 
-    const icon = getIconForMode(leg);
     const backgroundColor = getColorForMode(leg, 'pill');
+    const textColor = fontColorContrast(backgroundColor);
+    const icon = getIconForMode(leg);
 
     let text = null as any;
     let additionalText = null as any;
     let link = null as any;
     let additionalData = null;
-    let textColor = '';
 
     const accordionRef = useRef(null);
 
@@ -124,12 +125,10 @@ function PlanEntry({ leg, visible }) {
                 </AccordionDetails>
             </Accordion>
         )
-        textColor = leg.trip.text_color;
     } else if (leg.mode === "BICYCLE") {
         text = `${t('Cycle for')} ${calculateLegLength(leg).replace('.', ',')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`
     } else {
         text = endStartDiffToMinutes(leg.end_time, leg.start_time) + ' min'
-        textColor = 'white'
     }
 
     return (

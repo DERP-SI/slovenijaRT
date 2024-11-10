@@ -25,7 +25,7 @@ import PlanTimePicker from 'src/components/PlanTimePicker';
 import { Box, Button } from '@mui/material';
 import { useLocalStorage } from '@uidotdev/usehooks';
 import { DateTime } from 'luxon';
-import ModePicker from 'src/components/ModePicker';
+import ModePicker, { OTPMode } from 'src/components/ModePicker';
 
 interface PlanProps {
   mode: string
@@ -50,10 +50,13 @@ interface Poi {
 // Register things for typesafety
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router;
+    router: typeof router
   }
   interface HistoryState {
-    post?: { id: string; name: string };
+    originData: ResultProps,
+    destinationData: ResultProps,
+    departureTime: DepartureTimeDef,
+    modes: OTPMode[]
   }
 }
 
@@ -108,7 +111,7 @@ function Plan() {
   const [redirected, setRedirected] = useState(false);
   const state = useRouterState();
 
-  const getLocation = (type: 'origin' | 'destination') => {
+  const openLocationPicker = (type: 'origin' | 'destination') => {
     //console.log('gl', departureTime);
     navigate({
       to: `/plan/select/${type}`,
@@ -122,50 +125,20 @@ function Plan() {
   }
 
   useEffect(() => {
+    console.debug(state?.location?.state)
     if (state?.location.state?.originData) {
       setOrigin(state.location.state.originData);
-    } else {
-      setOrigin({
-        latitude: null,
-        longitude: null,
-        name: t('Select origin')
-      });
     }
     if (state?.location.state?.destinationData) {
       setDestination(state.location.state.destinationData);
-    } else {
-      setDestination({
-        latitude: null,
-        longitude: null,
-        name: t('Select destination')
-      });
     }
-
     if (state?.location.state?.departureTime) {
       setPlanTime(state.location.state.departureTime);
-    } else {
-      //console.log('state no dep time');
-      setPlanTime({
-        datetime: DateTime.local({ zone: 'Europe/Ljubljana' }).toISO(),
-        departureOrArrival: 'DEPART'
-      });
     }
-
     if (state?.location.state?.modes) {
       setModes(state.location.state.modes);
     }
   }, [state]);
-
-  useEffect(() => {
-    if (origin.latitude && origin.longitude && destination.latitude && destination.longitude && !redirected) {
-      setRedirected(true);
-      //console.log('redirecting', origin, destination, departureTime);
-      navigate({
-        to: `/plan/${modes.join(',')}/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}/${planTime.datetime}/${planTime.departureOrArrival}/null` // this is a very bad hack, forgive me
-      });
-    }
-  }
-    , [origin, destination, planTime]);
 
   // try to load pois from local storage
   useEffect(() => {
@@ -209,7 +182,7 @@ function Plan() {
               {origin.name}
             </div>
           }
-          onClick={() => getLocation('origin')}
+          onClick={() => openLocationPicker('origin')}
           variant="outlined"
           fullWidth
         />
@@ -221,7 +194,7 @@ function Plan() {
               {destination.name}
             </div>
           }
-          onClick={() => getLocation('destination')}
+          onClick={() => openLocationPicker('destination')}
           variant="outlined"
           fullWidth
         />

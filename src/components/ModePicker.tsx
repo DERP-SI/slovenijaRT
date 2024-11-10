@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@mui/material/styles';
 
 
-type OTPMode = 'TRANSIT' | 'BICYCLE_RENT' | 'SCOOTER_RENT' | 'CAR_RENT'
+export type OTPMode = 'TRANSIT' | 'BICYCLE_RENT' | 'SCOOTER_RENT' | 'CAR_RENT'
 
 type ModePickerProps = {
     modes: OTPMode[],

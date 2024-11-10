@@ -1,14 +1,15 @@
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
 import TrainIcon from '@mui/icons-material/Train';
 import { Typography } from '@mui/material';
 
 
-export function getColorForMode(leg, type) {
+export function getColorForMode(leg, type?) {
     switch (leg.mode) {
         case "WALK":
-            return type == 'pill' ? 'white' : 'grey';
+            return type == 'pill' ? 'white' : 'lightgrey';
         case "BUS":
             return leg.trip.color;
         case "RAIL":
@@ -33,6 +34,8 @@ export function getIconForMode(leg) {
             return <TrainIcon />;
         case "BICYCLE":
             return <DirectionsBikeIcon />;
+        case "CAR":
+            return <DirectionsCarIcon />;
         default:
             return <Typography variant="body1" sx={{
                 overflow: 'hidden',
