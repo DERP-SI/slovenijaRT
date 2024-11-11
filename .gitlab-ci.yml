@@ -3,7 +3,6 @@ stages:
 
 # Base deployment task - each deployment will override this
 .pages:
-  needs: []
   image: node:21
   stage: deploy
   # Cache node_modules so we don't have to reinstall everything from scratch
@@ -18,10 +17,20 @@ stages:
   script:
   - |
     npm install
+    echo VITE_BASE_PATH=${PAGES_PREFIX} | tee -a .env
     npm run generate
     npm run build
     cp -a dist/. ./${ARTIFACT_PATH}
     echo View artifacts at: ${CI_ENVIRONMENT_URL}
+  variables:
+    ARTIFACT_PATH: public
+    PAGES_PREFIX: ""
+  pages:
+    path_prefix: "$PAGES_PREFIX"
+  # This makes sure it shows up as a link on merge requests
+  environment:
+    name: "Gitlab Pages"
+    url: "${CI_PAGES_URL}/${PAGES_PREFIX}"
   # The default expiry time - does not apply for production (Gitlab Pages) deployment
   artifacts:
     expire_in: "30 days"
@@ -31,29 +40,17 @@ stages:
 # Preview deployment - build the app and put the files as artifacts into a folder
 preview:
   extends: .pages
-  variables:
-    ARTIFACT_PATH: preview
-  # This makes sure it shows up as a link on merge requests
   environment:
-    action: start
-    deployment_tier: development
-    name: development/${CI_COMMIT_REF_SLUG}
-    url: https://$CI_PROJECT_NAMESPACE.gitlab.io/-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/${ARTIFACT_PATH}/index.html
+    name: "mr/${CI_MERGE_REQUEST_IID}"
   # Run the preview deployment only on non-default branches
   rules:
-  - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID'
 
 # Production deployment - build the app and publish it to Gitlab Pages
 pages:
   extends: .pages
-  variables:
-    ARTIFACT_PATH: public
-  # This makes sure it shows up as a link on merge requests
-  environment:
-    action: start
-    deployment_tier: production
-    name: production
-    url: https://$CI_PROJECT_NAMESPACE.gitlab.io/$CI_PROJECT_NAME/
   # Run the production deployment only on the default branch
   rules:
   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

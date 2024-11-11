@@ -11,7 +11,7 @@ function loadImages(map) {
     const images = ["ijpp_rail", "ijpp_bus", "lpp_bus", "marprom_bus", "celebus_bus"];
     images.forEach(async (iconName) => {
         if (!map.hasImage(iconName)) {
-            const url = `/icons/${iconName}.png`;
+            const url = `${import.meta.env.VITE_BASE_PATH}/icons/${iconName}.png`;
             const image = await map.loadImage(url);
             if (image && !map.hasImage(iconName)) {
                 map.addImage(iconName, image.data);

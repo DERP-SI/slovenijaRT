@@ -18,7 +18,7 @@ function loadImages(map: maplibregl.Map, accepted_providers: string[]) {
 
     images.forEach(async (iconName) => {
         if (!map.hasImage(iconName)) {
-            const url = `/icons/${iconName}.png`;
+            const url = `${import.meta.env.VITE_BASE_PATH}/icons/${iconName}.png`;
             const image = await map.loadImage(url);
             map.addImage(iconName, image.data);
         }
