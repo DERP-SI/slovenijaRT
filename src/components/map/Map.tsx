@@ -113,7 +113,7 @@ const Map: React.FC = () => {
             map.current.on("styleimagemissing", async (e) => {
                 if (e.id == " ") return;
                 try {
-                    let image = await map.current.loadImage(`/icons/${e.id}.png`);
+                    let image = await map.current.loadImage(`${import.meta.env.VITE_BASE_PATH}/icons/${e.id}.png`);
                     if (map.current.hasImage(e.id)) return;
                     map.current.addImage(e.id, image.data);
                 } catch (err) {
@@ -122,7 +122,7 @@ const Map: React.FC = () => {
                     if (parts.length > 1) {
                         parts.splice(1, 1);
                         let newId = parts.join("_");
-                        let image = await map.current.loadImage(`/icons/${newId}.png`);
+                        let image = await map.current.loadImage(`${import.meta.env.VITE_BASE_PATH}/icons/${newId}.png`);
                         if (map.current.hasImage(e.id)) return;
                         map.current.addImage(e.id, image.data);
                     } else {
