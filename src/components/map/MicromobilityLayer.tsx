@@ -181,7 +181,7 @@ const MicromobilityLayer: React.FC = () => {
 
         tryCreateAllSources();
         updateAllSources()
-    }, [map, micromobilities]);
+    }, [mapLoaded, micromobilities]);
 
     return null;
 };
