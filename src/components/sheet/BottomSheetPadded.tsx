@@ -1,25 +1,14 @@
 import { useTheme } from '@emotion/react';
 import { Box } from '@mui/material';
-import { styled } from '@mui/system';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
-
-// Styled component creation function
-const createStyledBox = (styleFn) => styled(Box)(({ theme }) => styleFn(theme));
-
 
 
 const BottomSheetPadded = ({ children }) => {
   const navigate = useNavigate();
   const { map, mapRef } = useContext(MapRenderContext);
   const theme = useTheme()
-
-  const adjustMapHeight = useCallback((height) => {
-    if (!mapRef || !mapRef.current) return
-    mapRef!.current!.style.height = `calc(100% - ${height}vh)`;
-    map!.current!.resize()
-  }, [map, mapRef]);
 
   const bottomSheetRef = useRef<Element>();
   const pullerRef = useRef<Element>();
@@ -36,29 +25,28 @@ const BottomSheetPadded = ({ children }) => {
       return
     }
 
-    const delta = clientY - lastY.current!
+    const deltaPx = clientY - lastY.current!
     lastY.current = clientY
 
     // Set new height based on the current height
-    setHeight((h) => {
-      let nh = h - (delta / window.innerHeight) * 100;
+    setHeight((currentHeightPecent) => {
+      const deltaPercent = (deltaPx / window.innerHeight) * 100;
+      let nh = currentHeightPecent - deltaPercent;
       // When under 10 %, snap to 0
       if (nh < 10)
         nh = 0
-      // adjustMapHeight(`${Math.min(100, nh)}vh`);
-      const maxHeight = (window.innerHeight - 56) / window.innerHeight * 100
-      return Math.min(maxHeight, nh)
+      return Math.min(100, nh)
     })
   }
 
   useEffect(() => {
-    adjustMapHeight(height)
-  }, [map, mapRef, height]);
+    mapRef!.current!.style.height = bottomSheetRef.current.offsetTop + "px";
+    map!.current!.resize()
+  }, [map, mapRef, bottomSheetRef, height]);
 
   // Dismissed by swiping all the way down
   useEffect(() => {
     if (height == 0) {
-      // adjustMapHeight(0)
       cleanUpMap();
       navigate({
         to: '/',
@@ -69,10 +57,8 @@ const BottomSheetPadded = ({ children }) => {
   // On open set map height accordingly
   useEffect(() => {
     setHeight(50)
-    // adjustMapHeight(50);
     return () => {
       setHeight(0)
-      adjustMapHeight(0);
     }
   }, []);
 
@@ -152,7 +138,7 @@ const BottomSheetPadded = ({ children }) => {
         background: 'white',
         zIndex: 3,
         display: "flex",
-        flexDirection: "column"
+        flexDirection: "column",
       }}
     >
       <div ref={pullerRef} style={{
@@ -166,7 +152,6 @@ const BottomSheetPadded = ({ children }) => {
           },
       }}>
         <div style={{
-
           width: '10vw',
           height: 6,
           borderRadius: 3,
