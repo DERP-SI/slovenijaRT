@@ -24,6 +24,12 @@ dev-dist
 *.sln
 *.sw?
 
+# Temporary output files
+icons/output*
+# Spreet binary (downloaded automatically)
+icons/spreet*
+# Sprites (generated automatically)
+public/sprites/
 routeTree.gen.ts
 src/generated/brezavta
 !src/generated/.gitkeep

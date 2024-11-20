@@ -2,20 +2,20 @@ import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import ElectricScooterIcon from '@mui/icons-material/ElectricScooter';
 import TrainIcon from '@mui/icons-material/Train';
 import { Typography } from '@mui/material';
+import { Leg } from 'src/generated/brezavta/requests/models/Leg';
 
-
-export function getColorForMode(leg, type?) {
+export function getColorForMode(leg: Leg, type?: "pill" | undefined) {
     switch (leg.mode) {
         case "WALK":
             return type == 'pill' ? 'white' : 'lightgrey';
         case "BUS":
-            return leg.trip.color;
         case "RAIL":
-            return leg.trip.color;
+            return leg.trip?.color;
         case "BICYCLE":
-            return 'green';
+            return type == 'pill' ? 'white' : 'green';
         case "CAR":
             return 'blue';
         default:
@@ -23,19 +23,29 @@ export function getColorForMode(leg, type?) {
     }
 }
 
+export function getForegroundColorForMode(leg: Leg) {
+    switch (leg.mode) {
+        case "BUS":
+        case "RAIL":
+            return leg.trip?.text_color;
+    }
+}
 
-export function getIconForMode(leg) {
+
+export function getIconForMode(leg, sx) {
     switch (leg.mode) {
         case "WALK":
-            return <DirectionsWalkIcon />;
+            return <DirectionsWalkIcon sx={sx} />;
         case "BUS":
-            return <DirectionsBusIcon />;
+            return <DirectionsBusIcon sx={sx} />;
         case "RAIL":
-            return <TrainIcon />;
+            return <TrainIcon sx={sx} />;
         case "BICYCLE":
-            return <DirectionsBikeIcon />;
+            return <DirectionsBikeIcon sx={sx} />;
         case "CAR":
-            return <DirectionsCarIcon />;
+            return <DirectionsCarIcon sx={sx} />;
+        case "SCOOTER":
+            return <ElectricScooterIcon sx={sx} />;
         default:
             return <Typography variant="body1" sx={{
                 overflow: 'hidden',

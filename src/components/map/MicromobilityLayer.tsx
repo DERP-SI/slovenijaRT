@@ -16,25 +16,33 @@ function getIconName(operator: string, icon: string, detail: boolean = false) {
 }
 
 const accepted_providers = [
+    // Floating providers should be below stations
+    "kvik",
+    "sharengo",
+    // Station-based systems are next
     "nextbike_cf",
     "nextbike_cn",
+    "nextbike_cc",
+    "nextbike_ck",
+    "nextbike_ce",
+    "nextbike_cx",
+
     "avant2go_si",
+    
     "greengo_544",
     "greengo_603",
     "greengo_1117",
     "greengo_1238",
-    "scbikes_gbike",
-    "nextbike_cc",
+    
+    "jcdecaux_maribor",
     "jcdecaux_ljubljana",
-    "nextbike_ck",
+    
+    "scbikes_gbike",
     "scbikes_pokolo",
     "scbikes_kras",
-    "nextbike_ce",
     "scbikes_sobota",
-    "nextbike_cx",
     "scbikes_gonm",
     "scbikes_posbikes",
-    "jcdecaux_maribor",
     "scbikes_biciklanc",
     "scbikes_pors",
     "scbikes_kulu",
@@ -165,10 +173,11 @@ const MicromobilityLayer: React.FC = () => {
 
             bindCursorPointer(map, symbolLayerId);
 
-            /*map!.current!.on("click", symbolLayerId, (e: any) => {
-                const id = e.features[0].properties.id;
-                navigate({ to: `/micromobility/${id}` });
-            });*/
+            map!.current!.on("click", symbolLayerId, (e) => {
+                const item = e.features![0].properties as Micromobility;
+                if (item.type == MicromobilityType.FLOATING) return;
+                // navigate({ to: `/micromobility/${item.id}` });
+            });
         }
     }
 

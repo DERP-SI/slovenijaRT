@@ -3,7 +3,6 @@ import { createRootRoute, Outlet, useRouter } from "@tanstack/react-router";
 import Map from "components/map/Map";
 import MicromobilityLayer from "components/map/MicromobilityLayer";
 import ParkingLayer from "components/map/ParkingLayer";
-import PlanLayer from "components/map/PlanLayer";
 import StopLayer from "components/map/StopLayer";
 import Navbar from "components/Navbar";
 import BackButton from "src/components/BackButton";
@@ -30,7 +29,6 @@ const Root = () => {
 
           <Map />
           <StopLayer />
-          <PlanLayer />
           <ParkingLayer />
           <MicromobilityLayer />
           <TripVehicleLayer />

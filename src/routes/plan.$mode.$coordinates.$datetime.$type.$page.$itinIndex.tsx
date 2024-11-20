@@ -1,49 +1,30 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useContext, useEffect, useState } from 'react';
-import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
-
-import { useGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries';
-import { Plan } from 'src/generated/brezavta/requests';
-
-import { useGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries';
-import { vehicleLocation } from 'src/generated/brezavta/requests';
-
-import List from "@mui/material/List";
-
 import { Box, CircularProgress } from '@mui/material';
-import { useRouterState } from "@tanstack/react-router";
-import { useTranslation } from 'react-i18next';
-import PlanLegIntermediary from 'src/components/PlanLegIntermediary';
+import List from "@mui/material/List";
+import { createFileRoute, useRouterState } from '@tanstack/react-router';
+import { useContext, useEffect, useState } from 'react';
+import ItineraryLeg from 'src/components/plan/PlanItineraryLeg';
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet';
 import { MapRenderContext } from 'src/contexts/MapRenderContext';
+import { useGetPlanPlanTransportModesFromLonLatToLonLatGet, useGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries';
+import { Plan } from 'src/generated/brezavta/requests';
 import { getColorForMode } from 'src/lib/modes';
+import { calculateBoundsForLegs, useLayerData } from 'src/lib/util';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/$itinIndex')({
-  component: () => <ShowPlanDetails />
+  component: () => <ShowPlanDetails />,
 })
 
+const VEHICLE_REFRECH_INTERVAL_MS = 15000;
+
+
 function ShowPlanDetails() {
+  const { mode, coordinates, datetime, type, page, itinIndex } = Route.useParams()
+  const state = useRouterState();
+  const { map, mapLoaded } = useContext(MapRenderContext);
 
   const [data, setData] = useState<Plan>(null);
 
-  const [loaded, setLoaded] = useState(false);
-
-  const { t } = useTranslation();
-
-  const { mode, coordinates, datetime, type, page, itinIndex } = Route.useParams()
-
-  const state = useRouterState();
-
-  const [mapLoaded, setMapLoaded] = useState(false);
-
-  const { map, mapRef } = useContext(MapRenderContext);
-
-  const [lineLayer, setLineLayer] = useState(null);
-
-  const [tripIds, setTripIds] = useState<string>('');
-
-  const [vehicleLocations, setVehicleLocations] = useState<vehicleLocation>(null);
-
-  const { data: planData, refetch } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
+  const { data: planData, } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
     path: {
       from_lon_lat: coordinates!.split(';')[0],
       to_lon_lat: coordinates!.split(';')[1],
@@ -53,141 +34,92 @@ function ShowPlanDetails() {
       date: datetime!.split('T')[0],
       time: datetime!.split('T')[1].substring(0, 5),
       page_cursor: page == 'null' ? '' : page
-    }
+    },
   });
+
+  const [tripIds, setTripIds] = useState<string>('');
 
   const { data: vehicleData, refetch: vehicleRefetch } = useGetVehicleLocationsTripsTripIdVehiclesGet({
     path: { trip_id: tripIds }
   });
 
-  useEffect(() => {
-    if (!map || !map.current || !mapRef || !data) return;
-    if (!map.current.getSource('planView')) {
-      map.current.on('styledata', () => {
-        console.log('styledata for plan');
-        let localLineLayer = map.current.getSource('planView');
-        if (!localLineLayer) return;
-        console.log('localLineLayer', localLineLayer);
-        let coordinates = data.legs.map((itinerary: any) => {
-          return {
-            'type': 'Feature',
-            'geometry': itinerary.geometry,
-            'properties': {
-              'color': getColorForMode(itinerary)
-            }
-          }
-        });
-        //console.log('coordinates', coordinates);
-        //console.log('lineLayer', lineLayer);
-        localLineLayer.setData({
-          'type': 'FeatureCollection',
-          'features': coordinates
-        });
-        // set map bounds to fit the route
-        let bounds = calculateBounds(data.legs);
-        //console.log('bounds', bounds);
-        map.current.fitBounds(bounds, {
-          padding: 50
-        });
-      });
-    } else {
-      let coordinates = data.legs.map((itinerary: any) => {
-        return {
-          'type': 'Feature',
-          'geometry': itinerary.geometry,
-          'properties': {
-            'color': getColorForMode(itinerary)
-          }
-        }
-      });
-      map.current.getSource('planView').setData({
-        'type': 'FeatureCollection',
-        'features': coordinates
-      });
-      // set map bounds to fit the route
-      let bounds = calculateBounds(data.legs);
-      map.current.fitBounds(bounds, {
-        padding: 50
-      });
-    }
-  }, [map, mapRef, data, vehicleData, lineLayer]);
 
-  function calculateBounds(legs) {
-    let bounds = [[180, 90], [-180, -90]];
-    legs.forEach((leg) => {
-      leg.geometry.coordinates.forEach((coord) => {
-        bounds[0][0] = Math.min(bounds[0][0], coord[0]);
-        bounds[0][1] = Math.min(bounds[0][1], coord[1]);
-        bounds[1][0] = Math.max(bounds[1][0], coord[0]);
-        bounds[1][1] = Math.max(bounds[1][1], coord[1]);
-      });
-    });
-    return bounds;
+  // Initialize the Plan from router state
+  useEffect(() => {
+    if (!data && state.location.state?.plan!) {
+      setData(state.location.state.plan);
+    }
+  }, [state, data]);
+
+  // Update the Plan when the request returns
+  // TODO: how to avoid making a request when we already have router state
+  useEffect(() => {
+    if (planData)
+      setData(planData.plans[itinIndex]);
+  }, [planData, setData, itinIndex])
+
+  /*
+    ROUTE RENDERING ON MAP
+  */
+
+  const layerData = data && {
+    'type': 'FeatureCollection',
+    'features': data.legs.map(itinerary => ({
+      'type': 'Feature',
+      'geometry': itinerary.geometry,
+      'properties': {
+        'color': getColorForMode(itinerary)
+      }
+    }))
   }
 
-  // get the vehicle locations and show them on the map
+  useLayerData('planView', layerData, map, mapLoaded);
 
-
-
+  // set map bounds to fit the route
   useEffect(() => {
-    if (state.location.state?.plan! && !loaded) {
-      setData(state.location.state.plan);
-      setLoaded(true);
-      // get the trip ids
-      let tripIds = state.location.state.plan.legs.map((itinerary: any) => {
-        return itinerary.trip?.gtfs_id;
-      });
-      // clean out undefined values
-      tripIds = tripIds.filter((id) => id);
-      setTripIds(tripIds.join(','));
-    } else if (!loaded) {
-      setTimeout(() => {
-        refetch();
-      }, 5000);
-    }
-  }, [state]);
+    if (!mapLoaded || !data) return;
+    const bounds = calculateBoundsForLegs(data.legs);
+    map!.current!.fitBounds(bounds, {
+      padding: 50
+    });
+  }, [data, mapLoaded]);
+
+
+  /*
+    VEHICLE LOCATIONS
+  */
+
+  // Extract trip IDs for fethching vehicle locations
+  useEffect(() => {
+    if (!data) return;
+    // Also filters out undefined routes
+    const tripIds = data.legs.map(itinerary => itinerary.trip?.gtfs_id).filter((id) => id)
+    setTripIds(tripIds.join(','));
+  }, [data])
+
+  const vehicleLocationsData = vehicleData && {
+    'type': 'FeatureCollection',
+    'features': vehicleData.map((vehicle) => ({
+      'type': 'Feature',
+      'geometry': {
+        'type': 'Point',
+        'coordinates': [vehicle.lon, vehicle.lat]
+      },
+      'properties': {
+        'color': vehicle.color
+      }
+    }))
+  }
+  useLayerData('planVehicleLocations', vehicleLocationsData, map, mapLoaded)
 
   // refetch locations once every 15 seconds
   useEffect(() => {
     if (tripIds) {
       setTimeout(() => {
         vehicleRefetch();
-      }, 15000);
+      }, VEHICLE_REFRECH_INTERVAL_MS);
     }
   }, [tripIds]);
-
-  useEffect(() => {
-    if (vehicleData) {
-      // update locations
-      if (map.current.getSource('planVehicleLocations')) {
-        map.current.getSource('planVehicleLocations').setData({
-          'type': 'FeatureCollection',
-          'features': vehicleData.map((vehicle) => {
-            return {
-              'type': 'Feature',
-              'geometry': {
-                'type': 'Point',
-                'coordinates': [vehicle.lon, vehicle.lat]
-              },
-              'properties': {
-                'color': vehicle.color
-              }
-            }
-          })
-        });
-      } else {
-        setTimeout(() => {
-          // reset the vehicle locations after 5s
-          vehicleRefetch();
-        }, 5000);
-      }
-    }
-  }, [vehicleData]);
-
-
-  useEffect(() => {
-    setLineLayer(map.current.getSource('planView'));
-  }, [planData, map]);
 
   if (!data) {
     return (
@@ -199,16 +131,15 @@ function ShowPlanDetails() {
     )
   }
 
-
   return (
     <AutomaticSheet>
       <List sx={{ width: '100%', overflowX: 'hidden' }}>
         {
           data.legs.map((itinerary: any, index: number) => {
-            let previousItinerary = index > 0 ? data.legs[index - 1] : null;
+            const nextLeg = data.legs[index + 1];
             return (
               <div key={index}>
-                <PlanLegIntermediary type={itinerary.type} leg={itinerary} previousLeg={previousItinerary} color={itinerary.trip?.color || 'primary.main'} isFirst={index === 0} isLast={index === data.legs.length - 1} />
+                <ItineraryLeg type={itinerary.type} leg={itinerary} nextLeg={nextLeg} isFirst={index === 0} isLast={index === data.legs.length - 1} />
               </div>
             )
           })

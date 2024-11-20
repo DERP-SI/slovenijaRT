@@ -16,7 +16,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Box, CircularProgress } from '@mui/material';
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from 'react-i18next';
-import PlanDisplay from 'src/components/PlanDisplay';
+import PlanDisplay from 'src/components/plan/PlanDisplay';
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
   component: () => <Plan />,

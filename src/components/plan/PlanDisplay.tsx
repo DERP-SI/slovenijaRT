@@ -4,19 +4,19 @@ import { Leg } from "src/generated/brezavta/requests/models/Leg";
 import { Plan } from "src/generated/brezavta/requests/models/Plan";
 
 import fontColorContrast from "font-color-contrast";
-import { getColorForMode, getIconForMode } from "src/lib/modes";
+import { getColorForMode, getForegroundColorForMode, getIconForMode } from "src/lib/modes";
 
 function toMinutes(seconds: number) {
-    return Math.ceil(seconds / 60 / 1000);
+    return Math.ceil(seconds / 60 / 1000) + " min";
 }
 
 function calculateWidth(planLength: number, legLength: number) {
-    return (legLength / planLength) * 100 + '%';
+    return (legLength / planLength) * 100;
 }
-function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: Leg, planLength: number, legCount: number }) {
+function PlanItinerary({ index, leg, planLength, legCount }: { index: number, leg: Leg, planLength: number, legCount: number }) {
     const { t } = useTranslation();
     const commonStyles = {
-        width: calculateWidth(planLength, leg.end_time - leg.start_time),
+        flex: calculateWidth(planLength, leg.end_time - leg.start_time),
         paddingTop: '3px',
         paddingBottom: '3px',
         textWrap: 'no-wrap',
@@ -24,6 +24,7 @@ function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: L
     };
 
     const typographyStyles = {
+        marginLeft: '2px',
         whiteSpace: 'nowrap',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
@@ -37,8 +38,10 @@ function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: L
     }
     
     const backgroundColor = getColorForMode(leg);
-    const textColor = fontColorContrast(backgroundColor);
-    const icon = getIconForMode(leg);
+    const textColor = getForegroundColorForMode(leg) || fontColorContrast(backgroundColor);
+    const icon = getIconForMode(leg, {
+        
+    });
     
     if (leg.mode === "WALK") {
         text = toMinutes(leg.end_time - leg.start_time)
@@ -55,7 +58,7 @@ function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: L
     else if (index == legCount-1) borderRadius= '0 5px 5px 0';
     
     return (
-        <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, borderRadius, ...commonStyles }}>
+        <Stack direction="row" sx={{ backgroundColor, color: textColor, borderRadius, ...commonStyles }}>
             {icon}
             <Typography variant="body1" sx={typographyStyles} >{text}</Typography>
         </Stack>
@@ -65,9 +68,9 @@ function PlanEntry({ index, leg, planLength, legCount }: { index: number, leg: L
 function PlanDisplay(plan: Plan) {
     let planLength = plan.plan.legs.map(leg => leg.end_time - leg.start_time).reduce((partialSum, a) => partialSum + a, 0);
     return (
-        <Stack direction="row" spacing={0} sx={{width: '100%'}} >
+        <Stack direction="row" spacing={0} sx={{width: '100%', display: "flex"}} >
             {plan.plan.legs.map((leg, index) => (
-                <PlanEntry key={index} index={index} leg={leg} planLength={planLength} legCount={plan.plan.legs.length} />
+                <PlanItinerary key={index} index={index} leg={leg} planLength={planLength} legCount={plan.plan.legs.length} />
             ))}
         </Stack>
     );

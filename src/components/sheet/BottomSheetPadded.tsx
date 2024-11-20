@@ -42,6 +42,10 @@ const BottomSheetPadded = ({ children }) => {
   useEffect(() => {
     mapRef!.current!.style.height = bottomSheetRef.current.offsetTop + "px";
     map!.current!.resize()
+    return () => {
+      mapRef!.current!.style.height = "100%";
+      map!.current!.resize()
+    }
   }, [map, mapRef, bottomSheetRef, height]);
 
   // Dismissed by swiping all the way down

@@ -5,7 +5,7 @@ import { client } from "./generated/brezavta/requests/services.gen";
 import './i18n';
 
 client.setConfig({
-    baseUrl: 'https://api.beta.brezavta.si',
+    baseUrl: import.meta.env.VITE_API_BASE_URL,
     throwOnError: true, // If you want to handle errors on `onError` callback of `useQuery` and `useMutation`, set this to `true`
 });
 

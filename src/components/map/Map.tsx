@@ -3,6 +3,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import React, { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
+import { initPlanLayer } from "src/lib/layers/planLayer";
+import { createPulsingDot } from "src/lib/util";
 
 
 function hexToRgb(hex) {
@@ -30,13 +32,14 @@ const Map: React.FC = () => {
         let center = [14.505751, 46.056946];
 
         // try to get current user location
-        navigator.geolocation.getCurrentPosition((position) => {
-            center = [position.coords.longitude, position.coords.latitude];
-            console.log('center', center);
-        },
-        (error) => {
-            console.error('Error getting location', error);
-        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                center = [position.coords.longitude, position.coords.latitude];
+                console.log('center', center);
+            },
+            (error) => {
+                console.error('Error getting location', error);
+            }
         );
 
         map.current = new maplibregl.Map({
@@ -49,6 +52,8 @@ const Map: React.FC = () => {
             hash: false,
             attributionControl: false,
         });
+
+        window.map = map.current;
 
         // add attribution
         map.current.addControl(new maplibregl.AttributionControl({
@@ -72,29 +77,30 @@ const Map: React.FC = () => {
             showUserLocation: true
         }), 'bottom-right');
 
-        // listen for layer load event
-        map.current.on("styledata", (e) => {
-            // read the layer data from localstorage 'mapFilterOptions'
-            let filterOptions = localStorage.getItem('mapFilterOptions');
-            if (filterOptions) {
-                if (!map.current.getStyle() || !map.current.getStyle().layers) return;
-                filterOptions = JSON.parse(filterOptions);
-                // key is the part of layer name, value is the visibility
-                for (let layer of map.current.getStyle().layers) {
-                    for (let key in filterOptions) {
-                        if (layer.id.includes(key.toLowerCase())) {
-                            // console.log('setting visibility for layer', layer.id, filterOptions[key]);
-                            map.current.setLayoutProperty(layer.id, 'visibility', filterOptions[key] ? 'visible' : 'none');
-                        }
-                    }
+        // Add a custom renderer for the pulisng dot
+        map.current.addImage('pulsing-dot', createPulsingDot(map.current), { pixelRatio: 5, sdf: true });
 
+        // TODO: convert this to some kind of React thingy (context?)
+        map.current.on("styledata", (e) => {
+            if (!map.current!.getStyle() || !map.current!.getStyle().layers) return;
+
+            // read the layer data from localstorage 'mapFilterOptions'
+            const filterOptions = JSON.parse(localStorage.getItem('mapFilterOptions') || "{}");
+            if (!filterOptions) return;
+
+            // key is the part of layer name, value is the visibility
+            for (const layer of map.current!.getStyle().layers) {
+                for (const key in filterOptions) {
+                    if (layer.id.includes(key.toLowerCase())) {
+                        map.current!.setLayoutProperty(layer.id, 'visibility', filterOptions[key] ? 'visible' : 'none');
+                    }
                 }
             }
         });
 
+        // When the map is done loading
         map.current.on('load', () => {
-            setMapLoaded(true)
-            //console.log("Map loaded");
+            // Filter transport-related layers from the base style
             if (map.current!.getLayer("Other POI"))
                 map.current!.setFilter("Other POI", [
                     "all",
@@ -111,13 +117,19 @@ const Map: React.FC = () => {
             // Add our spritesheet (prefix ojpp:)
             map.current?.addSprite("ojpp", import.meta.env.VITE_BASE_PATH + "/sprites/sprites")
 
-});
+            // Prepare additional layers
+            initPlanLayer(map.current!)
 
-return (
-    <>
-        <div id="map-container" ref={mapRef} style={{height: "100%", width: "100%"}} />
-    </>
-);
+            // Signal to React components that the map is fully loaded
+            setMapLoaded(true)
+        });
+    });
+
+    return (
+        <>
+            <div id="map-container" ref={mapRef} style={{ height: "100%", width: "100%" }} />
+        </>
+    );
 };
 
 export default Map;
