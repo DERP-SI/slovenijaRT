@@ -1,39 +1,39 @@
-import LayersIcon from '@mui/icons-material/Layers';
-import LocationCityIcon from '@mui/icons-material/LocationCity';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import TranslateIcon from '@mui/icons-material/Translate';
-import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Typography } from "@mui/material";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import AutomaticSheet from "src/components/sheet/AutomaticSheet";
+import LayersIcon from '@mui/icons-material/Layers'
+import LocationCityIcon from '@mui/icons-material/LocationCity'
+import NavigateNextIcon from '@mui/icons-material/NavigateNext'
+import TranslateIcon from '@mui/icons-material/Translate'
+import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute('/settings')({
     component: Settings,
-});
+})
 
 function Settings() {
-    const navigate = useNavigate();
-    const { t, i18n } = useTranslation();
-    const [language, setLanguage] = useState('sl');
-    const [poiLength, setPoiLength] = useState(0);
+    const navigate = useNavigate()
+    const { t, i18n } = useTranslation()
+    const [language, setLanguage] = useState('sl')
+    const [poiLength, setPoiLength] = useState(0)
 
     const toggleLanguage = () => {
-        const newLanguage = language === 'sl' ? 'en' : 'sl';
-        setLanguage(newLanguage);
-        i18n.changeLanguage(newLanguage);
-        localStorage.setItem('language', newLanguage);
-    };
+        const newLanguage = language === 'sl' ? 'en' : 'sl'
+        setLanguage(newLanguage)
+        i18n.changeLanguage(newLanguage)
+        localStorage.setItem('language', newLanguage)
+    }
 
     const handleResetPois = () => {
-        localStorage.removeItem('pois');
-        setPoiLength(0);
-    };
+        localStorage.removeItem('pois')
+        setPoiLength(0)
+    }
 
     useEffect(() => {
-        setLanguage(i18n.language);
-        setPoiLength(localStorage.getItem('pois') ? parseInt(JSON.parse(localStorage.getItem('pois') as string).length) : 0);
-    }, []);
+        setLanguage(i18n.language)
+        setPoiLength(localStorage.getItem('pois') ? parseInt(JSON.parse(localStorage.getItem('pois') as string).length) : 0)
+    }, [])
 
     return (
         <AutomaticSheet>
@@ -61,9 +61,9 @@ function Settings() {
                             <LocationCityIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                             <Box>
                                 <Typography variant="body1">{poiLength}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t("No. of POIs")}</Typography>
+                                <Typography variant="body2" color="textSecondary">{t('No. of POIs')}</Typography>
                             </Box>
-                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t("Reset POIs")}</Button>
+                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t('Reset POIs')}</Button>
                         </Box>
                     </ListItem>
                     <ListItem>
@@ -81,5 +81,5 @@ function Settings() {
                 </List>
             </Box>
         </AutomaticSheet>
-    );
+    )
 }

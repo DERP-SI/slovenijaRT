@@ -1,19 +1,17 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Box, IconButton, Stack, Typography } from "@mui/material";
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { shareCurrentUrl, isShareSupported as shouldShowShare } from 'src/lib/shareUtil';
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import { Box, IconButton, Stack, Typography } from '@mui/material'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { shareCurrentUrl, isShareSupported as shouldShowShare } from 'src/lib/shareUtil'
 
-
-const SheetHeader = ({ children, heading, image, menuItems }: { children?, heading, image?, menuItems?}) => {
-
-    const menu = makeMenu(menuItems || []);
+const SheetHeader = ({ children, heading, image, menuItems }: { children?, heading, image?, menuItems? }) => {
+    const menu = makeMenu(menuItems || [])
 
     return (
         <>
-            <Box sx={{ p: 1, paddingLeft: 2 }} style={{ paddingBottom: "10px" }}>
+            <Box sx={{ p: 1, paddingLeft: 2 }} style={{ paddingBottom: '10px' }}>
                 {...menu}
 
                 <Stack direction="row" spacing={1}>
@@ -24,37 +22,36 @@ const SheetHeader = ({ children, heading, image, menuItems }: { children?, headi
             </Box>
         </>
     )
-};
+}
 
 function makeMenu(menuItems: MenuItem[]) {
-    const { t } = useTranslation();
+    const { t } = useTranslation()
 
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
+        setAnchorEl(event.currentTarget)
+    }
     const handleClose = () => {
-        setAnchorEl(null);
-    };
+        setAnchorEl(null)
+    }
 
     // Add "share this" menu item for app and PWA where URL bar is not available
     if (shouldShowShare())
         menuItems = [(
             <MenuItem key="share" onClick={shareCurrentUrl}>
-                {t("Share link")}
+                {t('Share link')}
             </MenuItem>
         ), ...menuItems]
 
-
-
     // Don't show menu if there are no items
     if (menuItems.length == 0)
-        return [];
+        return []
 
     return [
         (
             <IconButton
+                key="more"
                 aria-label="more"
                 id="long-button"
                 aria-controls={open ? 'long-menu' : undefined}
@@ -62,8 +59,8 @@ function makeMenu(menuItems: MenuItem[]) {
                 aria-haspopup="true"
                 onClick={handleClick}
                 style={{
-                    float: "right",
-                    marginTop: "-5px",
+                    float: 'right',
+                    marginTop: '-5px',
                 }}
             >
                 <MoreVertIcon />
@@ -71,6 +68,7 @@ function makeMenu(menuItems: MenuItem[]) {
         ),
         (
             <Menu
+                key="menu"
                 id="long-menu"
                 MenuListProps={{
                     'aria-labelledby': 'long-button',
@@ -84,4 +82,4 @@ function makeMenu(menuItems: MenuItem[]) {
         )]
 }
 
-export default SheetHeader;
+export default SheetHeader

@@ -1,30 +1,30 @@
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import BusAlertIcon from '@mui/icons-material/BusAlert';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
+import BusAlertIcon from '@mui/icons-material/BusAlert'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
     Stack,
-    Typography
-} from '@mui/material';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+    Typography,
+} from '@mui/material'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 function extractUniqueAlerts(tripData, lang) {
-    const alerts = [];
+    const alerts = []
 
     tripData.stop_times.forEach((stopTime) => {
-        if (!stopTime.alerts) return;
+        if (!stopTime.alerts) return
 
         stopTime.alerts.forEach((alert) => {
-            if (alert.language === lang && !alerts.find((a) => a.id === alert.id)) {
-                alerts.push(alert);
+            if (alert.language === lang && !alerts.find(a => a.id === alert.id)) {
+                alerts.push(alert)
             }
-        });
-    });
+        })
+    })
 
-    return alerts;
+    return alerts
 }
 
 function Alert({ alert }) {
@@ -43,32 +43,32 @@ function Alert({ alert }) {
 
             </Stack>
         </div>
-    );
+    )
 }
 
 function AlertDrawer({ tripData }) {
-    const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
-    const [language, setLanguage] = useState('en');
-    const { t, i18n } = useTranslation();
+    const [currentAlertIndex, setCurrentAlertIndex] = useState(0)
+    const [language, setLanguage] = useState('en')
+    const { t, i18n } = useTranslation()
 
     useEffect(() => {
-        setLanguage(i18n.language);
-    }, [i18n]);
+        setLanguage(i18n.language)
+    }, [i18n])
 
-    const alerts = extractUniqueAlerts(tripData, language);
+    const alerts = extractUniqueAlerts(tripData, language)
 
     useEffect(() => {
         const intervalId = setInterval(() => {
-            setCurrentAlertIndex((prevIndex) => (prevIndex + 1) % alerts.length);
-        }, 3000);
+            setCurrentAlertIndex(prevIndex => (prevIndex + 1) % alerts.length)
+        }, 3000)
 
-        return () => clearInterval(intervalId);
-    }, [alerts]);
+        return () => clearInterval(intervalId)
+    }, [alerts])
 
-    const currentAlert = alerts[currentAlertIndex];
+    const currentAlert = alerts[currentAlertIndex]
 
     if (alerts.length === 0) {
-        return null;
+        return null
     }
 
     return (
@@ -87,7 +87,7 @@ function AlertDrawer({ tripData }) {
                 </AccordionDetails>
             </Accordion>
         </div>
-    );
+    )
 }
 
-export default AlertDrawer;
+export default AlertDrawer

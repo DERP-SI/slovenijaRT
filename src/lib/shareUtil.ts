@@ -1,4 +1,3 @@
-
 export function isShareSupported() {
     return navigator.share !== undefined
 }

@@ -1,1 +1,1 @@
-export const ICON_BASE_SIZE = 1;
+export const ICON_BASE_SIZE = 1

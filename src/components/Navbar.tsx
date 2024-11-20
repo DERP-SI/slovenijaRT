@@ -1,20 +1,20 @@
-import MenuIcon from "@mui/icons-material/Menu";
-import RouteIcon from "@mui/icons-material/Route";
-import BottomNavigation from "@mui/material/BottomNavigation";
-import BottomNavigationAction from "@mui/material/BottomNavigationAction";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import React from "react";
+import MenuIcon from '@mui/icons-material/Menu'
+import RouteIcon from '@mui/icons-material/Route'
+import BottomNavigation from '@mui/material/BottomNavigation'
+import BottomNavigationAction from '@mui/material/BottomNavigationAction'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
+import React from 'react'
 
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next'
 
 const Navbar: React.FC = () => {
-    const router = useRouterState();
-    const navigate = useNavigate();
-    const { t } = useTranslation();
+    const router = useRouterState()
+    const navigate = useNavigate()
+    const { t } = useTranslation()
 
     const handleNavigationChange = (_: unknown, newValue: string) => {
-        navigate({ to: newValue });
-    };
+        navigate({ to: newValue })
+    }
 
     return (
         <BottomNavigation
@@ -22,16 +22,16 @@ const Navbar: React.FC = () => {
             value={router.location.pathname}
             onChange={handleNavigationChange}
             style={{
-                paddingBottom: "env(safe-area-inset-bottom)",
+                paddingBottom: 'env(safe-area-inset-bottom)',
             }}
         >
-            {/*<BottomNavigationAction
+            {/* <BottomNavigationAction
                 label={t("Info")}
                 value="/info"
                 disabled
                 style={{ opacity: 0.5 }}
                 icon={<InfoIcon />}
-            />*/}
+            /> */}
             {/* <BottomNavigationAction
                 label={t("Tickets")}
                 value="/tickets"
@@ -40,17 +40,17 @@ const Navbar: React.FC = () => {
                 style={{ opacity: 0.5 }}
             /> */}
             <BottomNavigationAction
-                label={t("Plan")}
+                label={t('Plan')}
                 value="/plan"
                 icon={<RouteIcon />}
             />
             <BottomNavigationAction
-                label={t("Settings")}
+                label={t('Settings')}
                 value="/settings"
                 icon={<MenuIcon />}
             />
         </BottomNavigation>
-    );
-};
+    )
+}
 
-export default Navbar;
+export default Navbar

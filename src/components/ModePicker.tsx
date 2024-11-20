@@ -1,22 +1,19 @@
+import CarRentalIcon from '@mui/icons-material/CarRental'
+import ElectricScooterIcon from '@mui/icons-material/ElectricScooter'
 
-import CarRentalIcon from '@mui/icons-material/CarRental';
-import ElectricScooterIcon from '@mui/icons-material/ElectricScooter';
+import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike'
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
 
-import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import { IconButton, Stack, Tooltip } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
-
-import { IconButton, Stack, Tooltip } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-
-import { useTheme } from '@mui/material/styles';
-
+import { useTheme } from '@mui/material/styles'
 
 export type OTPMode = 'TRANSIT' | 'BICYCLE_RENT' | 'SCOOTER_RENT' | 'CAR_RENT'
 
 type ModePickerProps = {
-    modes: OTPMode[],
-    onChange: (newModes: OTPMode[]) => void,
+    modes: OTPMode[]
+    onChange: (newModes: OTPMode[]) => void
 }
 
 const allModes = [
@@ -26,7 +23,7 @@ const allModes = [
     { title: 'Car rental', key: 'CAR_RENT', icon: CarRentalIcon },
 ]
 
-export default function ModePicker({ modes, onChange, }: ModePickerProps) {
+export default function ModePicker({ modes, onChange }: ModePickerProps) {
     const theme = useTheme()
     const { t } = useTranslation()
 
@@ -36,16 +33,16 @@ export default function ModePicker({ modes, onChange, }: ModePickerProps) {
                 <Tooltip title={t(mode.title)} key={mode.key}>
                     <IconButton
                         onClick={() => {
-                            const index = modes.indexOf(mode.key);
-                            if (index > -1) 
-                                modes.splice(index, 1);
+                            const index = modes.indexOf(mode.key)
+                            if (index > -1)
+                                modes.splice(index, 1)
                             else
                                 modes.push(mode.key)
                             onChange([...modes])
                         }}
                         sx={{
-                            backgroundColor: modes.includes(mode.key) ? theme.palette.primary.main : 'default',
-                            color: modes.includes(mode.key) ? '#fff' : theme.palette.text.primary,
+                            'backgroundColor': modes.includes(mode.key) ? theme.palette.primary.main : 'default',
+                            'color': modes.includes(mode.key) ? '#fff' : theme.palette.text.primary,
                             '&:hover': {
                                 backgroundColor: modes.includes(mode.key) ? theme.palette.primary.dark : theme.palette.action.hover,
                             },

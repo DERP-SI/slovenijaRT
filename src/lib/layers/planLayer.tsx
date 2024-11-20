@@ -1,44 +1,43 @@
-export function initPlanLayer(map: maplibregl.Map) {    
-    map.addSource("planView", {
-        type: "geojson",
+export function initPlanLayer(map: maplibregl.Map) {
+    map.addSource('planView', {
+        type: 'geojson',
         data: {
-            type: "FeatureCollection",
-            features: []
-        }
-    });
+            type: 'FeatureCollection',
+            features: [],
+        },
+    })
     map.addLayer({
-        'id': 'planView',
-        'type': 'line',
-        'source': 'planView',
-        'layout': {
+        id: 'planView',
+        type: 'line',
+        source: 'planView',
+        layout: {
             'line-join': 'round',
         },
-        'paint': {
+        paint: {
             'line-color': ['get', 'color'],
             'line-width': 5,
             'line-opacity': 0.75,
-        }
-    });
-    map.addSource("planVehicleLocations", {
-        type: "geojson",
+        },
+    })
+    map.addSource('planVehicleLocations', {
+        type: 'geojson',
         data: {
-            type: "FeatureCollection",
-            features: []
-        }
-    });
+            type: 'FeatureCollection',
+            features: [],
+        },
+    })
     map.addLayer({
-        'id': 'planVehicleLocations',
-        'type': 'symbol',
-        'source': 'planVehicleLocations',
-        'layout': {
-            "icon-image": "pulsing-dot",
-            "icon-allow-overlap": true,
+        id: 'planVehicleLocations',
+        type: 'symbol',
+        source: 'planVehicleLocations',
+        layout: {
+            'icon-image': 'pulsing-dot',
+            'icon-allow-overlap': true,
         },
-        'paint': {
-            "icon-color": ["get", "color"],
-            "icon-halo-color": "#fff",
-            "icon-halo-width": 1,
+        paint: {
+            'icon-color': ['get', 'color'],
+            'icon-halo-color': '#fff',
+            'icon-halo-width': 1,
         },
-    });
-
+    })
 }
