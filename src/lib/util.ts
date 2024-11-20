@@ -69,22 +69,6 @@ export function getBoundsForPolyline(polyline: LineStringModel) {
 }
 
 
-/**
- * Returns the translated plural form of a translation.
- * Example: pluralify(t, "stops", n) -> t("stop"), t("stops2"), t("stops3-4"), t("stops5-inf")
- */
-export function pluralify(t, str: string, count: number): string {
-    if (count == 1) {
-        return t(str)
-    } else if (count == 2) {
-        return t(str + 's2')
-    } else if (count >= 3 && count <= 4) {
-        return t(str + 's3-4')
-    } else {
-        return t(str + 's5-inf')
-    }
-}
-
 // Function to add random error to coordinates
 export function addRandomError(coord) {
     const randomFactor = 0.00007; // Adjust this value to set the amount of error

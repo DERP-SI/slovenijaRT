@@ -61,9 +61,9 @@ function Settings() {
                             <LocationCityIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                             <Box>
                                 <Typography variant="body1">{poiLength}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t("No. of POI's")}</Typography>
+                                <Typography variant="body2" color="textSecondary">{t("No. of POIs")}</Typography>
                             </Box>
-                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t("Reset POI's")}</Button>
+                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t("Reset POIs")}</Button>
                         </Box>
                     </ListItem>
                     <ListItem>

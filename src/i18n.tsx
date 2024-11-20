@@ -15,15 +15,16 @@ const resources = {
 };
 
 i18n.use(initReactI18next).init({
-    resources,
-    // load from localStorage if present or default to 'sl'
-    lng: localStorage.getItem('language') || 'sl',
-    
-    keySeparator: false,
-    
-    interpolation: {
-        escapeValue: false,
-    },
-    });
+  resources,
+  // load from localStorage if present or default to 'sl'
+  lng: localStorage.getItem('language') || 'sl',
+  fallbackLng: 'en',
+
+  keySeparator: false,
+
+  interpolation: {
+    escapeValue: false,
+  },
+});
 
 export default i18n;

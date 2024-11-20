@@ -16,7 +16,7 @@ import SensorsIcon from '@mui/icons-material/Sensors';
 import fontColorContrast from 'font-color-contrast';
 import { Leg, Point } from 'src/generated/brezavta/requests/types.gen';
 import { getColorForMode, getForegroundColorForMode, getIconForMode } from 'src/lib/modes';
-import { formatMillisTime, pluralify } from 'src/lib/util';
+import { formatMillisTime } from 'src/lib/util';
 
 
 /**
@@ -198,11 +198,13 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
 /**
  * Shows intermediate stops in TRANSIT mode Legs of an Itinerary
  */
-const ItineraryLegIntermediateStops = ({ leg, onClick }) => {
+const ItineraryLegIntermediateStops = ({ leg, onClick }: {leg: Leg, onClick: Function}) => {
     const { t } = useTranslation();
 
+    if (leg.intermediate_stops === null) return  // Makes TypeScript hapy
+    
     const accordionRef = useRef(null);
-    const intermediate_stops = leg.intermediate_stops.length == 0 ? `${t('No intermediate stops')}` : `${leg.intermediate_stops.length} ${pluralify(t, 'stop', leg.intermediate_stops.length)}`
+    const intermediate_stops = leg.intermediate_stops.length == 0 ? `${t('No intermediate stops')}` : `${t('number_stops', {count: leg.intermediate_stops.length})}`
 
     return (
         <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none' }} ref={accordionRef}>
