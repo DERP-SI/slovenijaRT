@@ -10,7 +10,7 @@
     "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "translate": "npx i18next-parser 'src/**/*.{js,ts,tsx,jsx}'",
-    "generate": "npm run generate:bindings:baapi && npm run generate:sprites && npm run generate:assets:capacitor",
+    "generate": "npm run generate:bindings:baapi && npm run generate:icons && npm run generate:assets:capacitor",
     "generate:bindings:baapi": "openapi-rq -i https://api.beta.brezavta.si/openapi.json -c @hey-api/client-fetch -o src/generated/brezavta",
     "generate:icons": "node icons/generate.cjs",
     "generate:assets:capacitor": "npx capacitor-assets generate --android --ios --assetPath public",
