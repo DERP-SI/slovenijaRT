@@ -161,7 +161,7 @@ function Plan() {
                 coordinates: points.map(p => p.longitude + ',' + p.latitude).join(';'),
                 datetime: planTime.isNow ? DateTime.local({ zone: 'Europe/Ljubljana' }).toISO() : planTime.datetime.toISO(),
                 type: planTime.departureOrArrival,
-                page: null,
+                page: 'null',
             },
         })
     }
@@ -232,12 +232,12 @@ function Plan() {
                                     else {
                                     // get current location of user
                                         navigator.geolocation.getCurrentPosition((position) => {
-                                            const coords = position.coords
-                                            console.log('coords', coords, 'poi', poi)
+                                            const coords = position.coords;
 
                                             const points = [
-                                                [{ coords }],
+                                                { longitude: coords.longitude, latitude: coords.latitude }, {longitude: poi.data.lon, latitude: poi.data.lat},
                                             ]
+                                            console.log('points', points, points.map(p => p.longitude + ',' + p.latitude).join(';'))
                                             navigate({
                                                 to: '/plan/$mode/$coordinates/$datetime/$type/$page',
                                                 params: {

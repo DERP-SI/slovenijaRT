@@ -134,9 +134,11 @@ function ShowPlanDetails() {
                 {
                     data.legs.map((itinerary: any, index: number) => {
                         const nextLeg = data.legs[index + 1]
+                        const previousLeg = data.legs[index - 1]
                         return (
                             <div key={index}>
-                                <ItineraryLeg type={itinerary.type} leg={itinerary} nextLeg={nextLeg} isFirst={index === 0} isLast={index === data.legs.length - 1} />
+                                <ItineraryLeg type={itinerary.type} leg={itinerary} nextLeg={nextLeg} previousLeg={previousLeg}
+                                isFirst={index === 0} isLast={index === data.legs.length - 1} />
                             </div>
                         )
                     })

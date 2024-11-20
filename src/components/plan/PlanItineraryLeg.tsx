@@ -21,14 +21,17 @@ import { formatMillisTime } from 'src/lib/util'
 /**
  * One leg in the itinerary view (consists of 3 rows - starting stop, inner details, ending stop)
  */
-function ItineraryLeg({ type, leg, nextLeg, isFirst, isLast }: { type: string, leg: Leg, nextLeg?: Leg, isFirst?: boolean, isLast?: boolean }) {
-    const color = getColorForMode(leg)
-
+function ItineraryLeg({ type, leg, nextLeg, previousLeg, isFirst, isLast }: { type: string, leg: Leg, nextLeg?: Leg, previousLeg?: Leg, isFirst?: boolean, isLast?: boolean }) {
+    const color = getColorForMode(leg);
+    const circleColor = (previousLeg && previousLeg.mode !== leg.mode && leg.mode === 'WALK') 
+        ? getColorForMode(previousLeg) 
+        : getColorForMode(leg);
+    console.log(color, circleColor)
     // If the end of this leg is the same as the start of the next leg, we don't need to render it
     const lastMatchNext = leg?.to_point.arrival_time == nextLeg?.from_point?.departure_time && leg?.to_point.vertex_type == nextLeg?.from_point?.vertex_type
     return (
         <>
-            <ItineraryRow time={formatMillisTime(leg.from_point.departure_time)} color={color} circle={true} isFirst={isFirst}>
+            <ItineraryRow time={formatMillisTime(leg.from_point.departure_time)} color={color} circle={true} isFirst={isFirst} circleColor={circleColor}>
                 <ItineraryLegPoint leg={leg} point={leg.from_point} />
             </ItineraryRow>
 
@@ -37,7 +40,7 @@ function ItineraryLeg({ type, leg, nextLeg, isFirst, isLast }: { type: string, l
             </ItineraryRow>
             {
                 (!lastMatchNext) && (
-                    <ItineraryRow time={formatMillisTime(leg.to_point.departure_time)} color={color} circle={true} isLast={isLast}>
+                    <ItineraryRow time={formatMillisTime(leg.to_point.departure_time)} color={'lightgrey'} circle={true} isLast={isLast} circleColor={isLast || (nextLeg && nextLeg.mode !== 'WALK' && leg.mode === 'WALK') ? 'lightgrey': circleColor}>
                         <ItineraryLegPoint leg={leg} point={leg.to_point} />
                     </ItineraryRow>
                 )
@@ -49,11 +52,13 @@ function ItineraryLeg({ type, leg, nextLeg, isFirst, isLast }: { type: string, l
 /**
  * Generic row in the itinerary view (the thing that makes the line with circles)
  */
-const ItineraryRow = ({ time, color, circle, isLast, children, isFirst }: { time?: string, color: string, circle: boolean, isLast?: boolean, children: ReactNode, isFirst?: boolean }) => {
+const ItineraryRow = ({ time, color, circle, circleColor, isLast, children, isFirst }: { time?: string, color: string, circle: boolean, circleColor: string, isLast?: boolean, children: ReactNode, isFirst?: boolean }) => {
     return (
         <div style={{ display: 'flex' }}>
             <div style={{ minWidth: '3rem', padding: '.5rem', textAlign: 'center' }}>
-                {time}
+                <Typography variant="body2" sx={{ padding: 0, margin: 0}}>
+                    {time}
+                </Typography>
             </div>
             <div style={{ position: 'relative' }}>
                 <Box
@@ -67,7 +72,7 @@ const ItineraryRow = ({ time, color, circle, isLast, children, isFirst }: { time
                         height: '100%',
                     }}
                 />
-                <ItineraryCircle color={color} size={16} style={{ marginTop: '6px', position: 'relative', zIndex: 1, visibility: circle ? 'visible' : 'hidden' }} />
+                <ItineraryCircle color={circleColor} size={18} style={{ marginTop: '6px', position: 'relative', zIndex: 1, visibility: circle ? 'visible' : 'hidden' }} />
             </div>
 
             <div style={{ flex: 1, padding: '.5rem' }}>
@@ -108,9 +113,9 @@ const ItineraryLegPoint = ({ leg, point }: { leg: Leg, point: Point }) => {
     }
 
     return (
-        <>
+        <Typography variant="body1">
             {point.name}
-        </>
+        </Typography>
     )
 }
 
@@ -186,14 +191,14 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
             )
     }
     else if (leg.mode === 'BICYCLE') {
-        additionalText = `${t('Cycle for')} ${calculateLegLength(leg).replace('.', ',')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`
+        text = `${t('Cycle for')} ${calculateLegLength(leg).replace('.', ',')} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`
     }
     else {
         text = endStartDiffToMinutes(leg.end_time, leg.start_time) + ' min'
     }
-
+    console.log(text, additionalText)
     return (
-        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' }}>
+        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' , borderBottom: '1px solid lightgrey'}}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                 <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
                     <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
@@ -232,7 +237,7 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
                 <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }}>{`${intermediate_stops} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ width: '100%', padding: 0 }}>
-                <ul style={{ listStyleType: 'none', padding: 0, marginLeft: 'calc(-4rem - 9px - .5rem)' }}>
+                <ul style={{ listStyleType: 'none', padding: 0, marginLeft: 'calc(-4rem - 10px - .5rem)' }}>
                     {leg.intermediate_stops.map((stop, index) => (
                         <li key={index} style={{ paddingBottom: '.5rem' }}>
                             <Stack direction="row" spacing={4} alignItems="center">
