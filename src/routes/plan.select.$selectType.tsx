@@ -2,14 +2,16 @@ import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-ro
 import { useCallback } from 'react'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
+import { useTranslation } from 'react-i18next'
 import { Result, SearchSelect } from 'src/components/SearchSelect'
 
 export const Route = createFileRoute('/plan/select/$selectType')({
-    component: SelectType,
+    component: PlanSelectPoint,
 })
 
-function SelectType() {
+function PlanSelectPoint() {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const state = useRouterState()
 
     const selectType = Route.useParams({
@@ -32,6 +34,7 @@ function SelectType() {
 
     return (
         <AutomaticSheet>
+            <title>{t('Select location')}</title>
             <SearchSelect onSelect={onClick} />
         </AutomaticSheet>
     )

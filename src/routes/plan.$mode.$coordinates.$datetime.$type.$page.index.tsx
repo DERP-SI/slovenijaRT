@@ -104,6 +104,7 @@ function Plan() {
                                 <span style={{ float: 'right' }}>
                                     <Chip
                                         label={(
+                                            // TODO: translate & pluralize
                                             <>
                                                 {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min' + ` - ${plan.legs.length} legs`}
                                             </>

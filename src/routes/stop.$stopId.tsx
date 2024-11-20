@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { DateTime } from 'luxon'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import ArrivalsList from 'src/components/ArrivalsList' // Import the new component
+import ArrivalsList from 'src/components/ArrivalsList'
 import { LineChip } from 'src/components/LineChip'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 import SheetHeader from 'src/components/sheet/SheetHeader'
@@ -75,8 +75,9 @@ function Stop() {
 
     return (
         <AutomaticSheet>
+            <title>{arrivalsData?.name}</title>
             <SheetHeader
-                heading={arrivalsData.name}
+                heading={arrivalsData?.name}
             />
             <Stack sx={{ paddingX: 2, paddingBottom: 2 }}>
                 <Box>

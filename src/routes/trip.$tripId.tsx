@@ -218,6 +218,7 @@ function Trip() {
 
     return (
         <AutomaticSheet>
+            <title>{trip?.route_short_name}</title>
             <Stack>
                 <SheetHeader
                     heading={(

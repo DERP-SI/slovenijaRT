@@ -141,6 +141,7 @@ function FilterComponent() {
 
     return (
         <AutomaticSheet>
+            <title>{t('Filters')}</title>
             <Box sx={{ padding: 2 }}>
                 <Typography variant="h5">{t('Filters')}</Typography>
                 <Divider />

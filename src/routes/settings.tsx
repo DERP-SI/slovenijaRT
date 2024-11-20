@@ -37,6 +37,7 @@ function Settings() {
 
     return (
         <AutomaticSheet>
+            <title>{t('Settings')}</title>
             <Box sx={{ padding: 2 }}>
                 <List disablePadding>
                     <ListItem>

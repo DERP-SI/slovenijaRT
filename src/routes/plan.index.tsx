@@ -168,6 +168,7 @@ function Plan() {
 
     return (
         <AutomaticSheet>
+            <title>{t('Plan')}</title>
             <Stack spacing={2} paddingX={2}>
 
                 <Typography variant="h6">{t('Where to?')}</Typography>
