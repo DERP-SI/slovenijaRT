@@ -18,7 +18,6 @@ i18n.use(initReactI18next).init({
     resources,
     // load from localStorage if present or default to 'sl'
     lng: localStorage.getItem('language') || 'sl',
-    fallbackLng: 'en',
 
     keySeparator: false,
 
