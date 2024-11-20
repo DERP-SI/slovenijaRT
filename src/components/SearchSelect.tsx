@@ -4,7 +4,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import PlaceIcon from '@mui/icons-material/Place'
 import { Box, debounce, List, ListItem, ListItemButton, ListSubheader, TextField, Typography } from '@mui/material'
 import { t } from 'i18next'
-import { useContext, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries'
 import { SearchResult } from 'src/generated/brezavta/requests'
@@ -23,7 +23,10 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
         },
     })
 
-    const debouncedSearch = () => debounce(nextValue => setQuery(nextValue), 100) // 300ms
+    const debouncedSearch = useCallback(
+        debounce(nextValue => setQuery(nextValue), 100),
+        [],
+    )
 
     // Remap search results to rows
 
@@ -70,7 +73,7 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
             </ListItem>
 
             {query && results.map((result) => {
-                return <SearchItem result={result} onSelect={onSelect} />
+                return <SearchItem key={result.id} result={result} onSelect={onSelect} />
             })}
 
             {(!query && favourites.length != 0) && (
@@ -79,7 +82,7 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
                         Favourites
                     </ListSubheader>
                     {results.map((result) => {
-                        return <SearchItem result={result} onSelect={onSelect} />
+                        return <SearchItem key={result.id} result={result} onSelect={onSelect} />
                     })}
                 </>
             )}
@@ -90,7 +93,7 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
                         Recent searches
                     </ListSubheader>
                     {recents.map((recent) => {
-                        return <SearchItem result={recent} onSelect={onSelect} />
+                        return <SearchItem key={result.id} result={recent} onSelect={onSelect} />
                     })}
                 </>
             )}
