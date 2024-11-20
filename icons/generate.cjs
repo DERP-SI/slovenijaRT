@@ -87,7 +87,7 @@ console.log("Generating sprites generates SVGs...")
 if (!fs.existsSync("../public/sprites"))
     fs.mkdirSync("../public/sprites")
 execSync("./spreet --ratio 1 --minify-index-file output ../public/sprites/sprites", console.log)
-execSync("./spreet --ratio 2 --minify-index-file output ../public/sprites/sprites@2", console.log)
+execSync("./spreet --ratio 2 --minify-index-file output ../public/sprites/sprites@2x", console.log)
 
 console.log("DONE!")
 
