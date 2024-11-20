@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 511.99899 511.99899"
+   version="1.1"
+   id="svg5735"
+   sodipodi:docname="bus.svg"
+   width="28.7999431875"
+   height="28.7999431875"
+   inkscape:version="1.3.2 (091e20ef0f, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs5739" />
+  <sodipodi:namedview
+     id="namedview5737"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="2.955472"
+     inkscape:cx="77.821749"
+     inkscape:cy="178.31331"
+     inkscape:window-width="2560"
+     inkscape:window-height="1382"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg5735" />
+  <circle
+     style="fill:#c14bc1;stroke-width:3.80598;-inkscape-stroke:none;fill-opacity:1"
+     id="path1"
+     cx="255.9995"
+     cy="255.9995"
+     r="256" />
+  <path
+     d="m 99.225586,341.51182 c 0,17.10077 12.349474,21.85118 23.753844,32.30868 v 34.20155 c 0,10.4477 8.55039,19.00343 19.00254,19.00343 h 19.00254 c 10.45216,0 19.00344,-8.55484 19.00344,-19.00343 V 389.0195 h 152.0221 v 19.00255 c 0,10.4477 8.55484,19.00343 19.00344,19.00343 h 19.00254 c 10.4477,0 19.00254,-8.55484 19.00254,-19.00343 V 373.8205 c 11.40437,-10.4575 23.75384,-16.1539 23.75384,-32.30868 V 160.09469 c 0,-66.510222 -73.1633,-75.121179 -156.77341,-75.121179 -83.61011,0 -156.773414,8.610957 -156.773414,75.121179 z m 71.260644,14.24233 c -16.15479,0 -28.50426,-12.34947 -28.50426,-28.50426 0,-16.1539 12.34947,-28.50426 28.50426,-28.50426 16.15479,0 28.50426,12.35036 28.50426,28.50426 0,16.15479 -12.34947,28.50426 -28.50426,28.50426 z m 171.02554,0 c -16.15479,0 -28.50426,-12.34947 -28.50426,-28.50426 0,-16.1539 12.34947,-28.50426 28.50426,-28.50426 16.15479,0 28.50426,12.35036 28.50426,28.50426 0,16.15479 -12.34947,28.50426 -28.50426,28.50426 z M 370.01603,246.49733 H 141.98197 v -95.0136 h 228.03406 z"
+     id="path5733"
+     style="fill:#ffffff;stroke-width:0.890758" />
+</svg>

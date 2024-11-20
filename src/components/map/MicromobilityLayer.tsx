@@ -1,29 +1,12 @@
-import maplibregl from "maplibre-gl";
+import { useNavigate } from "@tanstack/react-router";
 import React, { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useGetMicromobilityMicromobilityGet } from "src/generated/brezavta/queries";
-import { bindCursorPointer } from "src/lib/util";
+import { Micromobility } from "src/generated/brezavta/requests/models/Micromobility";
+import { MicromobilityType } from "src/generated/brezavta/requests/models/MicromobilityType";
+import { ICON_BASE_SIZE } from "src/lib/constants";
+import { bindCursorPointer, namespaceIconExpression } from "src/lib/util";
 
-// Function to load required images
-function loadImages(map: maplibregl.Map, accepted_providers: string[]) {
-    const images: string[] = [];
-    accepted_providers.forEach((provider) => {
-        ["no_data", "some", "none", "many", "single"].forEach((icon) => {
-            images.push(`${provider}_${icon}`);
-            if (icon !== 'single') {
-                images.push(`${provider}_detail_${icon}`);
-            }
-        });
-    });
-
-    images.forEach(async (iconName) => {
-        if (!map.hasImage(iconName)) {
-            const url = `${import.meta.env.VITE_BASE_PATH}/icons/${iconName}.png`;
-            const image = await map.loadImage(url);
-            map.addImage(iconName, image.data);
-        }
-    });
-}
 
 function getIconName(operator: string, icon: string, detail: boolean = false) {
     operator = operator.replace('_ljubljana', 'ljubljana').replace('_maribor', 'maribor');
@@ -55,12 +38,14 @@ const accepted_providers = [
     "scbikes_biciklanc",
     "scbikes_pors",
     "scbikes_kulu",
-    "kvik",
-    "sharengo"
 ];
+
+const DETAIL_MIN_ZOOM = 14;
 
 const MicromobilityLayer: React.FC = () => {
     const { map, mapLoaded } = useContext(MapRenderContext);
+
+    const navigate = useNavigate()
 
     const { data: micromobilities, refetch } = useGetMicromobilityMicromobilityGet();
 
@@ -127,13 +112,16 @@ const MicromobilityLayer: React.FC = () => {
                 id: circleLayerId,
                 type: "symbol",
                 source: sourceId,
+                maxzoom: DETAIL_MIN_ZOOM,
                 layout: {
-                    "icon-image": ["get", "icon"],
-                    // interpolate based on zoom: 
-                    // 0.05 for all zoom levels up to 11
-                    // 0.15 for zoom levels 11 - 15.5
-                    // 0 for zoom levels 15.5 - 20
-                    "icon-size": ["step", ["zoom"], 0, 8, 0.03, 11, 0.05, 13, 0.14, 15, 0],
+                    "icon-image": namespaceIconExpression(["get", "icon"]),
+                    "icon-size": [
+                        "interpolate", ["linear"],
+                        ["zoom"],
+                        // (zoom, size) pairs
+                        10, ICON_BASE_SIZE * 0.1, 
+                        13, ICON_BASE_SIZE * 1,
+                    ],
                     "icon-allow-overlap": true,
                     "icon-anchor": "left"
                 },
@@ -144,10 +132,10 @@ const MicromobilityLayer: React.FC = () => {
                 id: symbolLayerId,
                 type: "symbol",
                 source: sourceId,
+                minzoom: DETAIL_MIN_ZOOM,
                 layout: {
-                    "icon-image": ["get", "detail_icon"],
-                    // 0.15 for all zoom levels above 15.5
-                    "icon-size": ["step", ["zoom"], 0, 15, 0.14],
+                    "icon-image": namespaceIconExpression(["get", "detail_icon"]),
+                    "icon-size": ICON_BASE_SIZE * 1,
                     "text-field": ["format",
                         ["get", "available"],
                         { "text-color": ["case", ["==", ["get", "available"], "0"], "red", ["==", ["get", "available"], 0], "red", "green"] },
@@ -157,14 +145,22 @@ const MicromobilityLayer: React.FC = () => {
                         { "text-color": "black" }
                     ],
                     "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
-                    "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 11]],
+                    // "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 11]],
+                    "text-size": [
+                        "case",
+                        // IF floating
+                        ["==", ["get", "floating"], 1], 
+                        // => size 0 (invisible)
+                        0,
+                        // ELSE => size 11 
+                        11,
+                    ],
                     // float text to right of icon
                     "text-offset": [3.5, 0],
                     "icon-allow-overlap": true,
                     "icon-anchor": "left",
                     "text-allow-overlap": true,
                 },
-                minzoom: 13,
             });
 
             bindCursorPointer(map, symbolLayerId);

@@ -107,73 +107,9 @@ const Map: React.FC = () => {
             if (map.current!.getLayer("Station")) {
                 map.current!.setLayoutProperty("Station", "visibility", "none");
             }
-        });
 
-        map.current.once('styledata', () => {
-            map.current.on("styleimagemissing", async (e) => {
-                if (e.id == " ") return;
-                try {
-                    let image = await map.current.loadImage(`${import.meta.env.VITE_BASE_PATH}/icons/${e.id}.png`);
-                    if (map.current.hasImage(e.id)) return;
-                    map.current.addImage(e.id, image.data);
-                } catch (err) {
-                    // split by _ and remove the item on index 1, try again
-                    let parts = e.id.split("_");
-                    if (parts.length > 1) {
-                        parts.splice(1, 1);
-                        let newId = parts.join("_");
-                        let image = await map.current.loadImage(`${import.meta.env.VITE_BASE_PATH}/icons/${newId}.png`);
-                        if (map.current.hasImage(e.id)) return;
-                        map.current.addImage(e.id, image.data);
-                    } else {
-                        console.error("Failed to load image", e.id);
-                    }
-                }
-            });
-
-
-        }); // hides all transit related POIs
-    const createPulsingDot = () => {
-        const size = 250;
-        return {
-            width: size,
-            height: size,
-            data: new Uint8Array(size * size * 4),
-            onAdd: function () {
-                const canvas = document.createElement('canvas');
-                canvas.width = this.width;
-                canvas.height = this.height;
-                this.context = canvas.getContext('2d');
-            },
-            render: function () {
-                const duration = 1000;
-                const t = (performance.now() % duration) / duration;
-                const radius = (size / 2) * 0.3;
-                const outerRadius = (size / 2) * 0.7 * t + radius;
-                const context = this.context;
-
-                context.clearRect(0, 0, this.width, this.height);
-                context.beginPath();
-                context.arc(this.width / 2, this.height / 2, outerRadius, 0, Math.PI * 2);
-                context.fillStyle = `rgba(255, 200, 200, ${1 - t})`; // Default light red color
-                context.fill();
-
-                context.beginPath();
-                context.arc(this.width / 2, this.height / 2, radius, 0, Math.PI * 2);
-                context.fillStyle = 'white'; // Default darker red color
-                context.strokeStyle = 'white';
-                context.lineWidth = 2 + 4 * (1 - t);
-                context.fill();
-                context.stroke();
-
-                this.data = context.getImageData(0, 0, this.width, this.height).data;
-                map.current.triggerRepaint();
-                return true;
-            }
-        };
-    };
-
-    map.current.addImage('pulsing-dot', createPulsingDot(), { pixelRatio: 5, sdf: true });
+            // Add our spritesheet (prefix ojpp:)
+            map.current?.addSprite("ojpp", import.meta.env.VITE_BASE_PATH + "/sprites/sprites")
 
 });
 

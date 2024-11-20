@@ -4,21 +4,11 @@ import { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useListStopsStopsGet } from "src/generated/brezavta/queries";
 import { Stop } from "src/generated/brezavta/requests/types.gen";
-import { addRandomError, useSimpleCache } from "src/lib/util";
+import { ICON_BASE_SIZE } from "src/lib/constants";
+import { addRandomError, namespaceIconExpression, useSimpleCache } from "src/lib/util";
 
-// Load required images
-function loadImages(map) {
-    const images = ["ijpp_rail", "ijpp_bus", "lpp_bus", "marprom_bus", "celebus_bus"];
-    images.forEach(async (iconName) => {
-        if (!map.hasImage(iconName)) {
-            const url = `${import.meta.env.VITE_BASE_PATH}/icons/${iconName}.png`;
-            const image = await map.loadImage(url);
-            if (image && !map.hasImage(iconName)) {
-                map.addImage(iconName, image.data);
-            }
-        }
-    });
-}
+
+const ICON_MIN_ZOOM = 11;
 
 // Function to set data for a specific agency
 const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) => {
@@ -42,13 +32,19 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
             id: circleLayerId,
             type: "circle",
             source: circleLayerId,
+            maxzoom: ICON_MIN_ZOOM,
             paint: {
-                "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 1, 10, 2, 13, 3],
+                "circle-radius": [
+                    "interpolate", ["linear"], 
+                    ["zoom"], 
+                    // (zoom, size) pairs
+                    1, 1, 
+                    5, 3, 
+                    ICON_MIN_ZOOM, 2,
+                ],
                 "circle-color": ["get", "background_color"],
                 "circle-opacity": ["step", ["zoom"], 0, 7, 0.14, 7.5, 0.25, 7.75, 0.5, 8, 1, 14, 0],
             },
-            minzoom: 1,
-            maxzoom: 13,
         });
     }
 
@@ -58,9 +54,16 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
             id: symbolLayerId,
             type: "symbol",
             source: circleLayerId,
+            minzoom: ICON_MIN_ZOOM,
             layout: {
-                "icon-image": ["get", "icon"],
-                "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.14],
+                "icon-image": namespaceIconExpression(["get", "icon"]),
+                "icon-size": [
+                    "interpolate", ["linear"],
+                    ["zoom"],
+                    // (zoom, size) pairs
+                    10, ICON_BASE_SIZE * 0.1, 
+                    13, ICON_BASE_SIZE * 1,
+                ],
                 "icon-allow-overlap": true,
                 "icon-anchor": "center",
                 "text-field": "{name}",
@@ -79,7 +82,6 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
                 "text-halo-color": "#fff",
                 "text-halo-width": 3,
             },
-            minzoom: 13,
         });
 
         map.on("mouseenter", symbolLayerId, () => {
@@ -133,8 +135,6 @@ const StopLayer = () => {
 
     useEffect(() => {
         if (!map || !map.current || !mapLoaded) return;
-
-        loadImages(map.current);
 
         const uniqueAgencyIDs = ["LPP", "IJPP", "MARPROM", "CELEBUS"];
 

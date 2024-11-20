@@ -1,24 +1,8 @@
 import React, { useContext, useEffect } from "react";
 import { MapRenderContext } from "src/contexts/MapRenderContext";
 import { useGetParkingParkingGet } from "src/generated/brezavta/queries";
-
-function loadImages(map: maplibregl.Map) {
-    const images = ["parking_no_data", "parking_some", "parking_none", "parking_many", "parking_detail_no_data", "parking_detail_some", "parking_detail_none", "parking_detail_many"];
-    images.forEach(async (iconName) => {
-        if (!map.hasImage(iconName)) {
-            const url = `${import.meta.env.VITE_BASE_PATH}/icons/${iconName}.png`
-            const image = await map.loadImage(url);
-            if (map.hasImage(iconName)) {
-                return;
-            }
-            map.addImage(iconName, image.data);
-            // force repaint
-            map.triggerRepaint();
-        } else {
-            // //console.log(`Image already loaded: ${iconName}`);
-        }
-    });
-}
+import { ICON_BASE_SIZE } from "src/lib/constants";
+import { namespaceIconExpression } from "src/lib/util";
 
 const ParkingLayer: React.FC = () => {
     const { map, mapLoaded } = useContext(MapRenderContext);
@@ -37,8 +21,6 @@ const ParkingLayer: React.FC = () => {
 
     useEffect(() => {
         if (!map || !map.current || !mapLoaded) return;
-        
-        loadImages(map.current);
         
         // Add the source and layers
         let source = map.current.getSource("parkings");
@@ -77,6 +59,8 @@ const ParkingLayer: React.FC = () => {
 
 export default ParkingLayer;
 
+const DETAIL_MIN_ZOOM = 14;
+
 function addParkingLayer(map: import("maplibre-gl").Map) {
 
         // map.once('styledata', () => {
@@ -99,13 +83,16 @@ function addParkingLayer(map: import("maplibre-gl").Map) {
                     id: "parkings-circles",
                     type: "symbol",
                     source: "parkings",
+                    maxzoom: DETAIL_MIN_ZOOM,
                     layout: {
-                        "icon-image": ["get", "icon"],
-                        // interpolate based on zoom: 
-                        // 0.05 for all zoom levels up to 11
-                        // 0.15 for zoom levels 11 - 15.5
-                        // 0 for zoom levels 15.5 - 20
-                        "icon-size": ["step", ["zoom"], 0, 8, 0.05, 11, 0.1, 13, 0.14, 15, 0],
+                        "icon-image": namespaceIconExpression(["get", "icon"]),
+                        "icon-size": [
+                            "interpolate", ["linear"],
+                            ["zoom"],
+                            // (zoom, size) pairs
+                            12, ICON_BASE_SIZE * 0.1, 
+                            13, ICON_BASE_SIZE * 1,
+                        ],
                         "icon-allow-overlap": true,
                         "icon-anchor": "left"
                     }
@@ -114,11 +101,12 @@ function addParkingLayer(map: import("maplibre-gl").Map) {
                     id: "parkings-details",
                     type: "symbol",
                     source: "parkings",
+                    minzoom: DETAIL_MIN_ZOOM,
                     layout: {
-                        "icon-image": ["get", "detail_icon"],
+                        "icon-image": namespaceIconExpression(["get", "detail_icon"]),
                         // interpolate based on zoom: 
                         // 0.15 for all zoom levels above 15.5
-                        "icon-size": ["step", ["zoom"], 0, 15, 0.14],
+                        "icon-size": ICON_BASE_SIZE * 1,
                         "text-field": ["format",
                             ["get", "available"],
                             { "text-color": ["case", ["==", ["get", "available"], "-"], "gray", ["==", ["get", "available"], 0], "red", "green"] },
