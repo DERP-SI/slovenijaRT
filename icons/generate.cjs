@@ -38,6 +38,8 @@ process.chdir(__dirname)
 ensureSpreet()
 
 // Delete old generated files
+if (!fs.existsSync("output"))
+    fs.mkdirSync("output")
 fs.readdirSync("output").forEach(f => fs.unlinkSync(`output/${f}`))
 // fs.readdirSync("../public/icons/").forEach(f => fs.unlinkSync(`../public/icons/${f}`))
 
