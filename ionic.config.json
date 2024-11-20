@@ -1,0 +1,7 @@
+{
+  "name": "slovenija-rt",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react"
+}

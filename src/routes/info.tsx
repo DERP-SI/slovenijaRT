@@ -1,14 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "src/components/Page";
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import PlanTimePicker, { DepartureTimeDef } from 'src/components/PlanTimePicker'
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
-export const Route = createFileRoute("/info")({
+export const Route = createFileRoute('/info')({
     component: Info,
-});
+})
 
 function Info() {
+    console.debug('rendered Info')
+
+    const [planTime, setPlanTime] = useState < DepartureTimeDef > ({
+        datetime: undefined,
+        departureOrArrival: 'DEPART',
+        isNow: true,
+    })
+
     return (
-        <Page>
-            <h3>Info page</h3>
-        </Page>
-    );
+        <AutomaticSheet>
+            <PlanTimePicker value={planTime} onChange={setPlanTime} />
+        </AutomaticSheet>
+    )
 }

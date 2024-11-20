@@ -1,14 +1,11 @@
-:root {
-  --sat: env(safe-area-inset-top);
-  --sar: env(safe-area-inset-right);
-  --sab: env(safe-area-inset-bottom);
-  --sal: env(safe-area-inset-left);
+html, body {
+  /* Prevent pull-to-refresh */
+  overscroll-behavior: contain;
+  height: 100%;
+  margin: 0;
 }
 
 body {
-  margin: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
-  margin-bottom: --sab;
-  padding-bottom: --sab;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
   'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
   sans-serif;
@@ -27,29 +24,37 @@ code {
       opacity: 1;
   }
   50% {
-      opacity: 0;
+      opacity: 0.3;
   }
   100% {
       opacity: 1;
   }
 }
 
-
-.App {
-  width: 100vw;
+#root {
   height: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  overflow-y: hidden;
 }
 
+/*
+  Maplibre: Circular geolocation button
+*/
 
-/* Ensure the bottom navbar doesn't overlap content */
-.bottom-navbar {
-  position: fixed;
-  bottom: 0;
-  padding-bottom: 34px !important;
-  width: 100%;
-  /* other styles for your navbar */
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl, .maplibregl-ctrl-bottom-right .maplibregl-ctrl button {
+  border-radius: 25px;
+}
+
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl button {
+  width: 50px;
+  height: 50px;
+}
+
+/*
+  Apple: offset things from the top (notch/statusbar)
+*/
+.maplibregl-ctrl-top-right {
+  margin-top: env(safe-area-inset-top);
+}
+
+#app-inner {
+  background-color: #ededdd;
 }

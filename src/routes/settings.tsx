@@ -1,58 +1,53 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import TranslateIcon from '@mui/icons-material/Translate';
-import LayersIcon from '@mui/icons-material/Layers';
-import { useContext, useEffect, useState } from "react";
-import { MapRenderContext } from "src/contexts/MapRenderContext";
-import { useTranslation } from "react-i18next";
-import BottomSheetPadded from "src/components/BottomSheetPadded";
-import { List, ListItem, ListItemIcon, ListItemText, Divider, Box, Checkbox, Typography, Button } from "@mui/material";
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import LocationCityIcon from '@mui/icons-material/LocationCity';
-import Select, { SelectChangeEvent } from '@mui/material/Select';
-import React from "react";
+import LayersIcon from '@mui/icons-material/Layers'
+import LocationCityIcon from '@mui/icons-material/LocationCity'
+import NavigateNextIcon from '@mui/icons-material/NavigateNext'
+import TranslateIcon from '@mui/icons-material/Translate'
+import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute('/settings')({
     component: Settings,
-});
+})
 
 function Settings() {
-    const navigate = useNavigate();
-    const { t, i18n } = useTranslation();
-    const [language, setLanguage] = useState('sl');
-    const [poiLength, setPoiLength] = useState(0);
+    const navigate = useNavigate()
+    const { t, i18n } = useTranslation()
+    const [language, setLanguage] = useState('sl')
+    const [poiLength, setPoiLength] = useState(0)
 
     const toggleLanguage = () => {
-        const newLanguage = language === 'sl' ? 'en' : 'sl';
-        setLanguage(newLanguage);
-        i18n.changeLanguage(newLanguage);
-        localStorage.setItem('language', newLanguage);
-    };
+        const newLanguage = language === 'sl' ? 'en' : 'sl'
+        setLanguage(newLanguage)
+        i18n.changeLanguage(newLanguage)
+        localStorage.setItem('language', newLanguage)
+    }
 
     const handleResetPois = () => {
-        localStorage.removeItem('pois');
-        setPoiLength(0);
-    };
+        localStorage.removeItem('pois')
+        setPoiLength(0)
+    }
 
     useEffect(() => {
-        setLanguage(i18n.language);
-        setPoiLength(localStorage.getItem('pois') ? parseInt(JSON.parse(localStorage.getItem('pois') as string).length) : 0);
-    }, []);
+        setLanguage(i18n.language)
+        setPoiLength(localStorage.getItem('pois') ? parseInt(JSON.parse(localStorage.getItem('pois') as string).length) : 0)
+    }, [])
 
     return (
-        <BottomSheetPadded>
+        <AutomaticSheet>
+            <title>{t('Settings')}</title>
             <Box sx={{ padding: 2 }}>
                 <List disablePadding>
                     <ListItem>
-                        <ListItemText primary={<Typography>{t("brezavta.si (beta!)")}</Typography>} />
+                        <ListItemText primary={<Typography>{t(import.meta.env.VITE_APP_NAME)}</Typography>} />
                     </ListItem>
                     <Divider />
                     <ListItem>
                         <Typography variant="h6">{t('Settings')}</Typography>
                     </ListItem>
-                    <ListItem button onClick={() => navigate({ to: '/filter' })}>
+                    <ListItemButton onClick={() => navigate({ to: '/filter' })}>
                         <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
                             <LayersIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                             <Box>
@@ -61,15 +56,15 @@ function Settings() {
                             </Box>
                             <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
                         </Box>
-                    </ListItem>
+                    </ListItemButton>
                     <ListItem>
                         <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
                             <LocationCityIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                             <Box>
                                 <Typography variant="body1">{poiLength}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t("No. of POI's")}</Typography>
+                                <Typography variant="body2" color="textSecondary">{t('No. of POIs')}</Typography>
                             </Box>
-                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t("Reset POI's")}</Button>
+                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t('Reset POIs')}</Button>
                         </Box>
                     </ListItem>
                     <ListItem>
@@ -86,6 +81,6 @@ function Settings() {
                     </ListItem>
                 </List>
             </Box>
-        </BottomSheetPadded>
-    );
+        </AutomaticSheet>
+    )
 }
