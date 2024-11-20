@@ -1,8 +1,7 @@
 import { Stack, Typography } from '@mui/material'
-import { Leg } from 'src/generated/brezavta/requests/models/Leg'
-import { Plan } from 'src/generated/brezavta/requests/models/Plan'
 
 import fontColorContrast from 'font-color-contrast'
+import { Leg } from 'src/generated/brezavta/requests/types.gen'
 import { getColorForMode, getForegroundColorForMode, getIconForMode } from 'src/lib/modes'
 
 function toMinutes(seconds: number) {

@@ -2,8 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import React, { useContext, useEffect } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 import { useGetMicromobilityMicromobilityGet } from 'src/generated/brezavta/queries'
-import { Micromobility } from 'src/generated/brezavta/requests/models/Micromobility'
-import { MicromobilityType } from 'src/generated/brezavta/requests/models/MicromobilityType'
+import { Micromobility } from 'src/generated/brezavta/requests/types.gen'
 import { ICON_BASE_SIZE } from 'src/lib/constants'
 import { bindCursorPointer, namespaceIconExpression } from 'src/lib/util'
 
@@ -174,7 +173,7 @@ const MicromobilityLayer: React.FC = () => {
 
             map!.current!.on('click', symbolLayerId, (e) => {
                 const item = e.features![0].properties as Micromobility
-                if (item.type == MicromobilityType.FLOATING) return
+                if (item.type == 'FLOATING') return
                 // navigate({ to: `/micromobility/${item.id}` });
             })
         }

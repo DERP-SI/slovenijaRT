@@ -5,7 +5,7 @@ import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk'
 import ElectricScooterIcon from '@mui/icons-material/ElectricScooter'
 import TrainIcon from '@mui/icons-material/Train'
 import { Typography } from '@mui/material'
-import { Leg } from 'src/generated/brezavta/requests/models/Leg'
+import { Leg } from 'src/generated/brezavta/requests/types.gen'
 
 export function getColorForMode(leg: Leg, type?: 'pill' | undefined) {
     switch (leg.mode) {

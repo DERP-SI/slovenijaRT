@@ -2,8 +2,7 @@ import { TFunction } from 'i18next'
 import { DateTime } from 'luxon'
 import { DataDrivenPropertyValueSpecification, ExpressionSpecification, LngLatBounds } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
-import { LineStringModel } from 'src/generated/brezavta/requests/models/LineStringModel'
-import { Leg } from 'src/generated/brezavta/requests/types.gen'
+import { Leg, LineStringModel } from 'src/generated/brezavta/requests/types.gen'
 
 export type FormatType = 'absolute' | 'relative'
 
