@@ -13,7 +13,7 @@ import { routeTree } from './routeTree.gen'
 
 const queryClient = new QueryClient()
 const router = createRouter({
-    basepath: import.meta.env.VITE_BASE_PATH,
+    //basepath: import.meta.env.VITE_BASE_PATH,
     routeTree,
     context: {
         queryClient,
