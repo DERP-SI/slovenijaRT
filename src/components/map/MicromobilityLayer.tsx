@@ -173,8 +173,9 @@ const MicromobilityLayer: React.FC = () => {
 
             map!.current!.on('click', symbolLayerId, (e) => {
                 const item = e.features![0].properties as Micromobility
-                if (item.type == 'FLOATING') return
-                // navigate({ to: `/micromobility/${item.id}` });
+                // TODO: item.floating is non-standard, remove this when the backend is fixed
+                if (item.type == 'FLOATING' || item.floating == 1) return
+                navigate({ to: `/micromobility/${item.id}` })
             })
         }
     }
