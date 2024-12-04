@@ -1,5 +1,6 @@
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
 import MapIcon from '@mui/icons-material/Map'
+import MyLocationIcon from '@mui/icons-material/MyLocation'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import PlaceIcon from '@mui/icons-material/Place'
 import { Box, debounce, List, ListItem, ListItemButton, ListSubheader, TextField, Typography } from '@mui/material'
@@ -8,8 +9,7 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries'
 import { SearchResult } from 'src/generated/brezavta/requests'
-import { getFavourites } from 'src/lib/pois'
-
+import { getFavourites, getRecents } from 'src/lib/pois'
 export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void }) => {
     const { map } = useContext(MapRenderContext)
 
@@ -33,16 +33,7 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
     const [results, setResults] = useState<Result[]>([])
 
     useEffect(() => {
-        const newResults = (data || []).map((result, i) => {
-            return {
-                id: i.toString(),
-                icon: iconForResult(result),
-                title: result.label,
-                subtitle: result.description,
-                location: { latitude: result.lat, longitude: result.lon },
-                disabled: false,
-            }
-        })
+        const newResults = (data || []).map(resultFromSearchResult)
         setResults(newResults)
     }, [data])
 
@@ -51,8 +42,7 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
         debouncedSearch(event.target.value)
     }
 
-    // TODO: recent searches
-    const recents: POI[] = []
+    const recents = getRecents()
     const favourites = getFavourites()
 
     return (
@@ -76,24 +66,51 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
                 return <SearchItem key={result.id} result={result} onSelect={onSelect} />
             })}
 
+            {(!query) && (
+                <SearchItemRow
+                    icon={<MyLocationIcon />}
+                    key="my-location"
+                    title={t('My location')}
+                    onClick={() => {
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                const result = {
+                                    id: 'my-location',
+                                    location: {
+                                        latitude: position.coords.latitude,
+                                        longitude: position.coords.longitude,
+                                    },
+                                    title: t('My location'),
+                                } as Result
+                                onSelect(result)
+                            },
+                            (error) => {
+                                // TODO: real error handling
+                                alert('Could not get location')
+                            },
+                        )
+                    }}
+                />
+            )}
+
             {(!query && favourites.length != 0) && (
                 <>
                     <ListSubheader>
                         Favourites
                     </ListSubheader>
-                    {results.map((result) => {
-                        return <SearchItem key={result.id} result={result} onSelect={onSelect} />
+                    {favourites.map((poi) => {
+                        return <SearchItem key={poi.id} result={poi} onSelect={onSelect} />
                     })}
                 </>
             )}
 
-            {(!query && recents.length != 0) && (
+            {!query && (
                 <>
                     <ListSubheader>
-                        Recent searches
+                        {t('Recent searches')}
                     </ListSubheader>
-                    {recents.map((recent) => {
-                        return <SearchItem key={result.id} result={recent} onSelect={onSelect} />
+                    {recents.map((result) => {
+                        return <SearchItem key={result.id} result={result} onSelect={onSelect} />
                     })}
                 </>
             )}
@@ -103,23 +120,42 @@ export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void 
 
 export interface Result {
     id: string
-    icon: React.ReactNode
     title: string
-    subtitle: any
+    subtitle?: string | null
     location: { latitude: number | null, longitude: number | null } | null
-    disabled: boolean | null
+    type: string
+}
+
+function resultFromSearchResult(searchResult: SearchResult): Result {
+    return {
+        id: searchResult.otp_code + '',
+        title: searchResult.label,
+        subtitle: searchResult.description,
+        location: { latitude: searchResult.lat, longitude: searchResult.lon },
+        type: searchResult.type,
+    }
 }
 
 function SearchItem({ result, onSelect }: { result: Result, onSelect: (result: Result) => void }) {
     return (
-        <ListItemButton
+        <SearchItemRow
+            icon={iconForResult(result)}
             key={result.id}
-            sx={{
-            // if disabled, make it black and white
-                filter: result.disabled ? 'grayscale(100%)' : 'none',
-                opacity: result.disabled ? 0.5 : 1,
+            title={result.title}
+            subtitle={result.subtitle}
+            onClick={() => {
+                updateRecent(result)
+                onSelect(result)
             }}
-            onClick={() => onSelect(result)}
+        />
+    )
+}
+
+function SearchItemRow({ key, icon, title, subtitle, onClick }) {
+    return (
+        <ListItemButton
+            key={key}
+            onClick={onClick}
         >
             <Box
                 display="flex"
@@ -135,11 +171,11 @@ function SearchItem({ result, onSelect }: { result: Result, onSelect: (result: R
                     marginRight={1}
                     sx={{ color: 'primary.main' }}
                 >
-                    {result.icon}
+                    {icon}
                 </Box>
                 <Box>
-                    <Typography variant="body1">{result.title}</Typography>
-                    <Typography variant="body2" color="textSecondary">{result.subtitle}</Typography>
+                    <Typography variant="body1">{title}</Typography>
+                    <Typography variant="body2" color="textSecondary">{subtitle}</Typography>
                 </Box>
                 <Box sx={{ marginLeft: 'auto' }}>
                     <NavigateNextIcon sx={{ color: 'primary.main' }} />
@@ -149,7 +185,7 @@ function SearchItem({ result, onSelect }: { result: Result, onSelect: (result: R
     )
 }
 
-function iconForResult(result: SearchResult) {
+function iconForResult(result: Result) {
     switch (result.type) {
         case 'geocode':
             return <MapIcon />
@@ -158,4 +194,20 @@ function iconForResult(result: SearchResult) {
         default:
             return <PlaceIcon />
     }
+}
+
+export function getRecents(): Result[] {
+    const storedResults = localStorage.getItem('recents') || '[]'
+    return JSON.parse(storedResults)
+}
+
+export function updateRecent(result: Result): Result[] {
+    const recents = getRecents()
+    const index = recents.findIndex((r) => r.title == result.title)
+    if (index > -1) {
+        recents.splice(index, 1)
+    }
+    recents.unshift(result)
+    localStorage.setItem('recents', JSON.stringify(recents.slice(0, 10)))
+    return recents.slice(0, 10)
 }
