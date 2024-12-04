@@ -1,5 +1,12 @@
 # README for developers
 
+## Stack
+
+**Frontend framework:** React   
+**Application framework:** Vite.js   
+**Map engine:** Maplibre GL JS   
+**Mobile app packaging:** Capacitor JS   
+
 ## Getting started
 
 Before building the app, some assets need to be generated:
