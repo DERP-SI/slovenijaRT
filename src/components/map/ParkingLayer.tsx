@@ -30,7 +30,6 @@ const ParkingLayer: React.FC = () => {
 
         // Update the data
         const parkings = parkingsData || []
-        console.debug(parkings, parkings.map)
         source.setData({
             type: 'FeatureCollection',
             features: parkings.map(x => ({

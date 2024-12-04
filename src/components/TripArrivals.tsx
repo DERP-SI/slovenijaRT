@@ -1,6 +1,6 @@
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord'
 import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
-import { Box, ListItemButton } from '@mui/material'
+import { Box, ListItemButton, useTheme } from '@mui/material'
 import List from '@mui/material/List'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
@@ -37,6 +37,7 @@ const BusStop = ({
     const [timeFormat, setTimeFormat] = useState<FormatType>('relative') // State to manage time format
     const navigate = useNavigate()
     const { t } = useTranslation()
+    const theme = useTheme()
 
     const clickHandler = (stop_id) => {
     // console.log(stop_id);
@@ -100,14 +101,14 @@ const BusStop = ({
                     primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.3 : 1 }}>{stop.name}</Typography>}
                 />
                 <ListItemText
-                    sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? 'green' : 'black' }}
+                    sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? theme.palette.success.main : theme.palette.text.primary }}
                     primary={(
                         <>
                             {realtimeStatus === 'CANCELED' && (
                                 <ErrorOutlineIcon sx={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />
                             )}
                             {realtimeStatus === 'UPDATED' && (
-                                <SensorsIcon sx={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite', color: 'green' }} />
+                                <SensorsIcon sx={{ marginRight: '5px', fontSize: '1rem', animation: 'blink 2s linear infinite', color: theme.palette.success.main }} />
                             )}
                             {realtimeStatus !== 'CANCELED' && realtimeStatus !== 'UPDATED' && (
                                 <DepartureBoardIcon sx={{ marginRight: '5px', fontSize: '1rem' }} />

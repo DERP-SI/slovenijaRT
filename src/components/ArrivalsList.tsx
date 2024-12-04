@@ -2,7 +2,7 @@ import BusAlertIcon from '@mui/icons-material/BusAlert'
 import DepartureBoardIcon from '@mui/icons-material/DepartureBoard'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import SensorsIcon from '@mui/icons-material/Sensors'
-import { List, ListItem, ListItemButton, ListItemText, Stack } from '@mui/material'
+import { List, ListItem, ListItemButton, ListItemText, Stack, useTheme } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Arrival } from 'src/generated/brezavta/requests'
@@ -11,6 +11,8 @@ import { LineChip } from './LineChip'
 const ArrivalsList = ({ arrivals, formatTime, getNextTime }: { arrivals: Arrival[], formatTime: Function, getNextTime: Function }) => {
     const navigate = useNavigate()
     const { t } = useTranslation()
+    const theme = useTheme()
+
 
     const clickHandler = (tripId) => {
         navigate({
@@ -70,7 +72,7 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime }: { arrivals: Arrival
                                     secondary={getNextTime(arrival, arrivals, index, 'relative', t)}
                                     sx={{
                                         textAlign: 'right', // Ensures text alignment to the right
-                                        color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : 'black',
+                                        color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : theme.palette.text.primary,
                                         minWidth: '8rem', // Maintain the minimum width for consistent alignment
                                     }}
                                 />

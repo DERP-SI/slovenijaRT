@@ -9,8 +9,10 @@ import { App as capacitorApp } from '@capacitor/app'
 import './App.css'
 
 import Box from '@mui/material/Box'
+import { useLocalStorage } from '@uidotdev/usehooks'
 import { t } from 'i18next'
 import AutomaticSheet from './components/sheet/AutomaticSheet'
+import i18n from './i18n'
 import { setupCapacitorNavigation } from './lib/capacitorStuff'
 import { routeTree } from './routeTree.gen'
 
@@ -47,6 +49,12 @@ const App: React.FC = () => {
         setupCapacitorNavigation(capacitorApp, router)
     // loadCapacitorGeolocation();
     }, [])
+
+    const [language, _] = useLocalStorage('userLanguage', 'sl')
+
+    useEffect(() => {
+        i18n.changeLanguage(language)
+    }, [language])
 
     return (
         <>

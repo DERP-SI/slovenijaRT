@@ -1,4 +1,4 @@
-import { Box, Chip, CircularProgress, List, ListItem, OutlinedInput, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, CircularProgress, List, ListItem, OutlinedInput, Stack, ToggleButton, ToggleButtonGroup, Typography, useTheme } from '@mui/material'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { DateTime } from 'luxon'
 import { useContext, useEffect, useState } from 'react'
@@ -20,6 +20,8 @@ function Stop() {
     const navigate = useNavigate()
     const { stopId } = Route.useParams()
     const { t } = useTranslation()
+    const theme = useTheme()
+
     const { map, mapRef } = useContext(MapRenderContext)
 
     const [tab, setTab] = useState('arrivals')
@@ -145,7 +147,7 @@ function Stop() {
                                                         key={index}
                                                         variant="outlined"
                                                         label={<span style={{ animation: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'blink 2s linear infinite' : 'none' }}>{formatTime(stop_time.departure_time, stop_time.departure_time, 'absolute', t)}</span>}
-                                                        sx={{ opacity: isPassed(stop_time.departure_time) ? 0.5 : 1, color: stop_time.realtime && !isPassed(stop_time.departure_time) ? 'green' : 'black', margin: '.125rem' }}
+                                                        sx={{ opacity: isPassed(stop_time.departure_time) ? 0.5 : 1, color: stop_time.realtime && !isPassed(stop_time.departure_time) ? theme.palette.success.main : theme.palette.text.primary, margin: '.125rem' }}
                                                         onClick={() => {
                                                             navigate({
                                                                 to: `/trip/${stop_time.trip_id}`,

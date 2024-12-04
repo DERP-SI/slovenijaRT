@@ -1,10 +1,11 @@
-import { Box } from '@mui/material'
+import { Box, useTheme } from '@mui/material'
 import { ReactNode } from '@tanstack/react-router'
 import { useContext, useEffect, useRef } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 
 const SideSheet = ({ children }: { children: ReactNode }) => {
     const bottomSheetRef = useRef()
+    const theme = useTheme()
 
     const { map, mapRef } = useContext(MapRenderContext)
 
@@ -23,7 +24,7 @@ const SideSheet = ({ children }: { children: ReactNode }) => {
                 bottom: 56, // Offset for bottom nav height
                 width: '400px',
                 height: 'calc(100% - 56px)',
-                background: 'white',
+                background: theme.palette.background.default,
                 zIndex: 3,
                 display: 'flex',
                 flexDirection: 'column',

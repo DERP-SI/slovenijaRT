@@ -161,7 +161,7 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
                 <Typography variant="body1" sx={{ textWrap: 'wrap' }}>
                     {leg.trip.route_long_name}
                     {' '}
-                    {leg.realtime ? <SensorsIcon style={{ color: 'green', animation: 'blink 2s linear infinite' }} /> : <></>}
+                    {leg.realtime ? <SensorsIcon style={{ color: theme.palette.success.main, animation: 'blink 2s linear infinite' }} /> : <></>}
                 </Typography>
             </>
         )
@@ -273,6 +273,7 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
 }
 
 const ItineraryCircle = ({ color, size, style }) => {
+    const theme = useTheme()
     size = size || 32
 
     return (
@@ -284,7 +285,7 @@ const ItineraryCircle = ({ color, size, style }) => {
             borderStyle: 'solid',
             borderWidth: size / 4,
             borderColor: color,
-            backgroundColor: 'white',
+            backgroundColor: theme.palette.background.default,
             ...style,
         }}
         />

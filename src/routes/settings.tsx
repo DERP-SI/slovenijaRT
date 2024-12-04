@@ -1,86 +1,96 @@
+import FavoriteIcon from '@mui/icons-material/Favorite'
 import LayersIcon from '@mui/icons-material/Layers'
-import LocationCityIcon from '@mui/icons-material/LocationCity'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import TranslateIcon from '@mui/icons-material/Translate'
-import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material'
+import { Box, ListItemButton, Select, Typography, useColorScheme } from '@mui/material'
+import MenuItem from '@mui/material/MenuItem'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useLocalStorage } from '@uidotdev/usehooks'
 import { useTranslation } from 'react-i18next'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
-
+import SheetHeader from 'src/components/sheet/SheetHeader'
 export const Route = createFileRoute('/settings')({
     component: Settings,
 })
 
 function Settings() {
     const navigate = useNavigate()
-    const { t, i18n } = useTranslation()
-    const [language, setLanguage] = useState('sl')
-    const [poiLength, setPoiLength] = useState(0)
+    const { t } = useTranslation()
+    const [language, setLanguage] = useLocalStorage('userLanguage')
 
-    const toggleLanguage = () => {
-        const newLanguage = language === 'sl' ? 'en' : 'sl'
-        setLanguage(newLanguage)
-        i18n.changeLanguage(newLanguage)
-        localStorage.setItem('language', newLanguage)
-    }
-
-    const handleResetPois = () => {
-        localStorage.removeItem('pois')
-        setPoiLength(0)
-    }
-
-    useEffect(() => {
-        setLanguage(i18n.language)
-        setPoiLength(localStorage.getItem('pois') ? parseInt(JSON.parse(localStorage.getItem('pois') as string).length) : 0)
-    }, [])
-
+    const { mode, setMode } = useColorScheme()
     return (
         <AutomaticSheet>
             <title>{t('Settings')}</title>
-            <Box sx={{ padding: 2 }}>
-                <List disablePadding>
-                    <ListItem>
-                        <ListItemText primary={<Typography>{t(import.meta.env.VITE_APP_NAME)}</Typography>} />
-                    </ListItem>
-                    <Divider />
-                    <ListItem>
-                        <Typography variant="h6">{t('Settings')}</Typography>
-                    </ListItem>
-                    <ListItemButton onClick={() => navigate({ to: '/filter' })}>
-                        <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
-                            <LayersIcon sx={{ marginRight: 1, color: 'primary.main' }} />
-                            <Box>
-                                <Typography variant="body1">{t('Filters')}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t('Visible modes of transport on map')}</Typography>
-                            </Box>
-                            <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
-                        </Box>
-                    </ListItemButton>
-                    <ListItem>
-                        <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
-                            <LocationCityIcon sx={{ marginRight: 1, color: 'primary.main' }} />
-                            <Box>
-                                <Typography variant="body1">{poiLength}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t('No. of POIs')}</Typography>
-                            </Box>
-                            <Button variant="contained" onClick={handleResetPois} sx={{ marginLeft: 'auto', minWidth: 120 }}>{t('Reset POIs')}</Button>
-                        </Box>
-                    </ListItem>
-                    <ListItem>
-                        <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', borderBottom: '1px solid #f0f0f0' }}>
-                            <TranslateIcon sx={{ marginRight: 1, color: 'primary.main' }} />
-                            <Box>
-                                <Typography variant="body1">{t('Language')}</Typography>
-                                <Typography variant="body2" color="textSecondary">{t('Selected language')}</Typography>
-                            </Box>
-                            <Button variant="contained" onClick={toggleLanguage} sx={{ marginLeft: 'auto', minWidth: 120 }}>
-                                {language === 'sl' ? 'English' : 'Slovenščina'}
-                            </Button>
-                        </Box>
-                    </ListItem>
-                </List>
+            <SheetHeader heading={t('Settings')} share={false} />
+            <Box>
+
+                <ListItemButton onClick={() => navigate({ to: '/filter' })}>
+                    <LayersIcon sx={{ marginRight: 1, color: 'primary.main' }} />
+                    <Box>
+                        <Typography variant="body1" color="textprimary">{t('Filters')}</Typography>
+                        <Typography variant="body2" color="textSecondary">{t('Visible modes of transport on map')}</Typography>
+                    </Box>
+                    <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
+                </ListItemButton>
+
+                <ListItemButton onClick={() => navigate({ to: '/pois' })} disabled>
+                    <FavoriteIcon sx={{ marginRight: 1, color: 'primary.main' }} />
+                    <Box>
+                        <Typography variant="body1" color="textprimary">{t('Favourites')}</Typography>
+                        <Typography variant="body2" color="textSecondary">{t('See and delete your favourite locationss')}</Typography>
+                    </Box>
+                    <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
+                </ListItemButton>
+
+                <SettingsItem
+                    name={t('Language')}
+                    icon={<TranslateIcon sx={{ color: 'primary.main' }} />}
+                    control={(
+                        <Select
+                            size="small"
+                            value={language}
+                            onChange={(event) => {
+                                setLanguage(event.target.value)
+                            }}
+                        >
+                            <MenuItem value="en">English</MenuItem>
+                            <MenuItem value="sl">Slovenščina</MenuItem>
+                        </Select>
+                    )}
+                />
+                <SettingsItem
+                    name={t('Theme')}
+                    icon={<LayersIcon sx={{ color: 'primary.main' }} />}
+                    control={(
+                        <Select
+                            size="small"
+                            value={mode}
+                            onChange={(event) => {
+                                setMode(event.target.value as 'system' | 'light' | 'dark')
+                            }}
+                        >
+                            <MenuItem value="system">{t('theme_system')}</MenuItem>
+                            <MenuItem value="light">{t('theme_light')}</MenuItem>
+                            <MenuItem value="dark">{t('theme_dark')}</MenuItem>
+                        </Select>
+                    )}
+                />
             </Box>
         </AutomaticSheet>
+    )
+}
+
+
+const SettingsItem = ({ name, icon, description, control }) => {
+    return (
+        <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', p: 2 }}>
+            {icon}
+            <Box sx={{ flex: 1, p: 1 }}>
+                <Typography variant="body1">{name}</Typography>
+                <Typography variant="body2" color="textSecondary">{description}</Typography>
+            </Box>
+            {control}
+        </Box>
     )
 }

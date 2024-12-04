@@ -1,5 +1,4 @@
-import { useTheme } from '@emotion/react'
-import { Box } from '@mui/material'
+import { Box, useTheme } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
@@ -134,7 +133,7 @@ const BottomSheetPadded = ({ children }) => {
                 bottom: 56, // Offset for bottom nav height
                 width: '100%',
                 height: 'calc(' + height + '%)',
-                background: 'white',
+                background: theme.palette.background.default,
                 zIndex: 3,
                 display: 'flex',
                 flexDirection: 'column',

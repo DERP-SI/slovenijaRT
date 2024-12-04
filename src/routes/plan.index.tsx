@@ -173,9 +173,9 @@ function Plan() {
 
                 <Typography variant="h6">{t('Where to?')}</Typography>
 
-                <TextField
+                <TextField 
                     label={(
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', color: (origin.latitude !== null ? 'primary.main' : 'secondary.main') }}>
                             <LocationOnIcon />
                             {origin.name}
                         </div>
@@ -187,7 +187,7 @@ function Plan() {
 
                 <TextField
                     label={(
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', color: (destination.latitude !== null ? 'primary.main' : 'secondary.main') }}>
                             <LocationOnIcon />
                             {destination.name}
                         </div>
@@ -206,7 +206,16 @@ function Plan() {
                         }}
                         modes={modes}
                     />
-                    <Button variant="contained" size="large" endIcon={<ChevronRightIcon />} disableElevation onClick={doPlan}>{t('Go')}</Button>
+                    <Button
+                        variant="contained"
+                        size="large"
+                        endIcon={<ChevronRightIcon />}
+                        onClick={doPlan}
+                        disableElevation
+                        disabled={origin.latitude == null || destination.latitude == null}
+                    >
+                        {t('Go')}
+                    </Button>
 
                 </Stack>
 
@@ -262,7 +271,6 @@ function Plan() {
 }
 function loadFavourites() {
     const pois = JSON.parse(localStorage.getItem('pois')!)
-    console.log('pois', pois)
     // iterate over the pois and fix the icons
     pois.forEach((poi: Poi) => {
         switch (poi.icon) {

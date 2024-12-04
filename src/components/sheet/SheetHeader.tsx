@@ -6,8 +6,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shareCurrentUrl, isShareSupported as shouldShowShare } from 'src/lib/shareUtil'
 
-const SheetHeader = ({ children, heading, image, menuItems }: { children?, heading, image?, menuItems? }) => {
-    const menu = makeMenu(menuItems || [])
+const SheetHeader = ({ children, heading, image, menuItems, share }: { children?, heading, image?, menuItems?, share?: boolean }) => {
+    const menu = makeMenu(menuItems || [], share)
 
     return (
         <>
@@ -24,8 +24,9 @@ const SheetHeader = ({ children, heading, image, menuItems }: { children?, headi
     )
 }
 
-function makeMenu(menuItems: MenuItem[]) {
+function makeMenu(menuItems: MenuItem[], share?) {
     const { t } = useTranslation()
+    if (share === undefined) share = true
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -37,7 +38,7 @@ function makeMenu(menuItems: MenuItem[]) {
     }
 
     // Add "share this" menu item for app and PWA where URL bar is not available
-    if (shouldShowShare())
+    if (shouldShowShare() && share)
         menuItems = [(
             <MenuItem key="share" onClick={shareCurrentUrl}>
                 {t('Share link')}

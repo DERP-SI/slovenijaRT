@@ -1,6 +1,9 @@
+import { useTheme } from '@emotion/react'
 import { ReactNode } from '@tanstack/react-router'
 
 export function Page({ children }: { children: ReactNode }) {
+    const theme = useTheme()
+
     return (
         <div
             style={{
@@ -10,8 +13,7 @@ export function Page({ children }: { children: ReactNode }) {
                 top: 0,
                 left: 0,
                 overflow: 'auto',
-                backgroundColor: 'white',
-
+                background: theme.palette.background.default,
             }}
         >
             {children}
