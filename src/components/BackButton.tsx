@@ -13,9 +13,8 @@ const BackButton = () => {
         window.history.back()
     }
 
-    const isNotRootPath = window.location.pathname !== '/'
-
-    if (!isIOS() || !isNotRootPath) {
+    // Only render on iOS devices
+    if (!isIOS()) {
         return null
     }
 

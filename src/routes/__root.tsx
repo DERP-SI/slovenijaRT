@@ -23,7 +23,7 @@ const Root = () => {
         <ThemeProvider theme={theme}>
             <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <div style={{ flex: 1 }} id="app-inner">
-                    {/* Hacky way to make Appler users happy */}
+                    {/* Hacky way to make Apple users happy */}
                     <BackButton />
 
                     <Map />

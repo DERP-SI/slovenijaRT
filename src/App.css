@@ -1,6 +1,6 @@
 html, body {
   /* Prevent pull-to-refresh */
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   height: 100%;
   margin: 0;
 }
