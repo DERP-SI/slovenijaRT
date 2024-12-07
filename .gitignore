@@ -39,3 +39,6 @@ android/**/splash.png
 android/**/ic_launcher*
 ios/**/AppIcon*
 ios/**/Splash*
+
+# Sentry Config File
+.env.sentry-build-plugin
