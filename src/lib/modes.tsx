@@ -31,7 +31,7 @@ export function getForegroundColorForMode(leg: Leg) {
     }
 }
 
-export function getIconForMode(leg, sx) {
+export function getIconForMode(leg, sx = undefined) {
     switch (leg.mode) {
         case 'WALK':
             return <DirectionsWalkIcon sx={sx} />

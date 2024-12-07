@@ -9,7 +9,7 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 import { useSearchGeocodingSearchGet } from 'src/generated/brezavta/queries'
 import { SearchResult } from 'src/generated/brezavta/requests'
-import { getFavourites, getRecents } from 'src/lib/pois'
+import { getFavourites } from 'src/lib/pois'
 export const SearchSelect = ({ onSelect }: { onSelect: (result: Result) => void }) => {
     const { map } = useContext(MapRenderContext)
 

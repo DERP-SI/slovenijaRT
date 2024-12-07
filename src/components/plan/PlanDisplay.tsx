@@ -36,9 +36,7 @@ function PlanItinerary({ index, leg, planLength, legCount }: { index: number, le
 
     const backgroundColor = getColorForMode(leg)
     const textColor = getForegroundColorForMode(leg) || fontColorContrast(backgroundColor)
-    const icon = getIconForMode(leg, {
-
-    })
+    const icon = getIconForMode(leg)
 
     if (leg.mode === 'WALK') {
         text = toMinutes(leg.end_time - leg.start_time)

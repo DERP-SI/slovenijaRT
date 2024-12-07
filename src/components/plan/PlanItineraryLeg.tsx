@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography } from '@mui/material'
+import { Box, Link, Stack, Typography, useTheme } from '@mui/material'
 import { DateTime } from 'luxon'
 import { ReactNode, useRef } from 'react'
 
@@ -22,10 +22,10 @@ import { formatMillisTime } from 'src/lib/util'
  * One leg in the itinerary view (consists of 3 rows - starting stop, inner details, ending stop)
  */
 function ItineraryLeg({ type, leg, nextLeg, previousLeg, isFirst, isLast }: { type: string, leg: Leg, nextLeg?: Leg, previousLeg?: Leg, isFirst?: boolean, isLast?: boolean }) {
-    const color = getColorForMode(leg);
-    const circleColor = (previousLeg && previousLeg.mode !== leg.mode && leg.mode === 'WALK') 
-        ? getColorForMode(previousLeg) 
-        : getColorForMode(leg);
+    const color = getColorForMode(leg)
+    const circleColor = (previousLeg && previousLeg.mode !== leg.mode && leg.mode === 'WALK')
+        ? getColorForMode(previousLeg)
+        : getColorForMode(leg)
     console.log(color, circleColor)
     // If the end of this leg is the same as the start of the next leg, we don't need to render it
     const lastMatchNext = leg?.to_point.arrival_time == nextLeg?.from_point?.departure_time && leg?.to_point.vertex_type == nextLeg?.from_point?.vertex_type
@@ -40,7 +40,7 @@ function ItineraryLeg({ type, leg, nextLeg, previousLeg, isFirst, isLast }: { ty
             </ItineraryRow>
             {
                 (!lastMatchNext) && (
-                    <ItineraryRow time={formatMillisTime(leg.to_point.departure_time)} color={'lightgrey'} circle={true} isLast={isLast} circleColor={isLast || (nextLeg && nextLeg.mode !== 'WALK' && leg.mode === 'WALK') ? 'lightgrey': circleColor}>
+                    <ItineraryRow time={formatMillisTime(leg.to_point.departure_time)} color="lightgrey" circle={true} isLast={isLast} circleColor={isLast || (nextLeg && nextLeg.mode !== 'WALK' && leg.mode === 'WALK') ? 'lightgrey' : circleColor}>
                         <ItineraryLegPoint leg={leg} point={leg.to_point} />
                     </ItineraryRow>
                 )
@@ -55,7 +55,7 @@ function ItineraryLeg({ type, leg, nextLeg, previousLeg, isFirst, isLast }: { ty
 const ItineraryRow = ({ time, color, circle, circleColor, isLast, children, isFirst }: { time?: string, color: string, circle: boolean, circleColor: string, isLast?: boolean, children: ReactNode, isFirst?: boolean }) => {
     return (
         <div style={{ display: 'flex' }}>
-            <div style={{ minWidth: '3rem', padding: '.5rem', textAlign: 'center' }}>
+            <div style={{ width: '3rem', padding: '.5rem', textAlign: 'center' }}>
                 <Typography variant="body2" sx={{ padding: 0, margin: 0}}>
                     {time}
                 </Typography>
@@ -66,13 +66,13 @@ const ItineraryRow = ({ time, color, circle, circleColor, isLast, children, isFi
                         position: 'absolute',
                         top: (isFirst && '50%') || (isLast && '-50%') || '0%',
                         left: '50%',
-                        transform: 'translate(-50%, 12px)',
+                        transform: 'translate(-50%, 6px)',
                         width: '8px',
                         bgcolor: color,
                         height: '100%',
                     }}
                 />
-                <ItineraryCircle color={circleColor} size={18} style={{ marginTop: '6px', position: 'relative', zIndex: 1, visibility: circle ? 'visible' : 'hidden' }} />
+                <ItineraryCircle color={circleColor} size={22} style={{ marginTop: '6px', position: 'relative', zIndex: 1, visibility: circle ? 'visible' : 'hidden' }} />
             </div>
 
             <div style={{ flex: 1, padding: '.5rem' }}>
@@ -161,7 +161,7 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
                 <Typography variant="body1" sx={{ textWrap: 'wrap' }}>
                     {leg.trip.route_long_name}
                     {' '}
-                    {leg.realtime ? <SensorsIcon style={{ color: theme.palette.success.main, animation: 'blink 2s linear infinite' }} /> : <></>}
+                    {leg.realtime ? <SensorsIcon sx={{ color: 'success.main', animation: 'blink 2s linear infinite' }} /> : <></>}
                 </Typography>
             </>
         )
@@ -198,7 +198,7 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
     }
     console.log(text, additionalText)
     return (
-        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' , borderBottom: '1px solid lightgrey'}}>
+        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden'}}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                 <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
                     <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
@@ -237,7 +237,7 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
                 <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }}>{`${intermediate_stops} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ width: '100%', padding: 0 }}>
-                <ul style={{ listStyleType: 'none', padding: 0, marginLeft: 'calc(-4rem - 10px - .5rem)' }}>
+                <ul style={{ listStyleType: 'none', padding: 0, marginLeft: 'calc(-62px - 6px)' }}>
                     {leg.intermediate_stops.map((stop, index) => (
                         <li key={index} style={{ paddingBottom: '.5rem' }}>
                             <Stack direction="row" spacing={4} alignItems="center">
@@ -247,7 +247,7 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
                                             {`${DateTime.fromMillis(stop.departure_time).setZone('Europe/Ljubljana').toFormat('HH:mm')}`}
                                         </Typography>
                                     </div>
-                                    <ItineraryCircle size={12} color={leg.trip.color} style={{ marginLeft: '20px' }} />
+                                    <ItineraryCircle size={14} color={leg.trip.color} style={{ marginLeft: '10px' }} />
                                 </div>
                                 <Link
                                     onClick={() => {
@@ -283,7 +283,7 @@ const ItineraryCircle = ({ color, size, style }) => {
             height: size,
             borderRadius: '50%',
             borderStyle: 'solid',
-            borderWidth: size / 4,
+            borderWidth: size / 5,
             borderColor: color,
             backgroundColor: theme.palette.background.default,
             ...style,
