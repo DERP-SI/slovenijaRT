@@ -103,8 +103,8 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
         features: stops.map((stop) => {
             // Explicitly define all properties to avoid undefined errors
             const { lat, lon, name, gtfs_id, type, background_color, icon_color } = stop
-            const adjustedLat = agency === 'CELEBUS' ? addRandomError(lat) : lat
-            const adjustedLon = agency === 'CELEBUS' ? addRandomError(lon) : lon
+            const adjustedLat = agency === 'CELEBUS' || agency === 'ARRIVAMP' ? addRandomError(lat) : lat
+            const adjustedLon = agency === 'CELEBUS' || agency === 'ARRIVAMP' ? addRandomError(lon) : lon
             return {
                 type: 'Feature',
                 geometry: {
@@ -135,7 +135,7 @@ const StopLayer = () => {
     useEffect(() => {
         if (!map || !map.current || !mapLoaded) return
 
-        const uniqueAgencyIDs = ['LPP', 'IJPP', 'MARPROM', 'CELEBUS']
+        const uniqueAgencyIDs = ['LPP', 'IJPP', 'MARPROM', 'CELEBUS', 'ARRIVAMP']
 
         for (const agency of uniqueAgencyIDs) {
             console.log('Setting data for agency:', agency)

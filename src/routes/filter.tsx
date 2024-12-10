@@ -66,6 +66,7 @@ function FilterComponent() {
                 { name: 'IJPP', id: 'IJPP' },
                 { name: 'Marprom', id: 'MARPROM' },
                 { name: 'Celebus', id: 'CELEBUS' },
+                { name: 'Arriva Mestni prometi', id: 'ARRIVAMP' },
             ],
         },
         {
