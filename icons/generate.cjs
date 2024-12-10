@@ -26,6 +26,7 @@ const COLORS = {
         lpp: "#006942",
         marprom: "#7F0000",
         ijpp: "#004E96",
+        arrivamp: '#24B7C7'
     },
     rail: {
         ijpp: "#19AEEE",
