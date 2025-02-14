@@ -46,6 +46,7 @@ function Plan() {
             date: datetime!.split('T')[0],
             time: datetime!.split('T')[1].substring(0, 5),
             page_cursor: page == 'null' ? '' : page,
+            type: type,
         },
     })
 

@@ -131,7 +131,7 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
         paddingRight: '3px',
         borderRadius: '5px',
         textWrap: 'no-wrap',
-        height: '1.5rem',
+        height: '1.75rem',
     }
 
     const typographyStyles = {
