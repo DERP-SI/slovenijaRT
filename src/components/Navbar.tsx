@@ -1,5 +1,6 @@
 import MenuIcon from '@mui/icons-material/Menu'
 import RouteIcon from '@mui/icons-material/Route'
+import SearchIcon from '@mui/icons-material/Search'
 import BottomNavigation from '@mui/material/BottomNavigation'
 import BottomNavigationAction from '@mui/material/BottomNavigationAction'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
@@ -39,6 +40,11 @@ const Navbar: React.FC = () => {
                 disabled
                 style={{ opacity: 0.5 }}
             /> */}
+            <BottomNavigationAction
+                label={t('Search')}
+                value="/search"
+                icon={<SearchIcon />}
+            />
             <BottomNavigationAction
                 label={t('Plan')}
                 value="/plan"

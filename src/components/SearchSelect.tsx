@@ -124,6 +124,7 @@ export interface Result {
     subtitle?: string | null
     location: { latitude: number | null, longitude: number | null } | null
     type: string
+    otp_code?: string
 }
 
 function resultFromSearchResult(searchResult: SearchResult): Result {

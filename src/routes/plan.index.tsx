@@ -122,6 +122,12 @@ function Plan() {
         })
     }
 
+    const openSearch = () => {
+        navigate({
+            to: '/search',
+        })
+    }
+
     useEffect(() => {
         console.debug(state?.location?.state)
         if (state?.location.state?.originData) {
@@ -265,6 +271,27 @@ function Plan() {
                         ))}
                     </Stack>
                 </Box>
+
+                <Divider sx={{ width: '100%' }} />
+
+
+                <Box sx={{ width: '100%', overflowX: 'auto' }}>
+                    <Stack direction="column" spacing={1}>
+                        <Typography variant="h6">{t('Search')}</Typography>
+                        <TextField
+                            label={
+                                <div style={{ display: 'flex', alignItems: 'center' }}>
+                                    <LocationOnIcon />
+                                    {t('Bus, train stops, micromobility stations, ...')}
+                                </div>
+                            }
+                            variant="outlined"
+                            onClick={() => openSearch()}
+                            fullWidth
+                        />
+                    </Stack>
+                </Box>
+
             </Stack>
         </AutomaticSheet>
     )
