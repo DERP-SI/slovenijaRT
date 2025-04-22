@@ -101,8 +101,8 @@ const MicromobilityLayer: React.FC = () => {
 
             if (source) continue
 
-            const circleLayerId = `micromobilities-circles-${network.toLowerCase()}`
-            const symbolLayerId = `micromobilities-symbol-${network.toLowerCase()}`
+            const iconLayerId = `micromobility-icon-${network.toLowerCase()}`
+            const detailLayerId = `micromobility-detail-${network.toLowerCase()}`
 
             // Add empty source for layer
             map!.current!.addSource(sourceId, {
@@ -115,7 +115,7 @@ const MicromobilityLayer: React.FC = () => {
 
             // Lower layer
             map!.current!.addLayer({
-                id: circleLayerId,
+                id: iconLayerId,
                 type: 'symbol',
                 source: sourceId,
                 maxzoom: DETAIL_MIN_ZOOM,
@@ -135,7 +135,7 @@ const MicromobilityLayer: React.FC = () => {
 
             // Upper layer
             map!.current!.addLayer({
-                id: symbolLayerId,
+                id: detailLayerId,
                 type: 'symbol',
                 source: sourceId,
                 minzoom: DETAIL_MIN_ZOOM,
@@ -169,9 +169,19 @@ const MicromobilityLayer: React.FC = () => {
                 },
             })
 
-            bindCursorPointer(map, symbolLayerId)
+            bindCursorPointer(map, detailLayerId)
 
-            map!.current!.on('click', symbolLayerId, (e) => {
+            map!.current!.on('click', detailLayerId, (e) => {
+                // If overlapping features were clicked, zoom in
+                if (e.features.length > 1) {
+                    console.log(e.features, e.features[0].geometry.coordinates)
+                    map!.current!.flyTo({
+                        center:  e.features[0].geometry.coordinates,
+                        zoom: map?.current!.getZoom() + 2,
+                    })
+                    return
+                }
+                // If it's just one feature, open it
                 const item = e.features![0].properties as Micromobility
                 // TODO: item.floating is non-standard, remove this when the backend is fixed
                 if (item.type == 'FLOATING' || item.floating == 1) return
