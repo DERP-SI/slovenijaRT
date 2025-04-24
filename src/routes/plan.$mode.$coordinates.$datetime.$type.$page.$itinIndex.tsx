@@ -1,12 +1,15 @@
-import { Box, CircularProgress } from '@mui/material'
+import { Box, CircularProgress, MenuItem } from '@mui/material'
 import List from '@mui/material/List'
 import { createFileRoute, useRouterState } from '@tanstack/react-router'
 import { useContext, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import ItineraryLeg from 'src/components/plan/PlanItineraryLeg'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
+import SheetHeader from 'src/components/sheet/SheetHeader'
 import { MapRenderContext } from 'src/contexts/MapRenderContext'
 import { useGetPlanPlanTransportModesFromLonLatToLonLatGet, useGetVehicleLocationsTripsTripIdVehiclesGet } from 'src/generated/brezavta/queries'
 import { Plan } from 'src/generated/brezavta/requests'
+import { addToCalendar, planToIcal } from 'src/lib/icalUtil'
 import { getColorForMode } from 'src/lib/modes'
 import { calculateBoundsForLegs, useLayerData } from 'src/lib/util'
 
@@ -17,6 +20,7 @@ export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$
 const VEHICLE_REFRECH_INTERVAL_MS = 15000
 
 function ShowPlanDetails() {
+    const { t } = useTranslation()
     const { mode, coordinates, datetime, page, itinIndex } = Route.useParams()
     const state = useRouterState()
     const { map, mapLoaded } = useContext(MapRenderContext)
@@ -130,6 +134,20 @@ function ShowPlanDetails() {
 
     return (
         <AutomaticSheet>
+            <SheetHeader
+                heading=""
+                menuItems={[
+                    <MenuItem
+                        onClick={() => {
+                            const ics = planToIcal(data)
+                            addToCalendar(ics)
+                        }}
+                        key="download_ical"
+                    >
+                        {t('Add to calendar')}
+                    </MenuItem>,
+                ]}
+            />
             <List sx={{ width: '100%', overflowX: 'hidden' }}>
                 {
                     data.legs.map((itinerary: any, index: number) => {
@@ -137,8 +155,14 @@ function ShowPlanDetails() {
                         const previousLeg = data.legs[index - 1]
                         return (
                             <div key={index}>
-                                <ItineraryLeg type={itinerary.type} leg={itinerary} nextLeg={nextLeg} previousLeg={previousLeg}
-                                isFirst={index === 0} isLast={index === data.legs.length - 1} />
+                                <ItineraryLeg
+                                    type={itinerary.type}
+                                    leg={itinerary}
+                                    nextLeg={nextLeg}
+                                    previousLeg={previousLeg}
+                                    isFirst={index === 0}
+                                    isLast={index === data.legs.length - 1}
+                                />
                             </div>
                         )
                     })

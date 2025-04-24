@@ -5,7 +5,7 @@ import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk'
 import ElectricScooterIcon from '@mui/icons-material/ElectricScooter'
 import TrainIcon from '@mui/icons-material/Train'
 import { Typography } from '@mui/material'
-import { Leg } from 'src/generated/brezavta/requests/types.gen'
+import { Leg, LegType } from 'src/generated/brezavta/requests/types.gen'
 
 export function getColorForMode(leg: Leg, type?: 'pill' | undefined) {
     switch (leg.mode) {
@@ -58,5 +58,27 @@ export function getIconForMode(leg, sx = undefined) {
                     {' '}
                 </Typography>
             )
+    }
+}
+
+export function getEmojiForMode(type: LegType) {
+    switch (type) {
+        case 'WALK':
+            return '🚶'
+        case 'BUS':
+            return '🚌'
+        case 'RAIL':
+            return '🚋'
+        case 'TRAM':
+            return '🚊'
+        case 'FUNICULAR':
+        case 'CABLE_CAR':
+            return '🚡'
+        case 'BICYCLE':
+            return '🚲'
+        case 'SCOOTER':
+            return '🛴'
+        case 'CAR':
+            return '🚗'
     }
 }

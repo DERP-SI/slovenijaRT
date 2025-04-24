@@ -183,7 +183,7 @@ export function formatMillisTime(time) {
 }
 
 export function decimalFormat(value: number) {
-    return value.toFixed(2).replace(".", ",")
+    return value.toFixed(2).replace('.', ',')
 }
 
 export function imgProxy(url: string, size: number = 128) {

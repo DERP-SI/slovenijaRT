@@ -17,6 +17,7 @@ import { Box, CircularProgress } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import PlanDisplay from 'src/components/plan/PlanDisplay'
+import SheetHeader from 'src/components/sheet/SheetHeader'
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
     component: () => <Plan />,
@@ -57,16 +58,6 @@ function Plan() {
         })
     }
 
-    if (!plans) {
-        return (
-            <AutomaticSheet>
-                <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
-                    <CircularProgress />
-                </Box>
-            </AutomaticSheet>
-        )
-    }
-
     const gotoPlanView = (plan: any, index: number) => {
         navigate({
             to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page + '/' + index,
@@ -76,102 +67,114 @@ function Plan() {
         })
     }
 
-    function renderPlans(plans) {
-        if (plans?.plans.length == 0) {
-            return (
-                <>
-                    {t('No plans found')}
-                </>
-            )
-        }
-        return plans?.plans.map((plan, index) => (
-            <>
-                <ListItemButton
-                    key={index}
-                    sx={{
-                        width: '100%',
-                        borderBottom: '1px solid #f0f0f0',
-                        flexDirection: 'column',
-                        alignItems: 'space-between',
-                    }}
-                    onClick={() => gotoPlanView(plan, index)}
-                >
-                    <ListItemText
-                        primary={(
-                            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                                <span>
-                                    {DateTime.fromMillis(plan.start_time, { zone: 'Europe/Ljubljana' }).toFormat('HH:mm') + ' - ' + DateTime.fromMillis(plan.end_time, { zone: 'Europe/Ljubljana' }).toFormat('HH:mm')}
-                                </span>
-                                <span style={{ float: 'right' }}>
-                                    <Chip
-                                        label={(
-                                            // TODO: translate & pluralize
-                                            <>
-                                                {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min' + ` - ${plan.legs.length} legs`}
-                                            </>
-                                        )}
-                                        variant="outlined"
-                                        size="small"
-                                    />
-                                </span>
-                            </div>
-                        )}
-                        sx={{ width: '100%' }}
-                    />
-                    <ListItemText
-                        sx={{ width: '100%' }}
-                        primary={
-                            <PlanDisplay plan={plan} />
-                        }
-                    />
-                </ListItemButton>
-            </>
-        ))
+    // Show spinner by default
+    let content = (
+        <Box sx={{ display: 'flex', height: window.innerHeight / 2, justifyContent: 'center', alignItems: 'center' }}>
+            <CircularProgress />
+        </Box>
+    )
+
+    // Show plans if available
+    if (plans) {
+        content = (
+            <List>
+                { // Previous page button
+                    plans.previous_page && (
+                        <NextPrevPageButton IconClass={ExpandLessIcon} text={t('Show earlier plans')} onClick={() => gotoPage(plans.previous_page!)} />
+                    )
+                }
+                { // The actual plan options
+                    renderPlans(plans, gotoPlanView)
+                }
+                { // Next page button
+                    plans.next_page && (
+                        <NextPrevPageButton IconClass={ExpandMoreIcon} text={t('Show later plans')} onClick={() => gotoPage(plans.next_page!)} />
+                    )
+                }
+            </List>
+        )
     }
 
     return (
         <AutomaticSheet>
-            <List>
-                <ListItemButton
-                    key="prev"
-                    sx={{ width: '100%', justifyContent: 'left', alignItems: 'left', display: 'flex', flexDirection: 'column', color: 'primary.main', borderBottom: '1px solid #f0f0f0' }}
-                    onClick={() => {
-                        gotoPage(plans.previous_page)
-                    }}
-                >
-                    <ListItemText
-                        primary={(
-                            <>
-                                <ExpandLessIcon />
-                                {t('Show earlier plans')}
-                            </>
-                        )}
-                    />
-                </ListItemButton>
-
-                {renderPlans(plans)}
-
-                {plans.next_page && (
-                    <ListItemButton
-                        key="next"
-                        sx={{ width: '100%', justifyContent: 'left', alignItems: 'left', display: 'flex', flexDirection: 'column', color: 'primary.main' }}
-                        onClick={() => {
-                            gotoPage(plans.next_page)
-                        }}
-                    >
-                        <ListItemText
-                            primary={(
-                                <>
-                                    <ExpandMoreIcon />
-                                    {t('Show later plans')}
-                                </>
-                            )}
-                        />
-                    </ListItemButton>
-                )}
-            </List>
+            <SheetHeader heading="Iskanje poti">
+                {type == 'DEPART' ? t('Departure') : t('Arrival')}
+                {': '}
+                {DateTime.fromISO(datetime).toFormat('d. M. yyyy H:m')}
+            </SheetHeader>
+            {content}
         </AutomaticSheet>
     )
+}
+
+function NextPrevPageButton({IconClass, text, onClick}) {
+    return (
+        <ListItemButton
+            key="next"
+            sx={{ width: '100%', justifyContent: 'left', alignItems: 'left', display: 'flex', flexDirection: 'column', color: 'primary.main' }}
+            onClick={onClick}
+        >
+            <ListItemText
+                primary={(
+                    <>
+                        <IconClass />
+                        {text}
+                    </>
+                )}
+            />
+        </ListItemButton>
+    )
+}
+
+function renderPlans(plans, onClick) {
+    if (plans?.plans.length == 0) {
+        return (
+            <>
+                {t('No plans found')}
+            </>
+        )
+    }
+    return plans?.plans.map((plan, index) => (
+        <ListItemButton
+            key={index}
+            sx={{
+                width: '100%',
+                borderBottom: '1px solid #f0f0f0',
+                flexDirection: 'column',
+                alignItems: 'space-between',
+            }}
+            onClick={() => onClick(plan, index)}
+        >
+            <ListItemText
+                primary={(
+                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>
+                            {DateTime.fromMillis(plan.start_time, { zone: 'Europe/Ljubljana' }).toFormat('HH:mm') + ' - ' + DateTime.fromMillis(plan.end_time, { zone: 'Europe/Ljubljana' }).toFormat('HH:mm')}
+                        </span>
+                        <span style={{ float: 'right' }}>
+                            <Chip
+                                label={(
+                                    // TODO: translate & pluralize
+                                    <>
+                                        {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min' + ` - ${plan.legs.length} legs`}
+                                    </>
+                                )}
+                                variant="outlined"
+                                size="small"
+                            />
+                        </span>
+                    </div>
+                )}
+                sx={{ width: '100%' }}
+            />
+            <ListItemText
+                sx={{ width: '100%' }}
+                primary={
+                    <PlanDisplay plan={plan} />
+                }
+            />
+        </ListItemButton>
+    ))
 }
 
 export default Plan
