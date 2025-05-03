@@ -66,9 +66,9 @@ export function getEmojiForMode(type: LegType) {
         case 'WALK':
             return '🚶'
         case 'BUS':
-            return '🚌'
+            return '🚍'
         case 'RAIL':
-            return '🚋'
+            return '🚆'
         case 'TRAM':
             return '🚊'
         case 'FUNICULAR':
