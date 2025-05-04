@@ -1,5 +1,5 @@
 import { TFunction } from 'i18next'
-import { DateTime } from 'luxon'
+import { DateTime, Duration } from 'luxon'
 import { DataDrivenPropertyValueSpecification, ExpressionSpecification, LngLatBounds } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
 import { Leg, LineStringModel } from 'src/generated/brezavta/requests/types.gen'
@@ -56,6 +56,22 @@ export function formatTime(seconds_arrival: number, seconds_departure: number, f
     }
 
     return `${Math.floor(timeUntilArrival / 60)} min`
+}
+
+/**
+ * Formats a duration in milliseconds into a human-readable string.
+ *
+ * @param duration_millis - The duration to format, in milliseconds.
+ * @returns A string representation of the duration.
+ *          For durations less than an hour, it returns the number of minutes followed by 'min'.
+ *          For durations of an hour or more, it returns hours and minutes in the format 'Xh Ymin'.
+ */
+export function formatDuration(duration_millis: number) {
+    const duration = Duration.fromMillis(duration_millis).rescale()
+    if (duration_millis < 60 * 60 * 1000)
+        return duration.toFormat('m') + 'min'
+    else
+        return duration.get('hours') + 'h ' + duration.get('minutes') + 'min'
 }
 
 export function getBoundsForPolyline(polyline: LineStringModel) {

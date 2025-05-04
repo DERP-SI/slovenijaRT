@@ -1,8 +1,6 @@
-import { createFileRoute, useRouterState } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { DateTime } from 'luxon'
-import { useContext } from 'react'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
-import { MapRenderContext } from 'src/contexts/MapRenderContext'
 
 import { useGetPlanPlanTransportModesFromLonLatToLonLatGet } from 'src/generated/brezavta/queries'
 
@@ -15,29 +13,23 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { Box, CircularProgress } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
+import { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import PlanDisplay from 'src/components/plan/PlanDisplay'
 import SheetHeader from 'src/components/sheet/SheetHeader'
+import { Leg, Plan, PlanWrapper } from 'src/generated/brezavta/requests'
+import { formatDuration } from 'src/lib/util'
 
 export const Route = createFileRoute('/plan/$mode/$coordinates/$datetime/$type/$page/')({
-    component: () => <Plan />,
+    component: () => <PlanRoute />,
 })
 
-function Plan() {
-    const { map, mapRef } = useContext(MapRenderContext)
+function PlanRoute() {
     const navigate = useNavigate()
-    const state = useRouterState()
     const { mode, coordinates, datetime, type, page } = Route.useParams()
-
-    // console.log('mode', mode);
-    // console.log('coordinates', coordinates);
-    // console.log('datetime', datetime);
-    // console.log('type', type);
-    // console.log('page', page);
-
     const { t } = useTranslation()
 
-    const { data: plans, refetch } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
+    const { data: plans } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
         path: {
             from_lon_lat: coordinates!.split(';')[0],
             to_lon_lat: coordinates!.split(';')[1],
@@ -54,11 +46,10 @@ function Plan() {
     const gotoPage = (page: string) => {
         navigate({
             to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page,
-
         })
     }
 
-    const gotoPlanView = (plan: any, index: number) => {
+    const gotoPlanView = (plan: Plan, index: number) => {
         navigate({
             to: '/plan/' + mode + '/' + coordinates + '/' + datetime + '/' + type + '/' + page + '/' + index,
             state: {
@@ -83,9 +74,8 @@ function Plan() {
                         <NextPrevPageButton IconClass={ExpandLessIcon} text={t('Show earlier plans')} onClick={() => gotoPage(plans.previous_page!)} />
                     )
                 }
-                { // The actual plan options
-                    renderPlans(plans, gotoPlanView)
-                }
+                {/* The actual plan options */}
+                <Plans plans={plans} onClick={gotoPlanView} />
                 { // Next page button
                     plans.next_page && (
                         <NextPrevPageButton IconClass={ExpandMoreIcon} text={t('Show later plans')} onClick={() => gotoPage(plans.next_page!)} />
@@ -107,7 +97,7 @@ function Plan() {
     )
 }
 
-function NextPrevPageButton({IconClass, text, onClick}) {
+function NextPrevPageButton({ IconClass, text, onClick }: { IconClass: React.FC, text: string, onClick: () => void }) {
     return (
         <ListItemButton
             key="next"
@@ -126,7 +116,8 @@ function NextPrevPageButton({IconClass, text, onClick}) {
     )
 }
 
-function renderPlans(plans, onClick) {
+function Plans({ plans, onClick }: { plans: PlanWrapper, onClick: (plan: Plan, index: number) => void }) {
+    const { t } = useTranslation()
     if (plans?.plans.length == 0) {
         return (
             <>
@@ -134,6 +125,7 @@ function renderPlans(plans, onClick) {
             </>
         )
     }
+
     return plans?.plans.map((plan, index) => (
         <ListItemButton
             key={index}
@@ -153,12 +145,7 @@ function renderPlans(plans, onClick) {
                         </span>
                         <span style={{ float: 'right' }}>
                             <Chip
-                                label={(
-                                    // TODO: translate & pluralize
-                                    <>
-                                        {Math.ceil((plan.end_time - plan.start_time) / 60 / 1000) + ' min' + ` - ${plan.legs.length} legs`}
-                                    </>
-                                )}
+                                label={formatDuration(plan.end_time - plan.start_time) + ' ' + numTranfersText(t, plan.legs)}
                                 variant="outlined"
                                 size="small"
                             />
@@ -177,4 +164,11 @@ function renderPlans(plans, onClick) {
     ))
 }
 
-export default Plan
+function numTranfersText(t: TFunction, legs: Leg[]) {
+    const countTransfers = legs.filter(leg => leg.mode !== 'WALK').length - 1
+    if (countTransfers < 1)
+        return ''
+    return t('{{count}} transfers', { count: countTransfers })
+}
+
+export default PlanRoute

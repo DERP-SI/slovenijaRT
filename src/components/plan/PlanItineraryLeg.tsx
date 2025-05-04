@@ -16,17 +16,17 @@ import SensorsIcon from '@mui/icons-material/Sensors'
 import fontColorContrast from 'font-color-contrast'
 import { Leg, Point } from 'src/generated/brezavta/requests/types.gen'
 import { getColorForMode, getForegroundColorForMode, getIconForMode } from 'src/lib/modes'
-import { formatMillisTime } from 'src/lib/util'
+import { formatDuration, formatMillisTime } from 'src/lib/util'
 
 /**
  * One leg in the itinerary view (consists of 3 rows - starting stop, inner details, ending stop)
  */
-function ItineraryLeg({ type, leg, nextLeg, previousLeg, isFirst, isLast }: { type: string, leg: Leg, nextLeg?: Leg, previousLeg?: Leg, isFirst?: boolean, isLast?: boolean }) {
+function ItineraryLeg({ leg, nextLeg, previousLeg, isFirst, isLast }: { leg: Leg, nextLeg?: Leg, previousLeg?: Leg, isFirst?: boolean, isLast?: boolean }) {
     const color = getColorForMode(leg)
     const circleColor = (previousLeg && previousLeg.mode !== leg.mode && leg.mode === 'WALK')
         ? getColorForMode(previousLeg)
         : getColorForMode(leg)
-    console.log(color, circleColor)
+
     // If the end of this leg is the same as the start of the next leg, we don't need to render it
     const lastMatchNext = leg?.to_point.arrival_time == nextLeg?.from_point?.departure_time && leg?.to_point.vertex_type == nextLeg?.from_point?.vertex_type
     return (
@@ -56,7 +56,7 @@ const ItineraryRow = ({ time, color, circle, circleColor, isLast, children, isFi
     return (
         <div style={{ display: 'flex' }}>
             <div style={{ width: '3rem', padding: '.5rem', textAlign: 'center' }}>
-                <Typography variant="body2" sx={{ padding: 0, margin: 0}}>
+                <Typography variant="body2" sx={{ padding: 0, margin: 0 }}>
                     {time}
                 </Typography>
             </div>
@@ -196,9 +196,9 @@ function ItineraryLegTripDetails({ leg, visible }: { leg: Leg, visible: boolean 
     else {
         text = endStartDiffToMinutes(leg.end_time, leg.start_time) + ' min'
     }
-    console.log(text, additionalText)
+
     return (
-        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden'}}>
+        <div style={{ width: '100%', visibility: visible ? 'visible' : 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                 <Stack direction="row" spacing={1} sx={{ textAlign: 'left', display: 'flex', alignItems: 'center', width: '100%' }}>
                     <Stack direction="row" spacing={1} sx={{ backgroundColor, color: textColor, ...commonStyles }}>
@@ -234,7 +234,7 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
     return (
         <Accordion sx={{ width: '100%', marginTop: '1rem', boxShadow: 'none' }} ref={accordionRef}>
             <AccordionSummary sx={{ width: '100%' }} expandIcon={leg.intermediate_stops.length > 0 ? <ExpandMoreIcon sx={{ color: 'primary.main' }} /> : null}>
-                <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }}>{`${intermediate_stops} (${endStartDiffToMinutes(leg.end_time, leg.start_time)} min)`}</Typography>
+                <Typography variant="body1" sx={{ textWrap: 'wrap', color: 'primary.main' }}>{`${intermediate_stops} (${formatDuration(leg.end_time - leg.start_time)})`}</Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ width: '100%', padding: 0 }}>
                 <ul style={{ listStyleType: 'none', padding: 0, marginLeft: 'calc(-62px - 6px)' }}>
@@ -296,14 +296,14 @@ function endStartDiffToMinutes(end, start) {
     return Math.ceil((end - start) / 60000)
 }
 
-function calculateLegLength(leg) {
+function calculateLegLength(leg: Leg) {
     // flatten the distances in the steps
     const steps = leg.steps
     let length = 0
-    steps.forEach((step) => {
+    steps?.forEach((step) => {
         length += step.distance
     })
-    return length < 1000 ? parseInt(length) + ' m' : (length / 1000).toFixed(1) + ' km'
+    return length < 1000 ? length + ' m' : (length / 1000).toFixed(1) + ' km'
 }
 
 export default ItineraryLeg
