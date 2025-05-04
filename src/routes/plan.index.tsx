@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { ReactElement, useEffect, useState } from 'react'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
 import LocationOnIcon from '@mui/icons-material/LocationOn'
@@ -27,11 +27,6 @@ import { useLocalStorage } from '@uidotdev/usehooks'
 import { DateTime } from 'luxon'
 import ModePicker, { OTPMode } from 'src/components/ModePicker'
 
-interface PlanProps {
-    mode: string
-    coordinates: string
-}
-
 interface ResultProps {
     latitude: number | null
     longitude: number | null
@@ -41,7 +36,7 @@ interface ResultProps {
 interface Poi {
     type: string
     name: string
-    icon: any
+    icon: ReactElement
     id: string
     data?: any
 }
@@ -84,7 +79,7 @@ function Plan() {
         isNow: true,
     })
 
-    const [modes, setModes] = useLocalStorage<string[]>('modes', ['TRANSIT'])
+    const [modes, setModes] = useLocalStorage<OTPMode[]>('modes', ['TRANSIT'])
 
     const [pois, setPois] = useState<Poi[]>([
         {
@@ -122,12 +117,6 @@ function Plan() {
         })
     }
 
-    const openSearch = () => {
-        navigate({
-            to: '/search',
-        })
-    }
-
     useEffect(() => {
         console.debug(state?.location?.state)
         if (state?.location.state?.originData) {
@@ -142,7 +131,7 @@ function Plan() {
         if (state?.location.state?.modes) {
             setModes(state.location.state.modes)
         }
-    }, [state])
+    }, [state, setModes])
 
     // try to load pois from local storage
     useEffect(() => {
@@ -156,7 +145,7 @@ function Plan() {
             })
             setPois(pois)
         }
-    }, [])
+    }, [setPois, t])
 
     const doPlan = () => {
         const points = [origin, destination]
@@ -179,7 +168,7 @@ function Plan() {
 
                 <Typography variant="h6">{t('Where to?')}</Typography>
 
-                <TextField 
+                <TextField
                     label={(
                         <div style={{ display: 'flex', alignItems: 'center', color: (origin.latitude !== null ? 'primary.main' : 'secondary.main') }}>
                             <LocationOnIcon />
@@ -247,10 +236,10 @@ function Plan() {
                                     else {
                                     // get current location of user
                                         navigator.geolocation.getCurrentPosition((position) => {
-                                            const coords = position.coords;
+                                            const coords = position.coords
 
                                             const points = [
-                                                { longitude: coords.longitude, latitude: coords.latitude }, {longitude: poi.data.lon, latitude: poi.data.lat},
+                                                { longitude: coords.longitude, latitude: coords.latitude }, { longitude: poi.data.lon, latitude: poi.data.lat },
                                             ]
                                             console.log('points', points, points.map(p => p.longitude + ',' + p.latitude).join(';'))
                                             navigate({
@@ -272,26 +261,6 @@ function Plan() {
                     </Stack>
                 </Box>
 
-                <Divider sx={{ width: '100%' }} />
-
-
-                <Box sx={{ width: '100%', overflowX: 'auto' }}>
-                    <Stack direction="column" spacing={1}>
-                        <Typography variant="h6">{t('Search')}</Typography>
-                        <TextField
-                            label={
-                                <div style={{ display: 'flex', alignItems: 'center' }}>
-                                    <LocationOnIcon />
-                                    {t('Bus, train stops, micromobility stations, ...')}
-                                </div>
-                            }
-                            variant="outlined"
-                            onClick={() => openSearch()}
-                            fullWidth
-                        />
-                    </Stack>
-                </Box>
-
             </Stack>
         </AutomaticSheet>
     )
@@ -299,7 +268,7 @@ function Plan() {
 function loadFavourites() {
     const pois = JSON.parse(localStorage.getItem('pois')!)
     // iterate over the pois and fix the icons
-    pois.forEach((poi: Poi) => {
+    pois.forEach((poi: { icon: string | ReactElement }) => {
         switch (poi.icon) {
             case 'home':
                 poi.icon = <HomeIcon />
@@ -321,5 +290,5 @@ function loadFavourites() {
                 break
         }
     })
-    return pois
+    return pois as Poi[]
 }

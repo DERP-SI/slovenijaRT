@@ -25,7 +25,7 @@ function ShowPlanDetails() {
     const state = useRouterState()
     const { map, mapLoaded } = useContext(MapRenderContext)
 
-    const [data, setData] = useState<Plan>(null)
+    const [data, setData] = useState<Plan>()
 
     const { data: planData } = useGetPlanPlanTransportModesFromLonLatToLonLatGet({
         path: {
@@ -44,11 +44,11 @@ function ShowPlanDetails() {
 
     const { data: vehicleData, refetch: vehicleRefetch } = useGetVehicleLocationsTripsTripIdVehiclesGet({
         path: { trip_id: tripIds },
-    })
+    }, undefined, { enabled: tripIds != '' })
 
     // Initialize the Plan from router state
     useEffect(() => {
-        if (!data && state.location.state?.plan!) {
+        if (!data && state.location.state?.plan) {
             setData(state.location.state.plan)
         }
     }, [state, data])
@@ -135,7 +135,7 @@ function ShowPlanDetails() {
     return (
         <AutomaticSheet>
             <SheetHeader
-                heading=""
+                heading={t('Trip details')}
                 menuItems={[
                     <MenuItem
                         onClick={() => {
@@ -150,13 +150,12 @@ function ShowPlanDetails() {
             />
             <List sx={{ width: '100%', overflowX: 'hidden' }}>
                 {
-                    data.legs.map((itinerary: any, index: number) => {
+                    data.legs.map((itinerary, index) => {
                         const nextLeg = data.legs[index + 1]
                         const previousLeg = data.legs[index - 1]
                         return (
                             <div key={index}>
                                 <ItineraryLeg
-                                    type={itinerary.type}
                                     leg={itinerary}
                                     nextLeg={nextLeg}
                                     previousLeg={previousLeg}

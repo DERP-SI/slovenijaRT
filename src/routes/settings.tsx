@@ -4,7 +4,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import TranslateIcon from '@mui/icons-material/Translate'
 import { Box, ListItemButton, Select, Typography, useColorScheme } from '@mui/material'
 import MenuItem from '@mui/material/MenuItem'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, ReactNode, useNavigate } from '@tanstack/react-router'
 import { useLocalStorage } from '@uidotdev/usehooks'
 import { useTranslation } from 'react-i18next'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
@@ -38,7 +38,7 @@ function Settings() {
                     <FavoriteIcon sx={{ marginRight: 1, color: 'primary.main' }} />
                     <Box>
                         <Typography variant="body1" color="textprimary">{t('Favourites')}</Typography>
-                        <Typography variant="body2" color="textSecondary">{t('See and delete your favourite locationss')}</Typography>
+                        <Typography variant="body2" color="textSecondary">{t('See and delete your favourite locations')}</Typography>
                     </Box>
                     <NavigateNextIcon sx={{ marginLeft: 'auto', color: 'primary.main' }} />
                 </ListItemButton>
@@ -81,8 +81,7 @@ function Settings() {
     )
 }
 
-
-const SettingsItem = ({ name, icon, description, control }) => {
+const SettingsItem = ({ name, icon, description, control }: { name: ReactNode, icon: ReactNode, description?: ReactNode, control: ReactNode }) => {
     return (
         <Box display="flex" flexDirection="row" alignItems="center" sx={{ width: '100%', height: '3rem', p: 2 }}>
             {icon}
