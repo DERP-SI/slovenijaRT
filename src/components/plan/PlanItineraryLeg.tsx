@@ -303,7 +303,7 @@ function calculateLegLength(leg: Leg) {
     steps?.forEach((step) => {
         length += step.distance
     })
-    return length < 1000 ? length + ' m' : (length / 1000).toFixed(1) + ' km'
+    return length < 1000 ? length.toFixed(0) + ' m' : (length / 1000).toFixed(1) + ' km'
 }
 
 export default ItineraryLeg
