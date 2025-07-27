@@ -72,14 +72,19 @@ function MicromobilityStop() {
                                 {item.model}
                                 <Stack direction="column" style={{ fontSize: '.8em' }}>
                                     <Stack direction="row" gap={1}>
-                                        <span>
-                                            {decimalFormat(item.price_per_km)}
-                                            &nbsp;€/km
-                                        </span>
-                                        <span>
-                                            {decimalFormat(item.price_per_min)}
-                                            &nbsp;€/min
-                                        </span>
+                                        {(item.price_per_km && (
+                                            <span>
+                                                {decimalFormat(item.price_per_km)}
+                                                &nbsp;€/km
+                                            </span>
+                                        ))}
+                                        {(item.price_per_min && (
+                                            <span>
+                                                {decimalFormat(item.price_per_min)}
+                                                &nbsp;€/min
+                                            </span>
+                                        ))}
+
                                         <span>
                                             {priceLine}
                                         </span>
@@ -101,7 +106,7 @@ function MicromobilityStop() {
                     )
                 })}
             </List>
-        </AutomaticSheet >
+        </AutomaticSheet>
     )
 }
 
