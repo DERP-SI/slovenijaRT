@@ -1,4 +1,4 @@
-import { useArgs } from '@storybook/preview-api'
+import { useArgs } from 'storybook/preview-api'
 
 import PlanTimePicker from 'src/components/PlanTimePicker'
 
