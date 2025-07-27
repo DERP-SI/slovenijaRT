@@ -105,7 +105,6 @@ function Plan() {
     const state = useRouterState()
 
     const openLocationPicker = (type: 'origin' | 'destination') => {
-    // console.log('gl', departureTime);
         navigate({
             to: `/plan/select/${type}`,
             state: {
@@ -118,7 +117,6 @@ function Plan() {
     }
 
     useEffect(() => {
-        console.debug(state?.location?.state)
         if (state?.location.state?.originData) {
             setOrigin(state.location.state.originData)
         }
@@ -127,9 +125,6 @@ function Plan() {
         }
         if (state?.location.state?.departureTime) {
             setPlanTime(state.location.state.departureTime)
-        }
-        if (state?.location.state?.modes) {
-            setModes(state.location.state.modes)
         }
     }, [state, setModes])
 
@@ -195,11 +190,8 @@ function Plan() {
                 <Stack direction="row" justifyContent="space-between">
 
                     <ModePicker
-                        onChange={(newModes) => {
-                            setModes(newModes)
-                            console.debug(modes, newModes)
-                        }}
-                        modes={modes}
+                        setValue={setModes}
+                        value={modes}
                     />
                     <Button
                         variant="contained"
@@ -241,7 +233,6 @@ function Plan() {
                                             const points = [
                                                 { longitude: coords.longitude, latitude: coords.latitude }, { longitude: poi.data.lon, latitude: poi.data.lat },
                                             ]
-                                            console.log('points', points, points.map(p => p.longitude + ',' + p.latitude).join(';'))
                                             navigate({
                                                 to: '/plan/$mode/$coordinates/$datetime/$type/$page',
                                                 params: {

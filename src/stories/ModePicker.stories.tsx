@@ -10,13 +10,9 @@ export const Default = {
     render: function Component(args) {
         const [, setArgs] = useArgs()
 
-        const onChange = (value) => {
-            setArgs({ modes: value })
-        }
-
-        return <ModePicker {...args} onChange={onChange} />
+        return <ModePicker value={args.value} setValue={value => setArgs({ value: value })} />
     },
     args: {
-        modes: ['TRANSIT'],
+        value: ['TRANSIT'],
     },
 }
