@@ -9,6 +9,12 @@
 
 ## Getting started
 
+As with most NodeJS projects, start by installing the dependencies:
+
+```sh
+npm install --include=dev
+```
+
 Before building the app, some assets need to be generated:
 
 ```sh
@@ -26,9 +32,43 @@ npm run generate:bindings:baapi
 npm run generate:assets:capacitor
 ```
 
+You can now run the development server with:
+
+```sh
+npm run dev
+```
+
 ## URL router
 
-We're using TanStack Router in file-based routing mode for handling URL routing. To create a new route, create a new file in the `src/routes/` directory according to the naming scheme
+We're using TanStack Router in file-based routing mode for handling URL routing. To create a new route, create a new file in the `src/routes/` directory according to the naming scheme.
+
+### Linking
+
+Moving between screens in the app should be done with links instead of click handlers wherever possible, as this improves accessibility and enables features such as open in new tab.
+
+You can turn any component into a link component and use it like this:
+
+```tsx
+import { Link } from '@tanstack/react-router'
+const LinkButton = createLink(Button);
+
+return (
+    <LinkButton
+        variant="contained"
+        size="large"
+        to='/plan/$mode/$coordinates/$datetime/$type/$page'
+        params={{
+            mode: ...,
+            coordinates: ...,
+            datetime: ...,
+            ...
+        }}
+    >
+        Button text
+    </LinkButton>
+)
+
+```
 
 ## Translations
 
@@ -37,7 +77,6 @@ Translations are handled using `i18next`. In React code, you can use a translati
 import { useTranslation } from 'react-i18next';
 
 const { t } = useTranslation();
-
 return <div>{t('hello_world')}</div>
 ```
 

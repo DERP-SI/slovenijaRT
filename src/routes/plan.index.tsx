@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { createFileRoute, createLink, Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { ReactElement, useEffect, useState } from 'react'
 import AutomaticSheet from 'src/components/sheet/AutomaticSheet'
 
@@ -53,6 +53,8 @@ declare module '@tanstack/react-router' {
         modes: OTPMode[]
     }
 }
+
+const LinkButton = createLink(Button);
 
 export const Route = createFileRoute('/plan/')({
     component: () => Plan(),
@@ -142,19 +144,6 @@ function Plan() {
         }
     }, [setPois, t])
 
-    const doPlan = () => {
-        const points = [origin, destination]
-        navigate({
-            to: '/plan/$mode/$coordinates/$datetime/$type/$page',
-            params: {
-                mode: modes.join(','),
-                coordinates: points.map(p => p.longitude + ',' + p.latitude).join(';'),
-                datetime: planTime.isNow ? DateTime.local({ zone: 'Europe/Ljubljana' }).toISO() : planTime.datetime.toISO(),
-                type: planTime.departureOrArrival,
-                page: 'null',
-            },
-        })
-    }
 
     return (
         <AutomaticSheet>
@@ -193,16 +182,24 @@ function Plan() {
                         setValue={setModes}
                         value={modes}
                     />
-                    <Button
+                    <LinkButton
                         variant="contained"
                         size="large"
                         endIcon={<ChevronRightIcon />}
-                        onClick={doPlan}
                         disableElevation
                         disabled={origin.latitude == null || destination.latitude == null}
+                        to='/plan/$mode/$coordinates/$datetime/$type/$page'
+                        params={{
+                            mode: modes.join(','),
+                            coordinates: [origin, destination].map(p => p.longitude + ',' + p.latitude).join(';'),
+                            datetime: planTime.isNow ? DateTime.local({ zone: 'Europe/Ljubljana' }).toISO() : planTime.datetime.toISO(),
+                            type: planTime.departureOrArrival,
+                            page: 'null',
+                        }}
                     >
                         {t('Go')}
-                    </Button>
+                    </LinkButton>
+
 
                 </Stack>
 
