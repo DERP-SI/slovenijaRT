@@ -44,6 +44,8 @@ const accepted_providers = [
     'scbikes_biciklanc',
     'scbikes_pors',
     'scbikes_kulu',
+
+    'micikel',
 ]
 
 const DETAIL_MIN_ZOOM = 14
