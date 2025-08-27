@@ -187,7 +187,7 @@ function Plan() {
                         size="large"
                         endIcon={<ChevronRightIcon />}
                         disableElevation
-                        disabled={origin.latitude == null || destination.latitude == null}
+                        disabled={origin.latitude == null || destination.latitude == null || modes.length === 0}
                         to='/plan/$mode/$coordinates/$datetime/$type/$page'
                         params={{
                             mode: modes.join(','),
