@@ -4,6 +4,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { client } from './generated/brezavta/requests/services.gen'
 import './i18n'
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+
 
 client.setConfig({
     baseUrl: import.meta.env.VITE_API_BASE_URL,

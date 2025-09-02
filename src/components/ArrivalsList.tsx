@@ -28,22 +28,24 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime }: { arrivals: Arrival
                             <ListItemButton key={index} onClick={() => clickHandler(arrival.trip_id)}>
                                 <ListItemText
                                     primary={(
-                                        <Stack direction="row" spacing={1}>
+                                        <div style={{flex:1}}>
                                             <LineChip
                                                 text={arrival.route_short_name}
                                                 textColor={arrival.route_color_text}
                                                 color={arrival.route_color_background}
+                                                extraStyles={{marginRight: '.5rem'}}
                                             />
                                             {arrival.alerts.length > 0
                                                 ? (
                                                         <BusAlertIcon style={{ color: 'orange', marginRight: '5px', fontSize: '1rem' }} />
                                                     )
                                                 : (
-                                                        <div style={{ width: '24px' }} />
+                                                        <span style={{ width: '24px' }} />
                                                     )}
-                                        </Stack>
+                                            {arrival.trip_headsign}
+                                        </div>
                                     )}
-                                    secondary={arrival.trip_headsign.toUpperCase() + (arrival.trip_id.includes('IJPP') ? ` | ${arrival.agency_name}` : '')}
+                                    secondary={(arrival.trip_id.includes('IJPP') ? ` ${arrival.agency_name}` : '')}
                                     style={{ textAlign: 'left' }}
                                 />
                                 <ListItemText
@@ -73,7 +75,7 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime }: { arrivals: Arrival
                                     sx={{
                                         textAlign: 'right', // Ensures text alignment to the right
                                         color: arrival.realtime_status === 'CANCELED' ? 'red' : arrival.realtime_status === 'UPDATED' ? 'green' : theme.palette.text.primary,
-                                        minWidth: '8rem', // Maintain the minimum width for consistent alignment
+                                        minWidth: '6rem', // Maintain the minimum width for consistent alignment
                                     }}
                                 />
                             </ListItemButton>

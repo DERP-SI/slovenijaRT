@@ -125,3 +125,12 @@ When an icon template is changed, you need to rebuild the spritesheet using:
 ```sh
 npm run generate:icons
 ```
+
+When referencing any of our icons in a MapLibre style definition, you need to namespace it correctly, e.g.:
+
+```typescript
+{layout: {
+  'icon-image': namespaceIconExpression(['get', 'icon']),
+}}
+```
+

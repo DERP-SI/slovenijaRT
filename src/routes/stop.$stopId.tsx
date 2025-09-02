@@ -127,8 +127,8 @@ function Stop() {
                     {
                         (scheduleData?.schedule || []).map((item, index) => {
                             return (
-                                <>
-                                    <ListItem key={index + 'l'}>
+                                <div key={index}>
+                                    <ListItem>
                                         <Stack direction="row" spacing={1} sx={{ width: '100%', verticalAlign: 'center' }}>
                                             <LineChip
                                                 text={item.route_short_name}
@@ -139,7 +139,7 @@ function Stop() {
                                         </Stack>
                                     </ListItem>
                                     { /* flex so it forms a box */}
-                                    <ListItem key={index + 's'} sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                    <ListItem sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
                                         {
                                             item.times.map((stop_time, index) => {
                                                 return (
@@ -159,7 +159,7 @@ function Stop() {
 
                                         }
                                     </ListItem>
-                                </>
+                                </div>
                             )
                         })
                     }
