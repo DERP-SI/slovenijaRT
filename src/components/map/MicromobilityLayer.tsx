@@ -152,7 +152,7 @@ const MicromobilityLayer: React.FC = () => {
                         ['get', 'capacity'],
                         { 'text-color': 'black' },
                     ],
-                    'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+                    'text-font': ['Noto Sans Bold'],
                     // "text-size": ["step", ["zoom"], 0, 15, ["case", ["==", ["get", "floating"], 1], 0, 11]],
                     'text-size': [
                         'case',

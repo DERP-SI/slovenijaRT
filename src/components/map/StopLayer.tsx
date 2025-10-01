@@ -69,6 +69,7 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
                 'text-anchor': 'top',
                 'text-offset': [0, 1],
                 'text-size': ['step', ['zoom'], 0, 18, 13],
+                'text-font': ['Noto Sans Regular'],
                 'text-padding': 1,
                 'text-max-width': 8,
                 'text-allow-overlap': true,

@@ -44,7 +44,7 @@ const Map: React.FC = () => {
 
         map.current = new maplibregl.Map({
             container: mapRef.current,
-            style: 'mapstyle.json',
+            style: 'https://tiles.openfreemap.org/styles/liberty',
             center: center,
             zoom: 11,
             minZoom: 6.5,
@@ -100,17 +100,25 @@ const Map: React.FC = () => {
         // When the map is done loading
         map.current.on('load', () => {
             // Filter transport-related layers from the base style
-            if (map.current!.getLayer('Other POI'))
-                map.current!.setFilter('Other POI', [
-                    'all',
-                    ['==', '$type', 'Point'],
-                    ['!=', 'class', 'bus'],
-                    ['!=', 'class', 'rail'],
-                    ['!=', 'class', 'railway'],
-                ])
+            let poiLayers = [
+                'poi_r20', 'poi_r7', 'poi_r1', 'poi_transit'
+            ]
 
-            if (map.current!.getLayer('Station')) {
-                map.current!.setLayoutProperty('Station', 'visibility', 'none')
+            for (const layerId of poiLayers) {
+                if (map.current!.getLayer(layerId)) {
+                    map.current!.setFilter(layerId, [
+                        'all',
+                        ['==', '$type', 'Point'],
+                        ['!=', 'class', 'bus'],
+                        ['!=', 'class', 'rail'],
+                        ['!=', 'class', 'railway'],
+                        ['!=', 'class', 'parking'],
+                    ])
+                }
+            }
+
+            if (map.current!.getLayer('poi_transit')) {
+                map.current!.setLayoutProperty('poi_transit', 'visibility', 'none')
             }
 
             // Add our spritesheet (prefix ojpp:)
