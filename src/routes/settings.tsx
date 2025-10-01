@@ -2,6 +2,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite'
 import LayersIcon from '@mui/icons-material/Layers'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import TranslateIcon from '@mui/icons-material/Translate'
+import ContactSupportIcon from '@mui/icons-material/ContactSupport'; 
 import { Box, ListItemButton, Select, Typography, useColorScheme } from '@mui/material'
 import MenuItem from '@mui/material/MenuItem'
 import { createFileRoute, ReactNode, useNavigate } from '@tanstack/react-router'
@@ -76,6 +77,13 @@ function Settings() {
                         </Select>
                     )}
                 />
+                <ListItemButton>
+                    <ContactSupportIcon sx={{ marginRight: 1, color: 'primary.main' }} />
+                    <Box>
+                        <Typography variant="body1" color="textprimary">{t('Contact')}</Typography>
+                        <Typography variant="body2" color="textSecondary">{t('Get in touch with us at ')} <a href="mailto:brezavta@derp.si" style={{ textDecoration: 'underline' }}>brezavta@derp.si</a></Typography>
+                    </Box>
+                </ListItemButton>
             </Box>
         </AutomaticSheet>
     )
