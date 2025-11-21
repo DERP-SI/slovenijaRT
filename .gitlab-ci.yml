@@ -1,10 +1,11 @@
 stages:
-  - deploy
+  - node_build
+  - mobile_build
 
 # Base deployment task - each deployment will override this
 .pages:
   image: node:21
-  stage: deploy
+  stage: node_build
   # Cache node_modules so we don't have to reinstall everything from scratch
   cache:
     key:
@@ -20,22 +21,25 @@ stages:
     echo VITE_BASE_PATH=${PAGES_PREFIX} | tee -a .env
     npm run generate
     npm run build
-    cp -a dist/. ./${ARTIFACT_PATH}
+    ./node_modules/.bin/cap sync android
+    # ./node_modules/.bin/cap sync ios
     echo View artifacts at: ${CI_ENVIRONMENT_URL}
   variables:
-    ARTIFACT_PATH: public
     PAGES_PREFIX: ""
   pages:
     path_prefix: "$PAGES_PREFIX"
+    publish: dist
   # This makes sure it shows up as a link on merge requests
   environment:
     name: "Gitlab Pages"
     url: "${CI_PAGES_URL}/${PAGES_PREFIX}"
+
   # The default expiry time - does not apply for production (Gitlab Pages) deployment
   artifacts:
     expire_in: "30 days"
     paths:
-    - $ARTIFACT_PATH
+      - android/
+      # - ios/
 
 # Preview deployment - build the app and put the files as artifacts into a folder
 preview:
@@ -54,3 +58,25 @@ pages:
   # Run the production deployment only on the default branch
   rules:
   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+
+# Build Android app
+build_android:
+  image: ghcr.io/cirruslabs/android-sdk:34
+  stage: mobile_build
+  variables:
+    GIT_STRATEGY: empty
+    GRADLE_USER_HOME_DIR: .gradle-user-home
+  cache:
+    key:
+      files:
+        - $GRADLE_USER_HOME_DIR/android/app/build.gradle
+      prefix: gradle
+    paths:
+      - $GRADLE_USER_HOME_DIR
+  script:
+    - cd android/
+    - ./gradlew :app:assembleDebug
+    - ./gradlew :app:packageReleaseBundle
+  artifacts:
+    paths:
+      - android/app/build/outputs/apk/
