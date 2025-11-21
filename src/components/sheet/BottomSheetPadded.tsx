@@ -5,7 +5,7 @@ import { MapRenderContext } from 'src/contexts/MapRenderContext'
 
 const BottomSheetPadded = ({ children }) => {
     const navigate = useNavigate()
-    const { map, mapRef } = useContext(MapRenderContext)
+    const { map, mapRef, mapLoaded } = useContext(MapRenderContext)
     const theme = useTheme()
 
     const bottomSheetRef = useRef<Element>()
@@ -38,13 +38,14 @@ const BottomSheetPadded = ({ children }) => {
     }
 
     useEffect(() => {
+        if (!mapLoaded) return
         mapRef!.current!.style.height = bottomSheetRef.current.offsetTop + 'px'
         map!.current!.resize()
         return () => {
             mapRef!.current!.style.height = '100%'
             map!.current!.resize()
         }
-    }, [map, mapRef, bottomSheetRef, height])
+    }, [map, mapRef, mapLoaded, bottomSheetRef, height])
 
     // Dismissed by swiping all the way down
     useEffect(() => {
