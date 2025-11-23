@@ -4,8 +4,13 @@ set -eu
 # Cocoapods isn't happy without this
 export LANG=en_US.UTF-8
 
+cd $CI_WORKSPACE
+
 # Install Node to build and wget for the generate script later
 brew install node wget
+
+# This is just a test
+wget https://api.beta.brezavta.si/openapi.json
 
 # Install build dependencies
 npm install --include=dev
