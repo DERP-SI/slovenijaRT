@@ -37,6 +37,7 @@ stages:
   # The default expiry time - does not apply for production (Gitlab Pages) deployment
   artifacts:
     expire_in: "1 days"
+    untracked: true
     paths:
       # Needed in the next stage for mobile build
       - android/
