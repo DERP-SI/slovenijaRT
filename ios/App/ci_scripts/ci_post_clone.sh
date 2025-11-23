@@ -1,14 +1,13 @@
 #!/bin/sh
 set -eu
 
+cd "$CI_PRIMARY_REPOSITORY_PATH"
+
 # Cocoapods isn't happy without this
 export LANG=en_US.UTF-8
 
 # Install Node to build and wget for the generate script later
 brew install node wget
-
-# This is just a test
-wget https://api.beta.brezavta.si/openapi.json
 
 # Install build dependencies
 npm install --include=dev
