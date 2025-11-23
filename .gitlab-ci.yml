@@ -36,9 +36,11 @@ stages:
 
   # The default expiry time - does not apply for production (Gitlab Pages) deployment
   artifacts:
-    expire_in: "30 days"
+    expire_in: "1 days"
     paths:
+      # Needed in the next stage for mobile build
       - android/
+      - node_modules/@capactitor
       # - ios/
 
 # Preview deployment - build the app and put the files as artifacts into a folder
