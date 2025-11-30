@@ -66,7 +66,7 @@ const ArrivalsList = ({ arrivals, formatTime, getNextTime }: { arrivals: Arrival
                                                     : (
                                                             <DepartureBoardIcon style={{ fontSize: '1rem', marginRight: '5px' }} />
                                                         )}
-                                            {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', t)}
+                                            {formatTime(arrival.arrival_realtime, arrival.departure_realtime, 'relative', t, undefined, 'arrival', arrival.realtime_status == 'UPDATED')}
                                         </Stack>
                                     )}
                                     secondary={getNextTime(arrival, arrivals, index, 'relative', t)}

@@ -29,33 +29,39 @@ function getSecondsInDay(dt: DateTime): number {
  *
  * @returns {string} - The formatted time string.
  */
-export function formatTime(seconds_arrival: number, seconds_departure: number, format: FormatType, t: TFunction, type?: 'final' | 'first') {
+export function formatTime(seconds_arrival: number, seconds_departure: number, format: FormatType, t: TFunction, type: 'final' | 'first' | undefined, display: 'arrival' | 'departure', isRealtime: boolean) {
+    const timeToShow = (display == 'arrival') ? seconds_arrival : seconds_departure
     if (format === 'absolute')
-        return formatAbsoluteSeconds(seconds_arrival)
+        return formatAbsoluteSeconds(timeToShow)
 
     const now = getSecondsInDay(DateTime.local({ zone: 'Europe/Ljubljana' }))
     const timeUntilArrival = seconds_arrival - now
-    // Times far in the future should be absolute
-    if (timeUntilArrival > 3600) {
-        return formatAbsoluteSeconds(seconds_arrival)
+    const timeUntil = timeToShow - now
+
+    // Times in the past or far in the future should be absolute
+    if (Math.abs(timeUntilArrival) > 3600 || timeUntil < 0) {
+        return formatAbsoluteSeconds(timeToShow)
     }
 
     // Currently in station
-    if (now > seconds_arrival && now < seconds_departure) {
+    if (isRealtime && now > seconds_arrival && now < seconds_departure) {
         return t('At station')
     }
 
     // Already departed
-    if (now > seconds_departure) {
+    if (isRealtime && now > seconds_departure) {
         return type == 'final' ? t('Arrived') : t('Departed')
     }
 
     // Under a minute
-    if (timeUntilArrival < 60) {
-        return type == 'first' ? `${timeUntilArrival} s` : t('Arriving')
+    if (timeUntil < 60) {
+        if (display == 'arrival')
+            return t('Arriving')
+        else
+            return t('Departing')
     }
 
-    return `${Math.floor(timeUntilArrival / 60)} min`
+    return `${Math.floor(timeUntil / 60)} min`
 }
 
 /**

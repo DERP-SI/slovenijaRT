@@ -1,8 +1,5 @@
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord'
-import FiberManualRecordOutlinedIcon from '@mui/icons-material/FiberManualRecordOutlined'
-import { Box, ListItemButton, useTheme } from '@mui/material'
+import { Box, ListItemButton, Stack, useTheme } from '@mui/material'
 import List from '@mui/material/List'
-import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
 import { DateTime } from 'luxon'
@@ -12,18 +9,16 @@ import DepartureBoardIcon from '@mui/icons-material/DepartureBoard'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import SensorsIcon from '@mui/icons-material/Sensors'
 
-import { useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 
 import { useTranslation } from 'react-i18next'
 
 import type { FormatType } from 'src/lib/util'
 import { formatTime } from 'src/lib/util'
+import ItineraryCircle from './ItineraryCircle'
 
 function formatDelay(seconds_arrival: number) {
-    if (Math.abs(seconds_arrival) <= 29) {
-        return ''
-    }
-    else if (seconds_arrival >= 30) {
+    if (seconds_arrival >= 30) {
         return `+${Math.ceil(seconds_arrival / 60)} min`
     }
     else {
@@ -31,20 +26,14 @@ function formatDelay(seconds_arrival: number) {
     }
 }
 
+
+
 const BusStop = ({
     stop, sequence, realtime, realtimeStatus, arrivalRealtime, departureRealtime, isLast, isFirst, color, isPassed, stopRef, gtfsId, delay,
 }) => {
     const [timeFormat, setTimeFormat] = useState<FormatType>('relative') // State to manage time format
-    const navigate = useNavigate()
     const { t } = useTranslation()
     const theme = useTheme()
-
-    const clickHandler = (stop_id) => {
-    // console.log(stop_id);
-        navigate({
-            to: `/stop/${stop_id}`,
-        })
-    }
 
     const toggleTimeFormat = (event) => {
         event.stopPropagation() // This stops the click event from propagating to parent elements
@@ -52,58 +41,48 @@ const BusStop = ({
     }
 
     return (
-        <Box
-            ref={stopRef}
-            sx={{
-                'display': 'flex',
-                'flexDirection': 'row',
-                'alignItems': 'center',
-                'width': '100%',
-                'height': '3rem',
-                'position': 'relative',
-                '&::after': {
-                    content: '""',
-                    position: 'absolute',
-                    top: '67%',
-                    left: '0.72rem',
-                    height: isLast ? '0%' : '66%',
-                    width: '8px',
-                    bgcolor: !isPassed ? color : 'lightgrey',
-                    zIndex: -1,
-                },
-            }}
-        >
-            <ListItemIcon
+
+        <ListItemButton
+                ref={stopRef}
+                component={Link}
+                href={`/stop/${gtfsId}`}
                 sx={{
-                    minWidth: 'auto',
-                    justifyContent: 'center',
-                    height: '2rem',
-                    position: 'relative',
-                    zIndex: 1,
-                }}
-            >
-                {(isFirst || isLast) && <FiberManualRecordIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
-                {!(isFirst || isLast) && <FiberManualRecordOutlinedIcon sx={{ fontSize: '2rem', color: !isPassed ? color : 'lightgrey' }} />}
-            </ListItemIcon>
-            <ListItemButton
-                sx={{
-                    width: '100%',
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    height: (isFirst || isLast) ? '4rem' : '3rem',
+                    'width': '100%',
                     paddingTop: 0,
                     paddingBottom: 0,
+                    minHeight: '3rem',
+                    '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        top: "calc(50% + 6px)",  // 50 % + half circle height..ish
+                        left: 'calc(16px + 1rem - 4px)',  // MUI ListItem padding + half element width - half line width
+                        height: isLast ? '0%' : '100%',
+                        width: '8px',
+                        bgcolor: !isPassed ? color : 'lightgrey',
+                        zIndex: -1,
+                    },
                 }}
-                onClick={() => clickHandler(gtfsId)}
             >
+            <Box
+            sx={{
+                display: 'flex',
+                width: "2rem",
+                justifyContent: 'center',
+                marginRight: ".5rem"
+            }}
+            >
+                <ItineraryCircle color={!isPassed ? color : 'lightgrey'} size={isFirst || isLast ? 18 : 16} style={{ } } />
+            </Box>
                 <ListItemText
                     primary={<Typography sx={{ fontWeight: 'bold', opacity: isPassed ? 0.3 : 1 }}>{stop.name}</Typography>}
                 />
                 <ListItemText
                     sx={{ textAlign: 'right', opacity: isPassed ? 0.3 : 1, color: realtimeStatus === 'CANCELED' ? 'red' : realtimeStatus === 'UPDATED' ? theme.palette.success.main : theme.palette.text.primary }}
                     primary={(
-                        <>
+                        <Stack direction="row" sx={{
+                            justifyContent: "flex-end",
+                            alignItems: "center",
+                        }}>
                             {realtimeStatus === 'CANCELED' && (
                                 <ErrorOutlineIcon sx={{ color: 'red', marginRight: '5px', fontSize: '1rem' }} />
                             )}
@@ -113,15 +92,28 @@ const BusStop = ({
                             {realtimeStatus !== 'CANCELED' && realtimeStatus !== 'UPDATED' && (
                                 <DepartureBoardIcon sx={{ marginRight: '5px', fontSize: '1rem' }} />
                             )}
-                            <span onClick={toggleTimeFormat} style={{ cursor: 'pointer' }}>
-                                {formatTime(arrivalRealtime, departureRealtime, timeFormat, t)}
-                            </span>
-                        </>
+                            <Stack direction="column" onClick={toggleTimeFormat} style={{ cursor: 'pointer' }}>
+                                {
+                                    // Show arrival and departure time separately when different
+                                   arrivalRealtime == departureRealtime
+                                    ? formatTime(arrivalRealtime, departureRealtime, timeFormat, t, undefined, 'arrival', realtimeStatus === 'UPDATED')
+                                    : (
+                                        <>
+                                        <div>
+                                            {formatTime(arrivalRealtime, departureRealtime, timeFormat, t, undefined, 'arrival', realtimeStatus === 'UPDATED')}
+                                        </div>
+                                        <div>
+                                            {formatTime(arrivalRealtime, departureRealtime, timeFormat, t, undefined, 'departure', realtimeStatus === 'UPDATED')}
+                                        </div>
+                                        </>
+                                    )
+                                }
+                            </Stack>
+                        </Stack>
                     )}
-                    secondary={formatDelay(delay || 0)}
+                    secondary={Math.abs(delay) > 29 ? "(" + formatDelay(delay) + ")" : null}
                 />
             </ListItemButton>
-        </Box>
     )
 }
 

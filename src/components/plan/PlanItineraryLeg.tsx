@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography, useTheme } from '@mui/material'
+import { Box, Link, Stack, Typography } from '@mui/material'
 import { DateTime } from 'luxon'
 import { ReactNode, useRef } from 'react'
 
@@ -17,6 +17,7 @@ import fontColorContrast from 'font-color-contrast'
 import { Leg, Point } from 'src/generated/brezavta/requests/types.gen'
 import { getColorForMode, getForegroundColorForMode, getIconForMode } from 'src/lib/modes'
 import { formatDuration, formatMillisTime } from 'src/lib/util'
+import ItineraryCircle from '../ItineraryCircle'
 
 /**
  * One leg in the itinerary view (consists of 3 rows - starting stop, inner details, ending stop)
@@ -269,26 +270,6 @@ const ItineraryLegIntermediateStops = ({ leg, onClick }: { leg: Leg, onClick: Fu
 
             </AccordionDetails>
         </Accordion>
-    )
-}
-
-const ItineraryCircle = ({ color, size, style }) => {
-    const theme = useTheme()
-    size = size || 32
-
-    return (
-        <span style={{
-            display: 'inline-block',
-            width: size,
-            height: size,
-            borderRadius: '50%',
-            borderStyle: 'solid',
-            borderWidth: size / 5,
-            borderColor: color,
-            backgroundColor: theme.palette.background.default,
-            ...style,
-        }}
-        />
     )
 }
 
