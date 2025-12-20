@@ -66,7 +66,9 @@ function FilterComponent() {
                 { name: 'IJPP', id: 'IJPP' },
                 { name: 'Marprom', id: 'MARPROM' },
                 { name: 'Celebus', id: 'CELEBUS' },
-                { name: 'Arriva Mestni prometi', id: 'ARRIVAMP' },
+                { name: 'MP Kranj', id: 'MOKranj' },
+                { name: 'MP Krško', id: 'MOKrsko' },
+                { name: t('Others'), id: 'unknown' },
             ],
         },
         {

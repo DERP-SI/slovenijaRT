@@ -104,8 +104,8 @@ const setData = (map: maplibregl.Map, stops: Stop[], agency: string, navigate) =
         features: stops.map((stop) => {
             // Explicitly define all properties to avoid undefined errors
             const { lat, lon, name, gtfs_id, type, background_color, icon_color } = stop
-            const adjustedLat = agency === 'CELEBUS' || agency === 'ARRIVAMP' ? addRandomError(lat) : lat
-            const adjustedLon = agency === 'CELEBUS' || agency === 'ARRIVAMP' ? addRandomError(lon) : lon
+            const adjustedLat = addRandomError(lat)
+            const adjustedLon = addRandomError(lon)
             return {
                 type: 'Feature',
                 geometry: {
@@ -136,15 +136,22 @@ const StopLayer = () => {
     useEffect(() => {
         if (!map || !map.current || !mapLoaded) return
 
-        const uniqueAgencyIDs = ['LPP', 'IJPP', 'MARPROM', 'CELEBUS', 'ARRIVAMP']
+        const uniqueAgencyIDs = ['LPP', 'IJPP', 'MARPROM', 'CELEBUS', 'MOKRANJ', 'MOKRSKO']
 
         for (const agency of uniqueAgencyIDs) {
             console.log('Setting data for agency:', agency)
             const agencyStops = stops.filter(
                 stop => stop.gtfs_id.split(':')[0].toUpperCase() === agency,
             )
-            setData(map.current, agencyStops, agency, navigate)
+            setData(map.current, agencyStops, agency.toLowerCase(), navigate)
         }
+
+        // For every other agency, use 'unknown' as the agency
+        const otherStops = stops.filter(
+            stop => !uniqueAgencyIDs.includes(stop.gtfs_id.split(':')[0].toUpperCase()),
+        )
+        setData(map.current, otherStops, 'unknown', navigate)
+
     }, [map, mapLoaded, stops, navigate])
 
     return null
