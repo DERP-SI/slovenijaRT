@@ -203,7 +203,7 @@ export function decimalFormat(value: number) {
 }
 
 export function imgProxy(url: string, size: number = 128) {
-    return `http://img.tomato.derp.si/insecure/s:${size}/plain/${url}`
+    return `https://img.tomato.derp.si/insecure/s:${size}/plain/${url}`
 }
 
 export function mapSetLayoutProperty(map: maplibregl.Map, layerPrefix: string, property: string, value: any) {
